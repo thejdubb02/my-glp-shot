@@ -15,6 +15,11 @@ from config import DB_PATH, app
 from db import SCHEMA, _configure_connection
 from helpers import purge_expired
 
+# Before the feature modules and init_db(), so a crash in either is reported too.
+import crashreport
+crashreport.init()
+print(f'[startup] {crashreport.status()}')
+
 # Each feature module registers its routes on `app` when imported. Imported in
 # the order its section had in the old single-file app.py.
 import config
