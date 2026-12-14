@@ -21,7 +21,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://analytics.willhitestrategy.org" crossorigin>
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
 
@@ -116,28 +117,23 @@
 }
 </script>
 
-<style>
-  .about-body{max-width:760px;margin:0 auto;padding:32px 24px 64px}
-  .about-body h2{margin-top:32px}
-  .about-body .lede{font-size:1.12rem;line-height:1.6}
-  .about-body ol{padding-left:20px}
-  .about-body ol li{margin:6px 0}
-  .about-body .note{background:var(--surface-alt);padding:12px 14px;border-radius:6px;margin-top:16px}
-</style>
 </head>
 <body>
 
 <header class="hdr">
-  <div class="brand"><a href="/"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</a></div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/#features">Features</a>
     <a href="/#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="/#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 
-<main class="about-body">
+<main class="article">
   <h1>About My GLP Shot</h1>
   <p class="muted">Last updated: <time datetime="2026-08-01">August 1, 2026</time></p>
 

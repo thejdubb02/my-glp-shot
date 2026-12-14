@@ -21,7 +21,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://analytics.willhitestrategy.org" crossorigin>
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
 
@@ -39,15 +40,6 @@
 }
 </script>
 
-<style>
-  .del-body{max-width:760px;margin:0 auto;padding:32px 24px 64px}
-  .del-body h2{margin-top:32px}
-  .del-body h3{margin-top:20px;font-size:1.05rem}
-  .del-body ol li{margin-bottom:6px}
-  .del-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
-  .del-table th,.del-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-  .del-note{background:var(--surface-alt);border-radius:8px;padding:14px 16px;margin-top:16px}
-</style>
 
 <script type="application/ld+json">
 {
@@ -62,16 +54,19 @@
 <body>
 
 <header class="hdr">
-  <div class="brand"><a href="/"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</a></div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/#features">Features</a>
     <a href="/#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="/#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 
-<main class="del-body">
+<main class="article">
   <h1>Delete your account</h1>
   <p class="muted">Last updated: <time datetime="2026-08-22">August 22, 2026</time></p>
 
@@ -104,15 +99,15 @@
     </tbody>
   </table>
 
-  <div class="del-note">
-    <p style="margin:0"><strong>Deletion is irreversible.</strong> Because your cloud backup is encrypted with a key derived from your password, we could not recover it for you even if you asked - we never hold the key. If you want to keep your history, use <strong>Settings → Export full backup</strong> first. That file contains everything and can be imported again later.</p>
+  <div class="note">
+    <p><strong>Deletion is irreversible.</strong> Because your cloud backup is encrypted with a key derived from your password, we could not recover it for you even if you asked - we never hold the key. If you want to keep your history, use <strong>Settings → Export full backup</strong> first. That file contains everything and can be imported again later.</p>
   </div>
 
   <h2>What we keep, and why</h2>
   <p>Payment records are the exception. If you ever paid, our payment processor (Stripe) retains the transaction record, and we retain the fact that a payment happened. Tax and accounting law requires this, and neither of us can delete it on request. It contains billing details, not your health data.</p>
   <p>Beyond that, we do not keep a shadow copy. Our rolling encrypted server backups roll over on their own schedule, and they are unreadable to us in the meantime.</p>
 
-  <p style="margin-top:48px">Questions about any of this: <a href="mailto:privacy@myglpshot.com">privacy@myglpshot.com</a>. See also our <a href="/privacy.html">Privacy Policy</a> and <a href="/security.html">Security</a> page.</p>
+  <p>Questions about any of this: <a href="mailto:privacy@myglpshot.com">privacy@myglpshot.com</a>. See also our <a href="/privacy.html">Privacy Policy</a> and <a href="/security.html">Security</a> page.</p>
   <p class="muted small">My GLP Shot is built by a solo developer in California and published by Willhite Strategy Group. The source is open on <a href="https://github.com/thejdubb02/my-glp-shot">GitHub</a>. It is not affiliated with any pharmaceutical manufacturer or compounding pharmacy.</p>
 </main>
 

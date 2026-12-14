@@ -21,45 +21,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://analytics.willhitestrategy.org" crossorigin>
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
 
 <!-- GA4, monitored through Sentinel's metrics_daily -->
 <script src="/ga.js?v=1"></script>
 
-<style>
-  .vs-body{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
-  .vs-body h1{font-size:2.2rem;line-height:1.15;margin:8px 0 16px;letter-spacing:-.01em}
-  .vs-body h2{margin-top:40px;font-size:1.4rem}
-  .vs-body p{line-height:1.65}
-  .vs-body ul{line-height:1.7}
-  .vs-body code{background:var(--surface-alt);padding:1px 6px;border-radius:4px;font-size:.92em}
-  .vs-body .breadcrumbs{font-size:.85rem;color:var(--muted);margin:0 0 4px}
-  .vs-body .breadcrumbs a{color:var(--muted)}
-  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:24px 0}
-  .summary-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
-  .summary-card h3{margin:0 0 6px;font-size:1.05rem}
-  .summary-card .price{font-size:.85rem;color:var(--muted);margin:0 0 10px}
-  .summary-card p{font-size:.92rem;margin:0 0 10px}
-  .summary-card .deep-link{font-size:.85rem;color:var(--teal-dk);text-decoration:none;font-weight:600}
-  .summary-card .deep-link:hover{text-decoration:underline}
-  .compare-grid-wrap{overflow-x:auto;margin:24px -8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-  .compare-grid{width:100%;border-collapse:collapse;font-size:.88rem;min-width:1000px}
-  .compare-grid th,.compare-grid td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
-  .compare-grid thead th{background:var(--surface-alt);font-weight:700;color:var(--teal-dk);position:sticky;top:0;text-align:left}
-  .compare-grid tbody tr:last-child td{border-bottom:none}
-  .compare-grid td:first-child{font-weight:600;color:var(--ink);background:rgba(20,184,166,.03);white-space:normal;min-width:170px}
-  .compare-grid .yes{color:var(--sky);font-weight:600}
-  .compare-grid .no{color:#b94a4a;font-weight:500}
-  .compare-grid .partial{color:var(--muted);font-style:italic}
-  .compare-grid .ours{background:rgba(199,145,91,.08)}
-  .vs-cta-box{margin:40px 0 24px;padding:24px 28px;background:var(--surface-alt);border-radius:14px;border:1px solid var(--line);text-align:center}
-  .vs-cta-box .btn-cta{display:inline-block;background:var(--teal-dk);color:#fff !important;padding:14px 28px;border-radius:10px;font-weight:700;text-decoration:none !important;font-size:1.05rem}
-  .vs-cta-box .btn-cta:hover{filter:brightness(1.1)}
-  .vs-cta-box p:last-child{margin-bottom:0;color:var(--muted);font-size:.9rem}
-  .scenario-list li{margin-bottom:10px}
-</style>
 
 <script type="application/ld+json">
 {
@@ -125,25 +94,30 @@
 <body>
 
 <header class="hdr">
-  <div class="brand"><a href="/"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</a></div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/#features">Features</a>
     <a href="/#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="/#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 
-<main class="vs-body">
+<main class="article directory">
   <p class="breadcrumbs"><a href="/">My GLP Shot</a> &rsaquo; Compare GLP-1 trackers</p>
-  <h1>Best GLP-1 tracker apps compared (2026)</h1>
+  <h1>Best <span class="term">GLP-1</span> tracker apps compared (2026)</h1>
   <p>My GLP Shot is a GLP-1 medication tracking app for people taking semaglutide (Ozempic, Wegovy) or tirzepatide (Mounjaro, Zepbound).</p>
-  <p>A direct comparison of the seven GLP-1 medication trackers we hear about most: <strong>My GLP Shot</strong>, <strong>Shotsy</strong>, <strong>CareClinic</strong>, <strong>Glapp</strong>, <strong>Glippy</strong>, <strong>Pep</strong>, and <strong>MeAgain</strong>. We're obviously biased toward our own product, so we've tried to be honest about where each competitor is genuinely better and where the trade-offs sit. Every claim about a competitor is sourced from their own public listing or marketing site as of May 2026, with the date stamped at the top of each individual comparison page.</p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#guide">Choose by need</a>
+    <a href="#summary">App summaries</a>
+    <a href="#grid">Feature comparison</a>
+  </nav>
 
-  <p class="muted small">Last updated: <time datetime="2026-05-05">May 5, 2026</time>. Sources: each app's App Store listing, Google Play listing, and marketing site. Spot something inaccurate? Email <a href="mailto:hello@myglpshot.com?subject=Correction%20to%20compare%20page">hello@myglpshot.com</a> and we will fix it.</p>
-
-  <h2>The short version, by user type</h2>
-  <ul class="scenario-list">
+  <h2 id="guide">The short version, by user type</h2>
+  <ul>
     <li><strong>You want privacy and the lowest annual cost:</strong> <a href="https://app.myglpshot.com/">My GLP Shot</a>. Free tier or $19.99/year flat; local-first; end-to-end encrypted optional sync; open source.</li>
     <li><strong>You want a moderated peer community inside the app:</strong> Glippy. Fully free.</li>
     <li><strong>You want native iOS polish + Apple Watch:</strong> Glapp. Fully free, iOS only.</li>
@@ -153,7 +127,7 @@
     <li><strong>You want symptom and chronic-illness tracking that goes wider than just GLP-1:</strong> CareClinic.</li>
   </ul>
 
-  <h2>At-a-glance summary</h2>
+  <h2 id="summary">At-a-glance summary</h2>
   <div class="summary-grid">
 
     <div class="summary-card">
@@ -207,13 +181,15 @@
 
   </div>
 
-  <h2>Side-by-side feature grid</h2>
-  <div class="compare-grid-wrap">
+  <h2 id="grid">Side-by-side feature grid</h2>
+  <p>A direct comparison of the seven GLP-1 medication trackers we hear about most: <strong>My GLP Shot</strong>, <strong>Shotsy</strong>, <strong>CareClinic</strong>, <strong>Glapp</strong>, <strong>Glippy</strong>, <strong>Pep</strong>, and <strong>MeAgain</strong>. We're obviously biased toward our own product, so we've tried to be honest about where each competitor is genuinely better and where the trade-offs sit. Every claim about a competitor is sourced from their own public listing or marketing site as of May 2026, with the date stamped at the top of each individual comparison page.</p>
+
+  <p class="muted small">Last updated: <time datetime="2026-05-05">May 5, 2026</time>. Sources: each app's App Store listing, Google Play listing, and marketing site. Spot something inaccurate? Email <a href="mailto:hello@myglpshot.com?subject=Correction%20to%20compare%20page">hello@myglpshot.com</a> and we will fix it.</p>
   <table class="compare-grid">
     <thead>
       <tr>
-        <th></th>
-        <th class="ours">My GLP Shot</th>
+        <th scope="col">Feature</th>
+        <th>My GLP Shot</th>
         <th>Shotsy</th>
         <th>CareClinic</th>
         <th>Glapp</th>
@@ -224,18 +200,18 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Free tier covers daily tracking</strong></td>
-        <td class="ours yes">Yes</td>
+        <th scope="row">Free tier covers daily tracking</th>
+        <td class="yes">Yes</td>
         <td class="partial">Limited</td>
         <td class="partial">Limited</td>
         <td class="yes">Yes</td>
         <td class="yes">Yes</td>
         <td class="partial">Free download, gated by IAP</td>
-        <td class="no">No documented free tier</td>
+        <td>No documented free tier</td>
       </tr>
       <tr>
-        <td><strong>Premium price (annual cost)</strong></td>
-        <td class="ours yes">$19.99 / year flat</td>
+        <th scope="row">Premium price (annual cost)</th>
+        <td class="yes">$19.99 / year flat</td>
         <td>Subscription</td>
         <td>Subscription</td>
         <td class="yes">No paid tier</td>
@@ -244,48 +220,48 @@
         <td>~$120 / yr (app) or ~$360+ /yr (with Care)</td>
       </tr>
       <tr>
-        <td><strong>Account required to use</strong></td>
-        <td class="ours yes">No</td>
-        <td class="no">Yes</td>
-        <td class="no">Yes</td>
+        <th scope="row">Account required to use</th>
+        <td class="yes">No</td>
+        <td>Yes</td>
+        <td>Yes</td>
         <td class="partial">Sign-in available</td>
-        <td class="no">Yes (email only)</td>
-        <td class="no">Yes</td>
-        <td class="no">Yes</td>
+        <td>Yes (email only)</td>
+        <td>Yes</td>
+        <td>Yes</td>
       </tr>
       <tr>
-        <td><strong>Local-first by default</strong></td>
-        <td class="ours yes">Yes</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Local-first by default</th>
+        <td class="yes">Yes</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>End-to-end encrypted sync</strong></td>
-        <td class="ours yes">Yes (optional)</td>
-        <td class="no">Not documented</td>
-        <td class="no">Not documented</td>
-        <td class="no">Not documented</td>
-        <td class="no">Not documented</td>
-        <td class="no">Not documented</td>
-        <td class="no">Not documented</td>
+        <th scope="row">End-to-end encrypted sync</th>
+        <td class="yes">Yes (optional)</td>
+        <td>Not documented</td>
+        <td>Not documented</td>
+        <td>Not documented</td>
+        <td>Not documented</td>
+        <td>Not documented</td>
+        <td>Not documented</td>
       </tr>
       <tr>
-        <td><strong>Open source</strong></td>
-        <td class="ours yes">Yes (GitHub)</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Open source</th>
+        <td class="yes">Yes (GitHub)</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Platforms</strong></td>
-        <td class="ours yes">iOS / Android / Web</td>
+        <th scope="row">Platforms</th>
+        <td class="yes">iOS / Android / Web</td>
         <td>iOS / Android</td>
         <td>iOS / Android / Web</td>
         <td class="partial">iOS only</td>
@@ -294,28 +270,28 @@
         <td>iOS / Android</td>
       </tr>
       <tr>
-        <td><strong>Active-medication concentration chart</strong></td>
-        <td class="ours yes">Yes (configurable half-life)</td>
+        <th scope="row">Active-medication concentration chart</th>
+        <td class="yes">Yes (configurable half-life)</td>
         <td class="partial">Limited</td>
-        <td class="no">No</td>
+        <td>No</td>
         <td class="yes">Yes</td>
-        <td class="no">No (trend charts only)</td>
-        <td class="no">No</td>
+        <td>No (trend charts only)</td>
+        <td>No</td>
         <td class="partial">Not documented</td>
       </tr>
       <tr>
-        <td><strong>Mixing calculator (compounded peptides)</strong></td>
-        <td class="ours yes">Yes (vial + BAC + dose, syringe-aware)</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Mixing calculator (compounded peptides)</th>
+        <td class="yes">Yes (vial + BAC + dose, syringe-aware)</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Custom dosing schedules</strong></td>
-        <td class="ours yes">Microdose, split-dose, bi-weekly</td>
+        <th scope="row">Custom dosing schedules</th>
+        <td class="yes">Microdose, split-dose, bi-weekly</td>
         <td class="partial">Standard weekly</td>
         <td class="partial">Standard</td>
         <td class="partial">Standard</td>
@@ -324,98 +300,97 @@
         <td class="partial">Standard</td>
       </tr>
       <tr>
-        <td><strong>Lab tracking</strong></td>
-        <td class="ours yes">Premium (A1C, lipids, kidney, custom)</td>
-        <td class="no">No</td>
+        <th scope="row">Lab tracking</th>
+        <td class="yes">Premium (A1C, lipids, kidney, custom)</td>
+        <td>No</td>
         <td class="yes">Yes</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Body measurements</strong></td>
-        <td class="ours yes">Premium</td>
-        <td class="no">No</td>
+        <th scope="row">Body measurements</th>
+        <td class="yes">Premium</td>
+        <td>No</td>
         <td class="yes">Yes</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Doctor-share / PDF export</strong></td>
-        <td class="ours yes">Premium (encrypted 24h link + PDF)</td>
+        <th scope="row">Doctor-share / PDF export</th>
+        <td class="yes">Premium (encrypted 24h link + PDF)</td>
         <td class="partial">Limited</td>
         <td class="yes">PDF</td>
-        <td class="no">Not documented</td>
+        <td>Not documented</td>
         <td class="yes">PDF / CSV</td>
-        <td class="no">Not documented</td>
-        <td class="no">Not documented</td>
+        <td>Not documented</td>
+        <td>Not documented</td>
       </tr>
       <tr>
-        <td><strong>Supply / vial inventory + cost-per-shot</strong></td>
-        <td class="ours yes">Premium</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Supply / vial inventory + cost-per-shot</th>
+        <td class="yes">Premium</td>
+        <td>No</td>
+        <td>No</td>
         <td class="yes">Yes</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Apple Watch app</strong></td>
-        <td class="no ours">No</td>
+        <th scope="row">Apple Watch app</th>
+        <td>No</td>
         <td class="partial">Possible</td>
-        <td class="no">No</td>
+        <td>No</td>
         <td class="yes">Yes</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Built-in community</strong></td>
-        <td class="no ours">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Built-in community</th>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
         <td class="yes">Yes (moderated)</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
       <tr>
-        <td><strong>Food / nutrition tracking</strong></td>
-        <td class="no ours">No (deliberate)</td>
-        <td class="no">No</td>
+        <th scope="row">Food / nutrition tracking</th>
+        <td>No (deliberate)</td>
+        <td>No</td>
         <td class="partial">General</td>
-        <td class="no">No</td>
+        <td>No</td>
         <td class="partial">Daily check-in fields</td>
         <td class="yes">Yes (core feature)</td>
         <td class="partial">Some</td>
       </tr>
       <tr>
-        <td><strong>Telehealth / Rx bundle</strong></td>
-        <td class="no ours">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Telehealth / Rx bundle</th>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
         <td class="yes">Yes (Care tier)</td>
       </tr>
       <tr>
-        <td><strong>Source code public</strong></td>
-        <td class="ours yes">GitHub</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
-        <td class="no">No</td>
+        <th scope="row">Source code public</th>
+        <td class="yes">GitHub</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
+        <td>No</td>
       </tr>
     </tbody>
   </table>
-  </div>
   <p class="muted small">"Not documented" means we could not find an authoritative source on the app's public listing or marketing site as of May 2026. We don't claim a feature is missing - only that we couldn't verify it.</p>
 
   <h2>The categories most decisions hinge on</h2>
@@ -434,7 +409,7 @@
   <p>If your household has both an iPhone and an Android, the only options that work on both are My GLP Shot (PWA - runs anywhere with a browser), CareClinic, Glippy, Pep, MeAgain, and Shotsy. Glapp is iOS-only.</p>
 
   <h2>Pick the comparison page that matches your situation</h2>
-  <ul class="scenario-list">
+  <ul>
     <li>Considering Shotsy → <a href="/vs-shotsy.html">My GLP Shot vs Shotsy</a></li>
     <li>Considering CareClinic → <a href="/vs-careclinic.html">My GLP Shot vs CareClinic</a></li>
     <li>Considering Glapp → <a href="/vs-glapp.html">My GLP Shot vs Glapp</a></li>
@@ -444,8 +419,8 @@
   </ul>
 
   <div class="vs-cta-box">
-    <p style="font-size:1.1rem;font-weight:600;margin:0 0 16px">Try My GLP Shot in your browser</p>
-    <p style="margin:0 0 18px"><a href="https://app.myglpshot.com/" class="btn-cta">Open My GLP Shot →</a></p>
+    <p>Try My GLP Shot in your browser</p>
+    <p><a href="https://app.myglpshot.com/" class="btn-cta">Open My GLP Shot →</a></p>
     <p>Free, no account required to start. Optional $19.99 per year for premium. Works on iOS, Android, and desktop.</p>
   </div>
 </main>

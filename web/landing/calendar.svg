@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 318" fill="none">
+  <defs>
+    <linearGradient id="cover" x2="1" y2="1">
+      <stop stop-color="#18a996"/><stop offset="1" stop-color="#007569"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".4" y2="1">
+      <stop stop-color="#ffdd80"/><stop offset="1" stop-color="#ffa947"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#35686d"/><stop offset=".45" stop-color="#86b5b3"/><stop offset="1" stop-color="#194d56"/>
+    </linearGradient>
+    <filter id="shade" x="-30%" y="-40%" width="160%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#134f51" flood-opacity=".18"/>
+    </filter>
+    <g id="loop">
+      <circle cy="26" r="9" fill="#055550"/>
+      <rect x="-5" y="-5" width="10" height="36" rx="5" fill="url(#metal)"/>
+    </g>
+    <g id="week" fill="#d9eeeb">
+      <rect width="24" height="21" rx="6"/><rect x="35" width="24" height="21" rx="6"/>
+      <rect x="70" width="24" height="21" rx="6"/><rect x="105" width="24" height="21" rx="6"/>
+      <rect x="140" width="24" height="21" rx="6"/><rect x="175" width="24" height="21" rx="6"/>
+      <rect x="210" width="24" height="21" rx="6"/>
+    </g>
+    <g id="mark">
+      <circle r="15" fill="#008474"/>
+      <path d="m-7 0 5 5L7-5" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path id="star" d="M0-15Q1-1 12 0 1 1 0 15-1 1-12 0-1-1 0-15" fill="currentColor"/>
+    <g id="sprig">
+      <path d="M0 0Q-30-49-9-97Q25-63 0 0M14 46Q-40 41-55-9Q-5-3 14 46M26 74Q-17 98-52 54Q-32 32 26 74" fill="currentColor"/>
+      <path d="M44 93Q-6 39-5-60M16 49Q0 26-34 8M32 78Q13 62-32 62" stroke="#176c66" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <ellipse cx="245" cy="281" rx="192" ry="16" fill="#52ad9c" opacity=".16"/>
+  <path d="M44 214C-4 108 159 54 243 74S464 81 450 191 122 320 44 214" fill="#88d4bf" opacity=".25"/>
+  <use href="#sprig" transform="translate(89 183) rotate(-20)" color="#65bfab"/>
+  <use href="#sprig" transform="translate(380 146) scale(-1.12 1.12) rotate(-23)" color="#84cdb4"/>
+  <use href="#star" transform="translate(69 58) scale(1.25)" color="#f4a436"/>
+  <use href="#star" transform="translate(386 30) scale(.75)" color="#009688"/>
+  <use href="#star" transform="translate(450 174)" color="#f4a436"/>
+  <circle cx="42" cy="90" r="4" fill="#20a393"/>
+  <circle cx="421" cy="52" r="5" fill="#ffbc55"/>
+
+  <!-- Calendar leaves, binding and four weeks of entries. -->
+  <g transform="translate(90 54) rotate(-6 140 110)">
+    <rect y="10" width="280" height="214" rx="23" fill="#72b7ae" filter="url(#shade)"/>
+    <rect y="6" width="280" height="214" rx="23" fill="#cbe6e3"/>
+    <rect width="280" height="214" rx="23" fill="white"/>
+    <path d="M0 61V23Q0 0 23 0H257Q280 0 280 23V61Z" fill="url(#cover)"/>
+    <use href="#loop" x="38"/><use href="#loop" x="72"/><use href="#loop" x="208"/><use href="#loop" x="242"/>
+    <path d="M140 13C138 20 128 29 128 36a12 12 0 0 0 24 0c0-7-10-16-12-23" fill="white"/>
+    <use href="#week" x="23" y="82"/><use href="#week" x="23" y="113"/>
+    <use href="#week" x="23" y="144"/><use href="#week" x="23" y="175"/>
+    <use href="#mark" x="105" y="92"/><use href="#mark" x="105" y="123"/>
+    <use href="#mark" x="105" y="154"/>
+    <circle cx="105" cy="185" r="13" stroke="#008474" stroke-width="2.5" stroke-dasharray="4 3"/>
+  </g>
+
+  <!-- Padlock -->
+  <g transform="translate(307 196) rotate(8 49 47)" filter="url(#shade)">
+    <path d="M19 24V7a30 30 0 0 1 60 0v17" stroke="url(#metal)" stroke-width="14"/>
+    <rect y="18" width="98" height="78" rx="18" fill="#e58632"/>
+    <rect y="13" width="98" height="78" rx="18" fill="url(#gold)"/>
+    <path d="M9 36Q9 21 24 21H66" stroke="#ffe9a9" stroke-width="4" stroke-linecap="round"/>
+    <path d="M44 53a10 10 0 1 1 10 0l2 14H42Z" fill="#17444a"/>
+  </g>
+</svg>

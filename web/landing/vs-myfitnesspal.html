@@ -21,34 +21,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://analytics.willhitestrategy.org" crossorigin>
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
 
 <!-- GA4, monitored through Sentinel's metrics_daily -->
 <script src="/ga.js?v=1"></script>
 
-<style>
-  .vs-body{max-width:880px;margin:0 auto;padding:32px 24px 64px}
-  .vs-body h1{font-size:2.2rem;line-height:1.15;margin:8px 0 16px;letter-spacing:-.01em}
-  .vs-body h2{margin-top:40px;font-size:1.4rem}
-  .vs-body p{line-height:1.65}
-  .vs-body ul{line-height:1.7}
-  .vs-body code{background:var(--surface-alt);padding:1px 6px;border-radius:4px;font-size:.92em}
-  .vs-body .breadcrumbs{font-size:.85rem;color:var(--muted);margin:0 0 4px}
-  .vs-body .breadcrumbs a{color:var(--muted)}
-  .comparison-table-wrap{overflow-x:auto;margin:24px -8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-  .comparison-table{width:100%;border-collapse:collapse;font-size:.93rem}
-  .comparison-table th,.comparison-table td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  .comparison-table thead th{background:var(--surface-alt);font-weight:700;color:var(--teal-dk);position:sticky;top:0}
-  .comparison-table tbody tr:last-child td{border-bottom:none}
-  .comparison-table tbody tr:hover td{background:rgba(20,184,166,.04)}
-  .comparison-table td:first-child{font-weight:600;color:var(--ink);min-width:170px;background:rgba(20,184,166,.03)}
-  .vs-cta-box{margin:40px 0 24px;padding:24px 28px;background:var(--surface-alt);border-radius:14px;border:1px solid var(--line);text-align:center}
-  .vs-cta-box .btn-cta{display:inline-block;background:var(--teal-dk);color:#fff !important;padding:14px 28px;border-radius:10px;font-weight:700;text-decoration:none !important;font-size:1.05rem}
-  .vs-cta-box .btn-cta:hover{filter:brightness(1.1)}
-  .vs-cta-box p:last-child{margin-bottom:0;color:var(--muted);font-size:.9rem}
-</style>
 
 <script type="application/ld+json">
 {
@@ -115,16 +95,19 @@
 <body>
 
 <header class="hdr">
-  <div class="brand"><a href="/"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</a></div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/#features">Features</a>
     <a href="/#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="/#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 
-<main class="vs-body">
+<main class="article">
   <p class="breadcrumbs"><a href="/">My GLP Shot</a> &rsaquo; Compare &rsaquo; MyFitnessPal alternative</p>
   <h1>My GLP Shot vs MyFitnessPal</h1>
   <p>These two apps cover different things. MyFitnessPal is a calorie and food tracker. My GLP Shot is a GLP-1 medication tracker. Most GLP-1 users who track food use both. The interesting question is not "which one wins" but "do you actually need a dedicated GLP-1 tracker if you already pay for MyFitnessPal Premium?"</p>
@@ -141,38 +124,36 @@
   </ul>
 
   <h2>What each app does</h2>
-  <div class="comparison-table-wrap">
-  <table class="comparison-table">
+  <table class="comparison-table" style="--competitor:'MyFitnessPal'">
     <thead>
-      <tr><th></th><th>My GLP Shot</th><th>MyFitnessPal</th></tr>
+      <tr><th scope="col">Feature</th><th>My GLP Shot</th><th>MyFitnessPal</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Primary purpose</strong></td><td>GLP-1 medication and weight-loss tracking.</td><td>Food, calorie, and macro tracking.</td></tr>
-      <tr><td><strong>Shot logging</strong></td><td>Native, with dose, time, site, and side-effect notes.</td><td>Generic medication entry. No GLP-1 specifics.</td></tr>
-      <tr><td><strong>Active-medication concentration chart</strong></td><td>Yes. Models tirzepatide and semaglutide half-lives.</td><td>No.</td></tr>
-      <tr><td><strong>Custom dosing schedules</strong></td><td>Yes. Microdosing, split-dosing, bi-weekly, custom intervals.</td><td>Standard medication reminders only.</td></tr>
-      <tr><td><strong>Injection-site tracking</strong></td><td>Yes. Recommends next site to use.</td><td>No.</td></tr>
-      <tr><td><strong>Food and calorie tracking</strong></td><td>No. Out of scope on purpose.</td><td>Yes, with a huge food database.</td></tr>
-      <tr><td><strong>Macro tracking</strong></td><td>No.</td><td>Yes (premium).</td></tr>
-      <tr><td><strong>Recipe importer</strong></td><td>No.</td><td>Yes (premium).</td></tr>
-      <tr><td><strong>Barcode food scanner</strong></td><td>No.</td><td>Yes.</td></tr>
-      <tr><td><strong>Weight tracking</strong></td><td>Yes, with trend chart.</td><td>Yes.</td></tr>
-      <tr><td><strong>Body measurements</strong></td><td>Premium. Waist, hips and high hip, bust and high bust, chest, arms, thighs, with trend charts.</td><td>Yes (some in premium).</td></tr>
-      <tr><td><strong>Mood and appetite tracking</strong></td><td>Yes, correlated to dose cycle.</td><td>Limited.</td></tr>
-      <tr><td><strong>Lab value tracking</strong></td><td>Premium. A1C, lipid panel, kidney panel, custom labs.</td><td>No.</td></tr>
-      <tr><td><strong>Doctor PDF export</strong></td><td>Premium. GLP-1 specific.</td><td>No.</td></tr>
-      <tr><td><strong>Premium price</strong></td><td>$19.99 per year flat.</td><td>$19.99/month or $79.99/year (subject to change).</td></tr>
-      <tr><td><strong>Free tier covers core need</strong></td><td>Yes. Most GLP-1 users never need to upgrade.</td><td>Yes for food. Premium adds macros, recipe imports, ad-free, etc.</td></tr>
-      <tr><td><strong>Account required</strong></td><td>No. Default is local-only.</td><td>Yes.</td></tr>
-      <tr><td><strong>Where data lives</strong></td><td>On your device by default. Optional encrypted cloud sync.</td><td>In the operator's cloud.</td></tr>
-      <tr><td><strong>End-to-end encryption</strong></td><td>Yes. AES-256-GCM with browser-side PBKDF2 key derivation.</td><td>Not documented as end-to-end encrypted.</td></tr>
-      <tr><td><strong>Source code</strong></td><td>Open on <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>.</td><td>Closed source.</td></tr>
-      <tr><td><strong>Major data breach history</strong></td><td>None to date.</td><td>2018 breach exposed 150 million accounts.</td></tr>
+      <tr><th scope="row">Primary purpose</th><td>GLP-1 medication and weight-loss tracking.</td><td>Food, calorie, and macro tracking.</td></tr>
+      <tr><th scope="row">Shot logging</th><td>Native, with dose, time, site, and side-effect notes.</td><td>Generic medication entry. No GLP-1 specifics.</td></tr>
+      <tr><th scope="row">Active-medication concentration chart</th><td>Yes. Models tirzepatide and semaglutide half-lives.</td><td>No.</td></tr>
+      <tr><th scope="row">Custom dosing schedules</th><td>Yes. Microdosing, split-dosing, bi-weekly, custom intervals.</td><td>Standard medication reminders only.</td></tr>
+      <tr><th scope="row">Injection-site tracking</th><td>Yes. Recommends next site to use.</td><td>No.</td></tr>
+      <tr><th scope="row">Food and calorie tracking</th><td>No. Out of scope on purpose.</td><td>Yes, with a huge food database.</td></tr>
+      <tr><th scope="row">Macro tracking</th><td>No.</td><td>Yes (premium).</td></tr>
+      <tr><th scope="row">Recipe importer</th><td>No.</td><td>Yes (premium).</td></tr>
+      <tr><th scope="row">Barcode food scanner</th><td>No.</td><td>Yes.</td></tr>
+      <tr><th scope="row">Weight tracking</th><td>Yes, with trend chart.</td><td>Yes.</td></tr>
+      <tr><th scope="row">Body measurements</th><td>Premium. Waist, hips and high hip, bust and high bust, chest, arms, thighs, with trend charts.</td><td>Yes (some in premium).</td></tr>
+      <tr><th scope="row">Mood and appetite tracking</th><td>Yes, correlated to dose cycle.</td><td>Limited.</td></tr>
+      <tr><th scope="row">Lab value tracking</th><td>Premium. A1C, lipid panel, kidney panel, custom labs.</td><td>No.</td></tr>
+      <tr><th scope="row">Doctor PDF export</th><td>Premium. GLP-1 specific.</td><td>No.</td></tr>
+      <tr><th scope="row">Premium price</th><td>$19.99 per year flat.</td><td>$19.99/month or $79.99/year (subject to change).</td></tr>
+      <tr><th scope="row">Free tier covers core need</th><td>Yes. Most GLP-1 users never need to upgrade.</td><td>Yes for food. Premium adds macros, recipe imports, ad-free, etc.</td></tr>
+      <tr><th scope="row">Account required</th><td>No. Default is local-only.</td><td>Yes.</td></tr>
+      <tr><th scope="row">Where data lives</th><td>On your device by default. Optional encrypted cloud sync.</td><td>In the operator's cloud.</td></tr>
+      <tr><th scope="row">End-to-end encryption</th><td>Yes. AES-256-GCM with browser-side PBKDF2 key derivation.</td><td>Not documented as end-to-end encrypted.</td></tr>
+      <tr><th scope="row">Source code</th><td>Open on <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>.</td><td>Closed source.</td></tr>
+      <tr><th scope="row">Major data breach history</th><td>None to date.</td><td>2018 breach exposed 150 million accounts.</td></tr>
     </tbody>
   </table>
-  </div>
 
-  <h2>Why a dedicated GLP-1 tracker matters</h2>
+  <h2>Why a dedicated <span class="term">GLP-1</span> tracker matters</h2>
   <p>MyFitnessPal can let you log a generic medication entry, just like it lets you log a vitamin. That is not the same as tracking a GLP-1 routine. Specifically:</p>
   <ul>
     <li><strong>Concentration peak and trough.</strong> Tirzepatide has a 5-day half-life; semaglutide has a 7-day half-life. By day 6 or 7 you are at roughly 25% of peak concentration. The active-medication chart in My GLP Shot visualizes this so you can see whether appetite returning lines up with the medication wearing off. This is a GLP-1-specific feature; a generic medication log cannot do it.</li>
@@ -196,8 +177,8 @@
   <p>If you have been logging GLP-1 doses as generic medication entries in MyFitnessPal, the cleanest migration path right now is manual entry of dose history into My GLP Shot. The app supports backdating shots so you can rebuild a 6-month or 12-month history quickly.</p>
 
   <div class="vs-cta-box">
-    <p style="font-size:1.1rem;font-weight:600;margin:0 0 16px">Try My GLP Shot in your browser</p>
-    <p style="margin:0 0 18px"><a href="https://app.myglpshot.com/" class="btn-cta">Open My GLP Shot →</a></p>
+    <p>Try My GLP Shot in your browser</p>
+    <p><a href="https://app.myglpshot.com/" class="btn-cta">Open My GLP Shot →</a></p>
     <p>Free, no account required to start. Optional $19.99 per year for premium. No credit card to try.</p>
   </div>
 </main>

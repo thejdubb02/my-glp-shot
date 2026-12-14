@@ -21,7 +21,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://analytics.willhitestrategy.org" crossorigin>
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
 
@@ -39,13 +40,6 @@
 }
 </script>
 
-<style>
-  .security-body{max-width:760px;margin:0 auto;padding:32px 24px 64px}
-  .security-body h2{margin-top:32px}
-  .security-body h3{margin-top:20px;font-size:1.05rem}
-  .security-body code{background:var(--surface-alt);padding:1px 6px;border-radius:4px;font-size:.92em}
-  .security-body .key-row{margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:var(--surface-alt);padding:10px 12px;border-radius:6px;word-break:break-all}
-</style>
 
 <script type="application/ld+json">
 {
@@ -60,16 +54,19 @@
 <body>
 
 <header class="hdr">
-  <div class="brand"><a href="/"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</a></div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/#features">Features</a>
     <a href="/#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="/#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 
-<main class="security-body">
+<main class="article">
   <h1>Security</h1>
   <p class="muted">Last updated: <time datetime="2026-08-18">August 18, 2026</time></p>
   <p class="lede">My GLP Shot is a local-first GLP-1 shot tracker: by default your data stays on your device, and cloud sync encrypts it in your browser before upload.</p>
@@ -130,7 +127,7 @@
   <h2>Account deletion</h2>
   <p>To delete your account and the encrypted cloud blob, open the app → Settings → "Delete account and all cloud data." The deletion is immediate and irreversible; we do not retain backups of deleted account data beyond the rolling encrypted snapshot, which is itself unreadable to us and rolls over.</p>
 
-  <p style="margin-top:48px">Questions? <a href="mailto:security@myglpshot.com">security@myglpshot.com</a></p>
+  <p>Questions? <a href="mailto:security@myglpshot.com">security@myglpshot.com</a></p>
 </main>
 
 <footer class="ftr">

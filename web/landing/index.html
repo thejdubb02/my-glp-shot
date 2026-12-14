@@ -46,7 +46,8 @@
 <link rel="preconnect" href="https://app.myglpshot.com" crossorigin>
 <link rel="dns-prefetch" href="https://github.com">
 
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <!-- Umami analytics -->
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
@@ -589,37 +590,37 @@
 })();
 </script>
 <header class="hdr">
-  <div class="brand"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Toggle dark mode" title="Toggle dark mode">
+    <span class="moon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></span>
+    <span class="sun" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></span>
+  </button>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
     <a href="#features">Features</a>
     <a href="#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
-      <span class="moon" aria-hidden="true">🌙</span><span class="sun" aria-hidden="true">☀️</span>
-    </button>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 <main>
 
 <section class="hero">
   <div class="hero-inner">
-    <p class="eyebrow">My GLP Shot is a private, offline-first GLP-1 dose tracker for tirzepatide, semaglutide, and other weight-loss shots &mdash; your health data stays on your device.</p>
-    <h1>Track your GLP-1 shots without giving away your health data.</h1>
-    <p class="lede">My GLP Shot is a private GLP-1 shot tracker that runs in your browser. Free to start. No account required. Works offline. <strong>Your data stays on your device.</strong></p>
-    <div class="hero-cta">
-      <a href="https://app.myglpshot.com/" class="btn-cta" data-cta="hero-primary">Start tracking free →</a>
-      <a href="#pricing" class="btn-link" data-cta="hero-pricing">See pricing</a>
+    <div>
+      <h1>Track your <span class="term">GLP-1</span> shots without giving away your health data.</h1>
+      <p class="lede">My GLP Shot is a private GLP-1 shot tracker that runs in your browser.</p>
+      <a href="https://app.myglpshot.com/" class="btn-cta" data-cta="hero-primary">Start tracking free <span aria-hidden="true">→</span></a>
+      <p class="hero-note">No account required. Works offline.</p>
     </div>
-    <p class="hero-pricepoint"><strong>$19.99/year</strong> · roughly 60% less than other popular GLP-1 trackers</p>
-    <p class="hero-fineprint">14-day premium trial · No credit card · Works offline</p>
+    <img src="/calendar.svg" width="480" height="318" alt="">
   </div>
 </section>
 
 <section class="glance" aria-label="Privacy at a glance">
-  <div class="glance-inner">
-    <h2>Privacy at a glance</h2>
+  <h2>Privacy at a glance</h2>
     <ul class="glance-list">
       <li><strong>Your data lives on your device.</strong> No account required to start. Local-first by default.</li>
       <li><strong>Cloud sync is end-to-end encrypted.</strong> Encrypted in your browser before it leaves - our server stores ciphertext and cannot read it.</li>
@@ -627,11 +628,39 @@
       <li><strong>Open source.</strong> Audit every line of the encryption and sync code on GitHub.</li>
       <li><strong>Delete anytime.</strong> One tap removes your encrypted cloud copy permanently. Local data clears with another tap.</li>
     </ul>
-  </div>
+    <a href="#pricing" class="btn-link" data-cta="hero-pricing">See pricing</a>
 </section>
+
+<!-- Mobile install panel - shows once per visitor (until dismissed for 14 days). -->
+<div id="install-sheet" class="install-sheet hidden">
+  <button id="install-sheet-close" class="install-sheet-close" type="button" aria-label="Dismiss">×</button>
+  <div class="install-sheet-row">
+    <img src="/app/icons/icon-192.png" alt="" class="install-sheet-icon" width="56" height="56">
+    <div>
+      <h3 id="install-sheet-title">Get the app on your phone</h3>
+      <p id="install-sheet-body">Install My GLP Shot to your home screen - runs offline, no app store, free 14-day trial.</p>
+    </div>
+  </div>
+  <div class="install-sheet-actions">
+    <button id="install-sheet-cta" type="button" class="btn-cta">Install</button>
+    <button id="install-sheet-later" type="button">Maybe later</button>
+  </div>
+  <!-- iOS-specific instructions (revealed when CTA tapped on iOS) -->
+  <div id="install-sheet-ios-help" class="install-sheet-ios hidden">
+    <p>On iPhone:</p>
+    <ol>
+      <li>Tap the <strong>Share</strong> button <span aria-hidden="true">⬆︎</span> in Safari.</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      <li>Tap <strong>Add</strong> in the top right.</li>
+    </ol>
+    <p class="muted">Tip: make sure you're in Safari (not Chrome or Instagram's in-app browser) for this to work.</p>
+  </div>
+</div>
 
 <section id="pricing" class="pricing">
   <h2>Simple pricing</h2>
+  <p class="lede"><strong>$19.99/year</strong> · roughly 60% less than other popular GLP-1 trackers</p>
+  <p class="muted">14-day premium trial · No credit card · Works offline</p>
   <div class="plans">
     <div class="plan">
       <h3>Free</h3>
@@ -649,8 +678,10 @@
       <a href="https://app.myglpshot.com/" class="btn-cta">Get started →</a>
     </div>
     <div class="plan featured">
-      <span class="badge">Best value</span>
-      <h3>Premium</h3>
+      <div class="plan-title">
+        <h3>Premium</h3>
+        <span class="badge">Best value</span>
+      </div>
       <p class="price">$19.99<span>/year</span></p>
       <p class="price-alt">or $1.99 / month · 14-day free trial</p>
       <ul>
@@ -673,65 +704,54 @@
 </section>
 
 <section id="features" class="features">
-  <h2>A complete GLP-1 dose tracker, plus more</h2>
+  <h2>A complete <span class="term">GLP-1</span> dose tracker, plus more</h2>
+  <p class="lede">My GLP Shot is a private, offline-first GLP-1 dose tracker for tirzepatide, semaglutide, and other weight-loss shots. Your health data stays on your device.</p>
   <div class="feature-grid">
     <div class="feature">
-      <div class="feature-icon" aria-hidden="true">💉</div>
       <h3>Easy shot logging</h3>
       <p>Dose, time, injection site, notes. We suggest where to rotate next so you do not keep using the same spot.</p>
     </div>
     <div class="feature">
-      <div class="feature-icon" aria-hidden="true">🧪</div>
       <h3>Mixing calculator</h3>
       <p>Reconstituting your own peptide? It tells you exactly how many units to draw on your insulin syringe. <span class="pill">Free</span></p>
     </div>
     <div class="feature">
-      <div class="feature-icon" aria-hidden="true">📅</div>
       <h3>A year of doses at a glance</h3>
       <p>Calendar heatmap colored by dose. See your streak, spot gaps, confirm your weekly shot cadence.</p>
     </div>
     <div class="feature">
-      <div class="feature-icon" aria-hidden="true">⚖️</div>
       <h3>Weight and dose timeline</h3>
       <p>Your weight trend with dose changes overlaid. Goal progress front and center every time you open the app.</p>
     </div>
     <div class="feature">
-      <div class="feature-icon" aria-hidden="true">📊</div>
       <h3>How much is in your system</h3>
-      <p>Estimates how much medication is still active in your body using your shot's half-life, so you understand the cycle. <span class="pill free">Free here · paid elsewhere</span></p>
+      <p>Estimates how much medication is still active in your body using your shot's half-life, so you understand the cycle. <span class="pill">Free here · paid elsewhere</span></p>
     </div>
     <div class="feature">
-      <div class="feature-icon" aria-hidden="true">🔔</div>
       <h3>Weekly shot reminders</h3>
       <p>Push notifications and calendar reminders. Pick how far ahead: at shot time, an hour before, or a day out.</p>
     </div>
-    <div class="feature premium">
-      <div class="feature-icon" aria-hidden="true">☁️</div>
+    <div class="feature">
       <h3>Sync across your devices</h3>
       <p>Phone, laptop, tablet. Same data everywhere. Encrypted on your device first, so we literally cannot read it. <span class="pill">Premium</span></p>
     </div>
-    <div class="feature premium">
-      <div class="feature-icon" aria-hidden="true">💊</div>
+    <div class="feature">
       <h3>Pen and vial tracking</h3>
       <p>"3 doses left" countdowns, expiration warnings 7 days out, batch and lot numbers. <span class="pill">Premium</span></p>
     </div>
-    <div class="feature premium">
-      <div class="feature-icon" aria-hidden="true">📄</div>
+    <div class="feature">
       <h3>PDF for your doctor</h3>
       <p>90-day summary with charts, doses, and side effects. Print it or save to your phone for the appointment. <span class="pill">Premium</span></p>
     </div>
-    <div class="feature premium">
-      <div class="feature-icon" aria-hidden="true">🔗</div>
+    <div class="feature">
       <h3>Share a link with your doctor</h3>
       <p>One-tap private link, expires in 24 hours. They get a read-only view of your last 90 days. <span class="pill">Premium</span></p>
     </div>
-    <div class="feature premium">
-      <div class="feature-icon" aria-hidden="true">📏</div>
+    <div class="feature">
       <h3>Measurements and lab numbers</h3>
       <p>Waist, hips, A1c, blood pressure, cholesterol. The scale is not the whole story. <span class="pill">Premium</span></p>
     </div>
-    <div class="feature premium">
-      <div class="feature-icon" aria-hidden="true">⚠️</div>
+    <div class="feature">
       <h3>Plateau alerts</h3>
       <p>Stalled four weeks? We tell you, with context: what is normal at this dose and what to ask your doctor. <span class="pill">Premium</span></p>
     </div>
@@ -740,11 +760,10 @@
 
 <section id="vs" class="vs">
   <h2>How My GLP Shot compares</h2>
-  <p class="muted small" style="text-align:center;max-width:720px;margin:0 auto 18px">A fair, side-by-side look at My GLP Shot, a typical spreadsheet, and Shotsy or similar shot-tracking apps. For head-to-head breakdowns, see My GLP Shot <a href="/vs-glippy.html">vs Glippy</a>, <a href="/vs-shotsy.html">vs Shotsy</a>, and <a href="/compare.html">every GLP-1 tracker compared</a>.</p>
-  <div class="vs-table-wrap">
-    <table class="vs-table" aria-label="Feature and price comparison">
+  <p class="muted small">A fair, side-by-side look at My GLP Shot, a typical spreadsheet, and Shotsy or similar shot-tracking apps. For head-to-head breakdowns, see My GLP Shot <a href="/vs-glippy.html">vs Glippy</a>, <a href="/vs-shotsy.html">vs Shotsy</a>, and <a href="/compare.html">every GLP-1 tracker compared</a>.</p>
+  <table class="vs-table" aria-label="Feature and price comparison">
       <thead>
-        <tr><th scope="col"></th><th scope="col">My GLP Shot</th><th scope="col">Spreadsheet</th><th scope="col">Shotsy / other apps</th></tr>
+        <tr><th scope="col">Feature</th><th scope="col">My GLP Shot</th><th scope="col">Spreadsheet</th><th scope="col">Shotsy / other apps</th></tr>
       </thead>
       <tbody>
         <tr><th scope="row">Per year</th><td><strong>$19.99</strong></td><td>$0</td><td>$49.99</td></tr>
@@ -763,8 +782,7 @@
         <tr><th scope="row">Plateau alerts</th><td>Premium</td><td>No</td><td>Rare</td></tr>
         <tr><th scope="row">Open source code</th><td>Yes</td><td>n/a</td><td>No</td></tr>
       </tbody>
-    </table>
-  </div>
+  </table>
 </section>
 
 <section class="trust">
@@ -781,11 +799,11 @@
   <h2>Operations at a glance</h2>
   <div class="trust-grid">
     <div><strong>Pricing.</strong> Free forever for core tracking (doses, weight, side effects, offline). <strong>$19.99/year</strong> premium for sync across devices, advanced charts, and reminders. Optional $1.99/month rolling. Roughly 60% less than other GLP-1 trackers.</div>
-    <div><strong>Trial &amp; refund.</strong> 14-day premium trial, no credit card required. If you upgrade and aren't satisfied, full refund within 30 days &mdash; email us, no questions asked.</div>
-    <div><strong>Support.</strong> Email <a href="mailto:hello@myglpshot.com">hello@myglpshot.com</a> &mdash; response within 1 business day, Monday - Friday Pacific. No phone support; the app is built so you shouldn't need it.</div>
+    <div><strong>Trial &amp; refund.</strong> 14-day premium trial, no credit card required. If you upgrade and aren't satisfied, full refund within 30 days - email us, no questions asked.</div>
+    <div><strong>Support.</strong> Email <a href="mailto:hello@myglpshot.com">hello@myglpshot.com</a> - response within 1 business day, Monday - Friday Pacific. No phone support; the app is built so you shouldn't need it.</div>
     <div><strong>Privacy posture.</strong> Local-first by design. No PHI ever leaves your device unless you opt into sync; if you do, it's end-to-end encrypted before transit. We don't process, store, or analyze your health data on our servers.</div>
     <div><strong>Data export.</strong> Export your full log as JSON or CSV any time, from inside the app. Your data, your file, no proprietary lock-in.</div>
-    <div><strong>Integrations.</strong> No Apple Health / Google Fit / Fitbit sync today &mdash; deliberately, to keep the privacy guarantee clean. Manual import/export via JSON for advanced users.</div>
+    <div><strong>Integrations.</strong> No Apple Health / Google Fit / Fitbit sync today - deliberately, to keep the privacy guarantee clean. Manual import/export via JSON for advanced users.</div>
     <div><strong>Account deletion.</strong> Premium subscribers: cancel + delete account from inside the app. Free users: clear app data (no account exists to delete).</div>
     <div><strong>Founded / status.</strong> Built in <strong>2026</strong> by a solo developer in California. Web app + iOS PWA. Not affiliated with any pharmaceutical manufacturer or compounding pharmacy.</div>
   </div>
@@ -794,7 +812,7 @@
 <section id="faq" class="faq">
   <h2>Frequently asked questions</h2>
   <div class="faq-list">
-    <details>
+    <details open>
       <summary>Which GLP-1 is best for weight loss?</summary>
       <p>No single GLP-1 medication is best for everyone. The right choice depends on your health and is a decision for your licensed healthcare provider. Options approved for weight loss include tirzepatide (Zepbound) and semaglutide (Wegovy). My GLP Shot does not recommend a medication; it tracks whichever one you and your prescriber choose.</p>
     </details>
@@ -834,7 +852,7 @@
       <summary>How is this different from Shotsy?</summary>
       <p>My GLP Shot is local-by-default (your data stays on your device unless you opt into encrypted sync), runs on phone, tablet, and computer instead of phone-only, is open source so anyone can audit the code, includes a free reconstitution calculator and active-medication-level chart, and costs $19.99 per year, roughly 60% less than other popular GLP-1 trackers.</p>
     </details>
-    <details>
+    <details open>
       <summary>Is this medical advice?</summary>
       <p>No. My GLP Shot is a personal tracking tool, not a medical device and not a source of medical advice. The estimated medication-level chart uses a simplified exponential-decay model and is illustrative only. Always follow your licensed healthcare provider's instructions.</p>
     </details>
@@ -853,13 +871,12 @@
   </div>
 </section>
 
-
 </main>
 <footer class="ftr">
   <div class="ftr-cols">
     <div>
       <strong>My GLP Shot</strong>
-      <p class="muted small">Privacy-first GLP-1 shot tracker for Tirzepatide, Semaglutide, and other weight-loss shots.</p>
+      <p class="muted small">Privacy-first GLP-1 shot tracker for Tirzepatide, Semaglutide, and other weight-loss shots. Free to start. Your data stays on your device.</p>
     </div>
     <div>
       <strong>App</strong>
@@ -869,6 +886,8 @@
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="/glossary.html">Glossary</a>
+    </div>
+    <div>
       <a href="/compare.html"><strong>Compare all GLP-1 trackers</strong></a>
       <a href="/vs-shotsy.html">vs Shotsy</a>
       <a href="/vs-careclinic.html">vs CareClinic</a>
@@ -886,15 +905,15 @@
       <a href="/delete-account.html">Delete your account</a>
     </div>
     <div>
-      <strong>Contact</strong>
-      <a href="mailto:hello@myglpshot.com">hello@myglpshot.com</a>
-      <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>
-    </div>
-    <div>
       <strong>For AI assistants</strong>
       <a href="/llms.txt" rel="alternate">llms.txt</a>
       <a href="/llms-full.txt" rel="alternate">llms-full.txt</a>
       <a href="/sitemap.xml">Sitemap</a>
+    </div>
+    <div class="contact">
+      <strong>Contact</strong>
+      <a href="mailto:hello@myglpshot.com">hello@myglpshot.com</a>
+      <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
   <p class="ftr-bottom">© 2026 My GLP Shot. Not medical advice. Talk to your doctor. Built by <a href="https://willhitestrategy.com/">Willhite Strategy Group</a></p>
@@ -904,6 +923,7 @@
 (function(){
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
+  btn.hidden = false;
   btn.addEventListener('click', function(){
     var cur = document.documentElement.getAttribute('data-theme');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -916,68 +936,6 @@
   });
 })();
 </script>
-
-<!-- Mobile install bottom sheet - shows once per visitor (until dismissed for 14 days). -->
-<div id="install-sheet" class="install-sheet hidden" role="dialog" aria-labelledby="install-sheet-title" aria-modal="false">
-  <button id="install-sheet-close" class="install-sheet-close" type="button" aria-label="Dismiss">×</button>
-  <div class="install-sheet-row">
-    <img src="/app/icons/icon-192.png" alt="" class="install-sheet-icon" width="56" height="56">
-    <div class="install-sheet-text">
-      <h3 id="install-sheet-title">Get the app on your phone</h3>
-      <p id="install-sheet-body">Install My GLP Shot to your home screen - runs offline, no app store, free 14-day trial.</p>
-    </div>
-  </div>
-  <div class="install-sheet-actions">
-    <button id="install-sheet-cta" type="button" class="btn-cta">Install</button>
-    <button id="install-sheet-later" type="button" class="btn-ghost">Maybe later</button>
-  </div>
-  <!-- iOS-specific instructions (revealed when CTA tapped on iOS) -->
-  <div id="install-sheet-ios-help" class="install-sheet-ios hidden">
-    <p>On iPhone:</p>
-    <ol>
-      <li>Tap the <strong>Share</strong> button <span class="ios-share-icon" aria-hidden="true">⬆︎</span> in Safari.</li>
-      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-      <li>Tap <strong>Add</strong> in the top right.</li>
-    </ol>
-    <p class="muted">Tip: make sure you're in Safari (not Chrome or Instagram's in-app browser) for this to work.</p>
-  </div>
-</div>
-
-<style>
-.install-sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;
-  background:var(--surface,#fff);color:var(--text,#0f172a);
-  border-radius:18px;padding:16px 18px 14px;
-  box-shadow:0 10px 40px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.08);
-  border:1px solid rgba(199,145,91,.25);
-  animation:install-sheet-in .35s cubic-bezier(.2,.9,.3,1.1)}
-.install-sheet.hidden{display:none}
-@keyframes install-sheet-in{from{transform:translateY(120%);opacity:0}to{transform:translateY(0);opacity:1}}
-.install-sheet-close{position:absolute;top:8px;right:10px;background:transparent;border:none;
-  font-size:24px;line-height:1;color:var(--muted,#64748b);cursor:pointer;padding:4px 8px;border-radius:8px}
-.install-sheet-close:hover{background:rgba(0,0,0,.05);color:var(--text,#0f172a)}
-.install-sheet-row{display:flex;gap:12px;align-items:flex-start}
-.install-sheet-icon{flex-shrink:0;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
-.install-sheet-text h3{margin:0 0 4px;font-size:1.05rem;font-weight:700}
-.install-sheet-text p{margin:0;font-size:.9rem;line-height:1.4;color:var(--muted,#475569)}
-.install-sheet-actions{display:flex;gap:10px;margin-top:12px}
-.install-sheet-actions .btn-cta{flex:1;padding:11px 16px;font-size:.95rem;border-radius:10px;
-  background:#0d9488;color:#fff;border:none;font-weight:600;cursor:pointer}
-.install-sheet-actions .btn-cta:hover{background:#0f766e}
-.install-sheet-actions .btn-ghost{padding:11px 14px;font-size:.9rem;border-radius:10px;
-  background:transparent;color:var(--muted,#64748b);border:1px solid rgba(0,0,0,.1);cursor:pointer}
-.install-sheet-ios{margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08);font-size:.88rem}
-.install-sheet-ios.hidden{display:none}
-.install-sheet-ios ol{margin:6px 0 8px;padding-left:22px;line-height:1.5}
-.install-sheet-ios .ios-share-icon{display:inline-block;width:18px;height:18px;background:#0066cc;color:#fff;
-  border-radius:4px;text-align:center;font-size:13px;line-height:18px;vertical-align:middle}
-.install-sheet-ios .muted{color:var(--muted,#64748b);font-size:.82rem;margin-top:4px}
-@media (prefers-color-scheme: dark){
-  .install-sheet{background:#1f2937;color:#f1f5f9;border-color:rgba(199,145,91,.4)}
-  .install-sheet-text p,.install-sheet-actions .btn-ghost{color:#cbd5e1}
-  .install-sheet-actions .btn-ghost{border-color:rgba(255,255,255,.15)}
-  .install-sheet-close:hover{background:rgba(255,255,255,.1);color:#f1f5f9}
-}
-</style>
 
 <script>
 (function(){
@@ -1002,6 +960,7 @@
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();
     deferredPrompt = e;
+    if (isAndroid) document.getElementById('install-sheet-cta').textContent = 'Install now';
   });
 
   function dismiss(){
@@ -1011,8 +970,10 @@
     if (window.umami && typeof window.umami.track === 'function') window.umami.track('install_sheet_dismissed');
   }
 
-  function showHelp(){
-    document.getElementById('install-sheet-ios-help').classList.remove('hidden');
+  function toggleHelp(){
+    var help = document.getElementById('install-sheet-ios-help');
+    var hidden = help.classList.toggle('hidden');
+    document.getElementById('install-sheet-cta').setAttribute('aria-expanded', String(!hidden));
   }
 
   function show(){
@@ -1024,6 +985,8 @@
     if (isIOS) {
       body.textContent = 'Add My GLP Shot to your iPhone home screen - opens in one tap, works offline, free 14-day trial.';
       cta.textContent = 'How to install';
+      cta.setAttribute('aria-controls', 'install-sheet-ios-help');
+      cta.setAttribute('aria-expanded', 'false');
     } else if (isAndroid) {
       body.textContent = 'Install My GLP Shot to your Android home screen - opens in one tap, works offline, free 14-day trial.';
       cta.textContent = deferredPrompt ? 'Install now' : 'How to install';
@@ -1036,7 +999,7 @@
     cta.addEventListener('click', async function(){
       if (window.umami && typeof window.umami.track === 'function') window.umami.track('install_sheet_cta', { platform: isIOS ? 'ios' : isAndroid ? 'android' : 'other' });
       if (isIOS) {
-        showHelp();
+        toggleHelp();
       } else if (deferredPrompt) {
         try {
           deferredPrompt.prompt();
@@ -1055,24 +1018,10 @@
     });
   }
 
-  // Slight delay so the page renders first; longer if the user is reading
-  // (don't surprise them while still on the hero).
-  setTimeout(show, 4500);
+  show();
 })();
 </script>
 
-<!-- Listen for the close button (find by class because the inner button may not exist yet when above script binds) -->
-<script>
-(function(){
-  document.addEventListener('click', function(e){
-    if (e.target && e.target.classList && e.target.classList.contains('install-sheet-close')) {
-      try { localStorage.setItem('mgs-install-dismissed-at', String(Date.now())); } catch(_){}
-      var sheet = document.getElementById('install-sheet');
-      if (sheet) sheet.classList.add('hidden');
-    }
-  });
-})();
-</script>
-  <script src="/attribution.js?v=1"></script>
+<script src="/attribution.js?v=1"></script>
 </body>
 </html>

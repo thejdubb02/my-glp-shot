@@ -21,37 +21,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://analytics.willhitestrategy.org" crossorigin>
-<link rel="stylesheet" href="/landing.css?v=7">
+<link rel="stylesheet" href="/landing.css?v=8">
+<script src="/landing.js?v=1" defer></script>
 
 <script async src="https://analytics.willhitestrategy.org/script.js" data-website-id="51c31e21-5e35-47e5-a3a1-bf810825758e"></script>
 
 <!-- GA4, monitored through Sentinel's metrics_daily -->
 <script src="/ga.js?v=1"></script>
 
-<style>
-  .vs-body{max-width:880px;margin:0 auto;padding:32px 24px 64px}
-  .vs-body h1{font-size:2.2rem;line-height:1.15;margin:8px 0 16px;letter-spacing:-.01em}
-  .vs-body h2{margin-top:40px;font-size:1.4rem}
-  .vs-body p{line-height:1.65}
-  .vs-body ul{line-height:1.7}
-  .vs-body code{background:var(--surface-alt);padding:1px 6px;border-radius:4px;font-size:.92em}
-  .vs-body .breadcrumbs{font-size:.85rem;color:var(--muted);margin:0 0 4px}
-  .vs-body .breadcrumbs a{color:var(--muted)}
-  .vs-body .verdict-list li{margin-bottom:8px}
-  .comparison-table-wrap{overflow-x:auto;margin:24px -8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-  .comparison-table{width:100%;border-collapse:collapse;font-size:.93rem}
-  .comparison-table th,.comparison-table td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  .comparison-table thead th{background:var(--surface-alt);font-weight:700;color:var(--teal-dk);position:sticky;top:0}
-  .comparison-table tbody tr:last-child td{border-bottom:none}
-  .comparison-table tbody tr:hover td{background:rgba(20,184,166,.04)}
-  .comparison-table td:first-child{font-weight:600;color:var(--ink);min-width:170px;background:rgba(20,184,166,.03)}
-  .comparison-table td:nth-child(2){color:var(--ink)}
-  .comparison-table td:nth-child(3){color:var(--ink-2)}
-  .vs-cta-box{margin:40px 0 24px;padding:24px 28px;background:var(--surface-alt);border-radius:14px;border:1px solid var(--line);text-align:center}
-  .vs-cta-box .btn-cta{display:inline-block;background:var(--teal-dk);color:#fff !important;padding:14px 28px;border-radius:10px;font-weight:700;text-decoration:none !important;font-size:1.05rem}
-  .vs-cta-box .btn-cta:hover{filter:brightness(1.1)}
-  .vs-cta-box p:last-child{margin-bottom:0;color:var(--muted);font-size:.9rem}
-</style>
 
 <script type="application/ld+json">
 {
@@ -110,16 +87,19 @@
 <body>
 
 <header class="hdr">
-  <div class="brand"><a href="/"><img src="/app/icons/icon-192.png" alt="My GLP Shot logo" width="32" height="32" loading="eager"> My GLP Shot</a></div>
-  <nav class="hdr-nav">
+  <a class="brand" href="/"><img src="/app/icons/icon-192.png" alt="" width="34" height="34">My GLP Shot</a>
+  <button class="menu-toggle" hidden aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/#features">Features</a>
     <a href="/#pricing">Pricing</a>
+    <a href="/compare.html">Compare</a>
     <a href="/#faq">FAQ</a>
     <a href="/privacy.html">Privacy</a>
-    <a href="https://app.myglpshot.com/" class="btn-cta-sm">Open app →</a>
+    <a href="https://app.myglpshot.com/" class="open-app">Open app</a>
   </nav>
 </header>
 
-<main class="vs-body">
+<main class="article">
   <p class="breadcrumbs"><a href="/">My GLP Shot</a> &rsaquo; <a href="/compare.html">Compare</a> &rsaquo; Pep alternative</p>
   <h1>My GLP Shot vs Pep</h1>
   <p>Pep and My GLP Shot are aimed at different parts of the GLP-1 problem. Pep is a nutrition tracker for GLP-1 users that markets itself as a MyFitnessPal companion. My GLP Shot is the medication-side all-in-one: shots, sites, mixing, level chart, mood, labs, and a doctor-share PDF. The two apps don't really compete head-on - but if you're choosing one, here's how they line up.</p>
@@ -127,7 +107,7 @@
   <p class="muted small">Last updated: <time datetime="2026-05-05">May 5, 2026</time>. Comparisons are based on Pep's App Store listing, Google Play listing, and pepglp1.com as of that date. Spot something inaccurate? Email <a href="mailto:hello@myglpshot.com?subject=Correction%20to%20vs-pep%20page">hello@myglpshot.com</a> and we will fix it.</p>
 
   <h2>Quick verdict</h2>
-  <ul class="verdict-list">
+  <ul>
     <li><strong>If your priority is food tracking on GLP-1 (fiber, protein, calories, water):</strong> Pep. We don't do that and don't plan to.</li>
     <li><strong>If your priority is the medication side (shots, doses, sites, level chart, mixing, labs):</strong> My GLP Shot.</li>
     <li><strong>If you want a fully free tracker:</strong> My GLP Shot. Pep is free to download with subscription tiers from $9.99 to $39.99/month for full features.</li>
@@ -135,34 +115,32 @@
   </ul>
 
   <h2>Side-by-side</h2>
-  <div class="comparison-table-wrap">
-  <table class="comparison-table">
+  <table class="comparison-table" style="--competitor:'Pep'">
     <thead>
-      <tr><th></th><th>My GLP Shot</th><th>Pep</th></tr>
+      <tr><th scope="col">Feature</th><th>My GLP Shot</th><th>Pep</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Primary focus</strong></td><td>Medication-side: shots, sites, mixing, level chart, labs.</td><td>Nutrition for GLP-1 users (fiber, protein, calories, water) + basic shot tracking.</td></tr>
-      <tr><td><strong>Free tier</strong></td><td>Full tracking. Shots, weight, mood, appetite, level chart, mixing calculator, achievements, reminders.</td><td>Free download with in-app purchases; specific free-tier feature limits not publicly documented.</td></tr>
-      <tr><td><strong>Premium price</strong></td><td>$19.99 / year flat (≈ $1.67/month).</td><td>$9.99 - $39.99 / month, or $39.99 / year, with a free trial.</td></tr>
-      <tr><td><strong>Account required</strong></td><td>No. Default is local-only.</td><td>Yes.</td></tr>
-      <tr><td><strong>Where data lives</strong></td><td>On your device by default. Optional encrypted cloud sync.</td><td>In Pep's cloud.</td></tr>
-      <tr><td><strong>End-to-end encryption</strong></td><td>Yes. AES-256-GCM with browser-side PBKDF2.</td><td>Not documented as end-to-end encrypted.</td></tr>
-      <tr><td><strong>Source code</strong></td><td>Open on <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>.</td><td>Closed source.</td></tr>
-      <tr><td><strong>Platforms</strong></td><td>Web, iOS (Safari install), Android (Chrome install), desktop. One PWA.</td><td>iOS native, Android native.</td></tr>
-      <tr><td><strong>Food / nutrition tracking</strong></td><td>None. Deliberate scope choice.</td><td>Yes - core feature. Fiber, protein, calories, water emphasis.</td></tr>
-      <tr><td><strong>Injection-site rotation</strong></td><td>Yes. 8 standard sites + custom, with rotation suggestions.</td><td>Yes. Site rotation tracker.</td></tr>
-      <tr><td><strong>Active-medication concentration chart</strong></td><td>Yes. Configurable half-life. Peak/trough.</td><td>Not the focus.</td></tr>
-      <tr><td><strong>Mixing calculator (compounded peptides)</strong></td><td>Yes. Vial mg + BAC water + dose → exact units, syringe-aware.</td><td>Not documented.</td></tr>
-      <tr><td><strong>Custom dosing schedules</strong></td><td>Yes. Microdosing, split-dosing, bi-weekly.</td><td>Standard cadence.</td></tr>
-      <tr><td><strong>Mood &amp; appetite</strong></td><td>Yes.</td><td>Some side-effect logging.</td></tr>
-      <tr><td><strong>Lab tracking</strong></td><td>Premium. A1C, lipids, kidney panel, custom labs.</td><td>Not standard.</td></tr>
-      <tr><td><strong>Body measurements</strong></td><td>Premium. Waist, chest, hips, neck, arms, thighs.</td><td>Not standard.</td></tr>
-      <tr><td><strong>Doctor share / PDF export</strong></td><td>Premium. Encrypted 24h share + PDF.</td><td>Not documented.</td></tr>
-      <tr><td><strong>Tracking permissions (App Store privacy card)</strong></td><td>Marketing site uses self-hosted analytics for click counts only. App loads zero third-party scripts.</td><td>Identifiers used for tracking across other apps and websites (per App Store privacy card; ATT-gated).</td></tr>
-      <tr><td><strong>Health-data sales</strong></td><td>None. Privacy policy explicitly forbids.</td><td>Not shared with advertisers per Pep, but uses Apple ATT for anonymous ad measurement.</td></tr>
+      <tr><th scope="row">Primary focus</th><td>Medication-side: shots, sites, mixing, level chart, labs.</td><td>Nutrition for GLP-1 users (fiber, protein, calories, water) + basic shot tracking.</td></tr>
+      <tr><th scope="row">Free tier</th><td>Full tracking. Shots, weight, mood, appetite, level chart, mixing calculator, achievements, reminders.</td><td>Free download with in-app purchases; specific free-tier feature limits not publicly documented.</td></tr>
+      <tr><th scope="row">Premium price</th><td>$19.99 / year flat (≈ $1.67/month).</td><td>$9.99 - $39.99 / month, or $39.99 / year, with a free trial.</td></tr>
+      <tr><th scope="row">Account required</th><td>No. Default is local-only.</td><td>Yes.</td></tr>
+      <tr><th scope="row">Where data lives</th><td>On your device by default. Optional encrypted cloud sync.</td><td>In Pep's cloud.</td></tr>
+      <tr><th scope="row">End-to-end encryption</th><td>Yes. AES-256-GCM with browser-side PBKDF2.</td><td>Not documented as end-to-end encrypted.</td></tr>
+      <tr><th scope="row">Source code</th><td>Open on <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>.</td><td>Closed source.</td></tr>
+      <tr><th scope="row">Platforms</th><td>Web, iOS (Safari install), Android (Chrome install), desktop. One PWA.</td><td>iOS native, Android native.</td></tr>
+      <tr><th scope="row">Food / nutrition tracking</th><td>None. Deliberate scope choice.</td><td>Yes - core feature. Fiber, protein, calories, water emphasis.</td></tr>
+      <tr><th scope="row">Injection-site rotation</th><td>Yes. 8 standard sites + custom, with rotation suggestions.</td><td>Yes. Site rotation tracker.</td></tr>
+      <tr><th scope="row">Active-medication concentration chart</th><td>Yes. Configurable half-life. Peak/trough.</td><td>Not the focus.</td></tr>
+      <tr><th scope="row">Mixing calculator (compounded peptides)</th><td>Yes. Vial mg + BAC water + dose → exact units, syringe-aware.</td><td>Not documented.</td></tr>
+      <tr><th scope="row">Custom dosing schedules</th><td>Yes. Microdosing, split-dosing, bi-weekly.</td><td>Standard cadence.</td></tr>
+      <tr><th scope="row">Mood &amp; appetite</th><td>Yes.</td><td>Some side-effect logging.</td></tr>
+      <tr><th scope="row">Lab tracking</th><td>Premium. A1C, lipids, kidney panel, custom labs.</td><td>Not standard.</td></tr>
+      <tr><th scope="row">Body measurements</th><td>Premium. Waist, chest, hips, neck, arms, thighs.</td><td>Not standard.</td></tr>
+      <tr><th scope="row">Doctor share / PDF export</th><td>Premium. Encrypted 24h share + PDF.</td><td>Not documented.</td></tr>
+      <tr><th scope="row">Tracking permissions (App Store privacy card)</th><td>Marketing site uses self-hosted analytics for click counts only. App loads zero third-party scripts.</td><td>Identifiers used for tracking across other apps and websites (per App Store privacy card; ATT-gated).</td></tr>
+      <tr><th scope="row">Health-data sales</th><td>None. Privacy policy explicitly forbids.</td><td>Not shared with advertisers per Pep, but uses Apple ATT for anonymous ad measurement.</td></tr>
     </tbody>
   </table>
-  </div>
 
   <h2>Different jobs to be done</h2>
   <p>Pep's pitch is real: most GLP-1 users still want to track what they're eating, especially as appetite drops and protein intake becomes the thing to actually pay attention to. Pep's nutrition database, fiber and protein emphasis, and explicit "MyFitnessPal companion" positioning are designed around that workflow.</p>
@@ -204,8 +182,8 @@
   <p>This is the honest path for many users. Pep (or any food tracker) for nutrition, My GLP Shot for the medication. Neither tries to be the other.</p>
 
   <div class="vs-cta-box">
-    <p style="font-size:1.1rem;font-weight:600;margin:0 0 16px">Try My GLP Shot in your browser</p>
-    <p style="margin:0 0 18px"><a href="https://app.myglpshot.com/" class="btn-cta">Open My GLP Shot →</a></p>
+    <p>Try My GLP Shot in your browser</p>
+    <p><a href="https://app.myglpshot.com/" class="btn-cta">Open My GLP Shot →</a></p>
     <p>Free, no account required. Optional $19.99 per year for premium. No food tracking, by design.</p>
   </div>
 </main>
