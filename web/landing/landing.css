@@ -45,10 +45,12 @@ a:hover{text-decoration-thickness:2px}
 button,summary{cursor:pointer}
 button{font:inherit;color:var(--ink);background:none;border:0;padding:0}
 [hidden],.hidden{display:none}
-.muted,.hero-note,.pricing-fineprint,.price-alt,.summary-card .price,.breadcrumbs{color:var(--muted)}
-.small,.pricing-fineprint,.price-alt,.hero-note,.breadcrumbs{font-size:.9rem}
+.muted,.hero-fineprint,.pricing-fineprint,.price-alt,.summary-card .price,.breadcrumbs{color:var(--muted)}
+.small,.pricing-fineprint,.price-alt,.hero-fineprint,.breadcrumbs{font-size:.9rem}
 .lede{font-size:clamp(1.0625rem,1.6vw,1.2rem);line-height:1.55;text-wrap:pretty}
-a,button{
+:where(p,li,td,dd) a{display:inline;min-height:0;min-width:0}
+:where(header,nav,footer,.breadcrumbs,.center,.nf-actions,.nf-links) a,
+button,.btn-cta,.btn-link,.deep-link,.open-app{
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;min-width:44px;max-width:100%;
 }
@@ -109,7 +111,9 @@ a,button{
 .hero h1{font-size:clamp(2.125rem,9.2vw,3.75rem);line-height:1.09}
 .hero .lede{margin:1.125rem auto 1.5rem;max-width:28rem}
 .hero .btn-cta{width:min(100%,22rem);font-size:1.0625rem}
-.hero-note{margin-top:.75rem}
+.hero-pricepoint,.hero-fineprint{text-wrap:balance;line-height:1.45}
+.hero-pricepoint{margin-top:1rem}
+.hero-fineprint{margin-top:.4rem}
 .hero img{width:min(100%,25rem);height:auto;align-self:center}
 @media (min-width:56rem){
   .hero-inner{grid-template-columns:1.1fr 1fr;text-align:left;padding-block:var(--space)}
@@ -126,7 +130,7 @@ main > .glance,main > .faq{max-width:51rem}
 .glance .btn-link{margin:1rem 0 0 1.75rem}
 main > .pricing{max-width:62rem}
 .pricing,.features,.faq{border-top:1px solid var(--line)}
-.pricing .lede,.pricing .muted,.features .lede,.vs p{margin-top:.75rem;max-width:44rem}
+.features .lede,.vs p{margin-top:.75rem;max-width:44rem}
 .plans,.feature-grid,.trust-grid,.summary-grid,.glossary-grid,.ftr-cols{display:grid;gap:1.5rem 2rem;margin-top:1.75rem}
 .plan{padding:clamp(1.25rem,3vw,2rem);border-radius:20px;border:1px solid var(--line);display:flex;flex-direction:column}
 .plan.featured{background:var(--mist)}
