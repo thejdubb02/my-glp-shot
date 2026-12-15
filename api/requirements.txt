@@ -3,5 +3,5 @@ gunicorn==23.0.0
 bcrypt==4.2.0
 requests==2.33.0
 sentry-sdk==2.78.0
-stripe==10.10.0
+stripe==10.12.1
 pywebpush==2.0.3
