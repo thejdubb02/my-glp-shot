@@ -127,9 +127,10 @@ def main() -> int:
         return 0
 
     shutil.copy2(APK_BUILT, FDROID / "repo" / f"{PACKAGE}_{code}.apk")
-    shutil.copy2(ICON_SRC, FDROID / "repo" / "icons" / "icon.png")
     for apk in [*FDROID.glob("repo/*.apk"), *FDROID.glob("archive/*.apk")]:
         require_release_cert(apk)  # everything rsynced must carry the release key
+    # config.yml repo_icon is read from the F-Droid tree's top folder; fdroid copies it into repo/icons/.
+    shutil.copy2(ICON_SRC, FDROID / "icon.png")
     must([FDROID_BIN, "update"], FDROID, "fdroid update")
     sync_to_vps1()
 
