@@ -7,7 +7,7 @@
 // Umami event tracker. Aggregates only — no PII (no email, no IDs). Safe to call before umami loads.
 // Health data must never reach analytics, so props are filtered here, where
 // every call passes: only keys that describe the app (settings, screens), and
-// only short plain tokens or small whole numbers. Anything else is dropped.
+// only short plain tokens (status: an HTTP code; unit: lb or kg). Anything else is dropped.
 // A new key needs the same care as a privacy page change.
 const TRACK_PROPS = new Set(['theme', 'style', 'tab', 'section', 'topic', 'range', 'unit', 'plan', 'via', 'status', 'platform']);
 function trackProps(props) {
@@ -16,8 +16,10 @@ function trackProps(props) {
   for (const k of Object.keys(props)) {
     const v = props[k];
     if (!TRACK_PROPS.has(k)) continue;
-    if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(v)) out[k] = v;
-    else if (Number.isInteger(v) && v >= 0 && v < 1000) out[k] = v;
+    // Numbers only as an HTTP status; unit only as the lb/kg setting.
+    if (k === 'status') { if (Number.isInteger(v) && v >= 100 && v < 600) out[k] = v; }
+    else if (k === 'unit') { if (v === 'lb' || v === 'kg') out[k] = v; }
+    else if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(v)) out[k] = v;
   }
   return out;
 }

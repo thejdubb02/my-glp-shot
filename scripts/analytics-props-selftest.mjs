@@ -55,7 +55,11 @@ const cases = [
   [['mood_logged', { ...{ mood: 4 }, ['val' + 'ue']: 9 }], ['mood_logged', undefined]],
   [['theme_changed', { theme: 'Weight 182 lb on 2026-12-01' }], ['theme_changed', undefined]],
   [['theme_changed', { theme: { nested: 'x' } }], ['theme_changed', undefined]],
-  [['weight_range_changed', { range: 30, status: 1.5 }], ['weight_range_changed', { range: 30 }]],
+  [['weight_range_changed', { range: '30', status: 1.5 }], ['weight_range_changed', { range: '30' }]],
+  [['weight_logged', { unit: 182, range: 182 }], ['weight_logged', undefined]],
+  [['weight_logged', { unit: 'kg' }], ['weight_logged', { unit: 'kg' }]],
+  [['smart_import_failed', { status: 42 }], ['smart_import_failed', undefined]],
+  [['smart_import_failed', { status: 502 }], ['smart_import_failed', { status: 502 }]],
   [['nav_tab_click', { tab: 'log' }], ['nav_tab_click', { tab: 'log' }]],
   [['Weight 182', {}], null],
 ];
