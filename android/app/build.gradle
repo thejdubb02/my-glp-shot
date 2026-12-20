@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// Release signing reads a properties file kept outside the repo (env
+// MYGLPSHOT_SIGNING_PROPERTIES, else /root/.myglpshot-android/signing.properties).
+// Without it, release builds come out unsigned and debug builds are unaffected.
+def signingProps = new Properties()
+def signingFile = file(System.getenv('MYGLPSHOT_SIGNING_PROPERTIES') ?: '/root/.myglpshot-android/signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+def signedRelease = signingProps.containsKey('storeFile')
+
 android {
     namespace "com.myglpshot.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -16,8 +24,19 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signedRelease) {
+            release {
+                storeFile file(signingProps.getProperty('storeFile'))
+                storePassword signingProps.getProperty('storePassword')
+                keyAlias signingProps.getProperty('keyAlias')
+                keyPassword signingProps.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signedRelease) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

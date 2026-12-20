@@ -131,12 +131,21 @@ no request to any host other than the API.
 
 ## 7. Owner decisions
 
-- Which release route first (section 5)?
-- Same package name as the Play Store app, or a separate one? Sharing a name
-  means the two builds collide on one phone.
-- Signing: let F-Droid sign (simplest, but locks users to F-Droid's key), or
-  sign ourselves with reproducible builds (more work, users can switch sources).
-- Analytics: off completely in this build (recommended), or opt-in.
+Decided 2026-12-20 (Justin: "lets get it into my f-droid account"):
+
+- Release route: our own F-Droid repo at https://fdroid.useclique.dev/myglpshot/repo,
+  beside Relay. Publish with `python3 scripts/publish-fdroid.py` (by hand only).
+- Package name: `com.myglpshot.app`. The Play Store TWA is not published, so nothing
+  collides yet. A future Play build under the same name needs this same key (or a
+  different package name), or the two cannot replace each other on one phone.
+- Signing: we sign. Keystore in `/root/.myglpshot-android` on the devbox, never in the
+  repo or on vps1. Backed up in Vaultwarden ("My GLP Shot Android release keystore").
+  Cert SHA-256 `f95697c3721b6442cec5928d9408f9ca90c72221c599ba7b33a70f4904803675`.
+  The key is permanent: losing it forces every user to uninstall.
+
+Still open:
+
+- Analytics: off completely in this build (recommended), or opt-in. See #45.
 - Smart Import: removed everywhere on 2026-12-20.
 
 ## Not verified
