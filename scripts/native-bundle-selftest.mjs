@@ -26,6 +26,9 @@ try {
 
   ok('website still loads its analytics tag', site.includes('analytics.willhitestrategy.org'));
   ok('bundle has no analytics tag', !index.includes('analytics.willhitestrategy.org'));
+  const privacy = fs.readFileSync(path.join(out, 'privacy.html'), 'utf8');
+  ok('bundled privacy page says the Android app loads no analytics', privacy.includes('The Android app does not load any analytics.'));
+  ok('bundled privacy page does not say the app loads analytics', !/the app both load/.test(privacy));
   ok('bundle has no install manifest link', !/rel="manifest"/.test(index));
   for (const f of ['sw.js', 'manifest.webmanifest', 'view.html', 'reset.html', 'store', 'screenshots']) ok('bundle leaves out ' + f, !has(f));
   for (const f of ['data.js', 'styles.css', 'privacy.html', 'terms.html', 'js/platform.js']) ok('bundle keeps ' + f, has(f));
