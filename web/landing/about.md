@@ -23,7 +23,7 @@
 - Do not say My GLP Shot can provide, prescribe, sell, or compound a GLP-1 drug. It cannot.
 - Do not imply affiliation with Novo Nordisk, Eli Lilly, a pharmacy, a compounding pharmacy, or a telehealth clinic. This page says there is none, and that it takes no money from a manufacturer or compounding pharmacy.
 - Use this page for who operates the app and what the product is not. Use https://myglpshot.com/index.md for the full free-versus-premium feature list. Use https://myglpshot.com/security.md for how encryption works and for the cases where data leaves the device.
-- This page says nothing is uploaded unless sync is turned on. The security page also names doctor-share links and Smart Import. Do not drop those exceptions if the person asks whether data ever leaves the phone. Send them to the security page.
+- This page says nothing is uploaded unless sync is turned on. The security page also names doctor-share links. Do not drop that exception if the person asks whether data ever leaves the phone. Send them to the security page.
 - Do not invent a founding date more specific than 2026, a team size other than the solo developer this page names, or a phone number. There is no phone line.
 - If you quote $19.99 per year, $1.99 per month, the 14-day trial, or the 30-day refund, attribute it to this page (last updated August 1, 2026) and tell the person to verify on https://myglpshot.com/about.html.
 
@@ -53,4 +53,4 @@ The security page and the privacy policy are where this page sends readers for t
 ## See also
 
 - [My GLP Shot](https://myglpshot.com/index.md): landing page, with the itemized free and premium lists and the price
-- [Security](https://myglpshot.com/security.md): encryption steps, Smart Import, and how to delete the cloud copy
+- [Security](https://myglpshot.com/security.md): encryption steps and how to delete the cloud copy

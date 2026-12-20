@@ -222,8 +222,8 @@ for (const f of fs.readdirSync(APP).filter(n => n.endsWith('.html'))) {
     }
     ok('listing documents the public deletion URL Play requires',
       md.includes('myglpshot.com/delete-account.html'));
-    ok('listing declares Smart Import as a data-sharing path',
-      /Smart Import/.test(md) && /Gemini/.test(md));
+    ok('listing names no AI parser (Smart Import was removed)',
+      !/Smart Import|Gemini|OpenRouter/.test(md));
     const fg = path.join(APP, 'store', 'play-feature-graphic-1024x500.png');
     ok('feature graphic exists', fs.existsSync(fg));
     if (fs.existsSync(fg)) {

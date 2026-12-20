@@ -218,7 +218,7 @@ async function mergeStore(storeName, incoming, contentKey, tombs) {
   return { added, updated, skipped, removed };
 }
 
-// File imports (CSV, old shots+weights backup, Smart Import) add rows through the
+// File imports (CSV, old shots+weights backup) add rows through the
 // same content-key dedupe a sync pull uses, so importing the same file twice adds
 // nothing. mergeStore writes rows as received, so stamp updatedAt like dbAdd does.
 // Imported rows keep their old updatedAt, so they are not yet in the cloud even

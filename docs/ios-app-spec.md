@@ -7,7 +7,7 @@ Status: proposed, 2026-11-11. Drafted by Codex CLI, reviewed and trimmed by Clau
 - Wrap the existing web app with Capacitor (the app files ship inside the iOS app, so it opens offline). No rewrite.
 - Add native pieces Apple wants to see: on-device dose reminders, Keychain for keys, share/export, in-app purchase.
 - Apple requires in-app purchase (StoreKit) for Premium inside the iOS app. Stripe stays on the web. Both unlock the same account.
-- Two privacy gaps to settle first (they exist on the web too): Smart Import sends file text to our server and OpenRouter, and web push tells the server when reminders fire.
+- Two privacy gaps to settle first (they exist on the web too): Smart Import is removed (2026-12-20); web push tells the server when reminders fire.
 - Needs: Apple Developer account ($99/yr), a hosted Mac for builds, owner decisions in section 12. Rough effort 5 to 8 weeks.
 
 ## 1. Recommended architecture
@@ -150,7 +150,7 @@ Move native session tokens and remembered AES keys from localStorage (`web/app/j
 
 Two existing privacy conflicts need explicit resolution:
 
-1. Smart Import sends plaintext health files to the API and OpenRouter (`web/app/js/import-export.js`, `smartImport`, `api/app.py:2499`). Disable that path for native launch and resolve the web exception against the stated privacy rule.
+1. Smart Import was removed on 2026-12-20. Nothing left to do.
 2. Analytics receives health-related counts during export (`web/app/js/import-export.js`). Exclude analytics from native packaging and audit all event properties.
 
 The server already holds email and billing metadata. Document necessary identity/payment metadata separately from the promise that health content remains ciphertext.
@@ -219,7 +219,6 @@ Required checks: existing client gate; offline billing replay tests covering rev
 
 - US-only launch or multiple storefronts? Which legal entity submits?
 - Approve removing the mixing calculator from iOS launch?
-- Remove Smart Import entirely, or replace it with local parsing?
 - Keep current prices after Apple fees? Offer an Apple introductory trial?
 - Which hosted Mac service and budget?
 - What offline Premium grace period and provider-switch policy?

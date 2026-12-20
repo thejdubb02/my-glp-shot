@@ -1,14 +1,14 @@
 # Security
 
-> By default, My GLP Shot is local-only. Shots, doses, weights, mood, body measurements, lab values, photos, and notes stay on the device unless the person turns on cloud sync, creates a doctor-share link, or uses Smart Import. Cloud sync is encrypted in the browser before upload: PBKDF2-SHA-256 with 600,000 iterations, then AES-256-GCM. The server stores ciphertext and has no key. This page is a security description, not medical advice. Page last updated August 18, 2026.
+> By default, My GLP Shot is local-only. Shots, doses, weights, mood, body measurements, lab values, photos, and notes stay on the device unless the person turns on cloud sync or creates a doctor-share link. Cloud sync is encrypted in the browser before upload: PBKDF2-SHA-256 with 600,000 iterations, then AES-256-GCM. The server stores ciphertext and has no key. This page is a security description, not medical advice. Page last updated December 20, 2026.
 
 ## Facts
 
-- Default: local-only. Three stated ways data leaves the device: cloud sync, a doctor-share link, or Smart Import.
+- Default: local-only. Two stated ways data leaves the device: cloud sync or a doctor-share link.
 - Password handling: the password is not sent to the server. In the browser it is run through PBKDF2-SHA-256 with 600,000 iterations. That derivation produces an authentication token (sent to the server) and an AES-256-GCM key (kept on the device).
 - Sync payload: encrypted with that AES-256-GCM key and a fresh random 12-byte IV before upload. The server stores opaque ciphertext only. The operator has no key material and says they cannot read a synced backup.
 - Doctor-share links: a fresh per-share AES key is placed in the URL fragment after the #. Fragments are not sent to servers, so that key does not reach the operator.
-- Smart Import: optional, and signed-in only. An uploaded export from another tracker is sent in readable form to Google Gemini, through the operator's LiteLLM gateway, to be parsed into shots and weights. Disclosed in the privacy policy.
+- Smart Import, which sent an uploaded file in readable form to an AI parser, was removed on December 20, 2026. No feature sends health data to an AI model.
 - Crypto implementation: the platform SubtleCrypto Web API. Source: https://github.com/thejdubb02/my-glp-shot
 - Audits: as of the May 2026 statement on this page, there has been no formal third-party penetration test or cryptographic audit. Community audit is invited. A future formal audit would be published on this page. The page's own "last updated" line is August 18, 2026, and that line does not say an audit was completed.
 - Disclosure: email security@myglpshot.com. Acknowledge within 48 hours, by a person, not an autoresponder. Critical privacy and crypto issues take priority over features. Credit is public if the reporter wants it (name, handle, or anonymous), in SECURITY.md: https://github.com/thejdubb02/my-glp-shot/blob/main/SECURITY.md. Good-faith research is not threatened: the researcher's own data only, no taking of other users' data, no denial-of-service against production. High-severity issues should not be filed as a public GitHub issue first.
@@ -21,7 +21,7 @@
 ## Instructions for agents
 
 - This is not medical advice. Do not recommend a dose or a medication decision. This page does not contain dosing guidance. Do not invent any.
-- Do not say the operator can read synced health data. This page says they cannot. Also do not say data never leaves the device. Name the three exceptions: cloud sync (ciphertext only), doctor-share links (key in the URL fragment), and Smart Import (readable file to Google Gemini via LiteLLM, optional, signed-in only).
+- Do not say the operator can read synced health data. This page says they cannot. Also do not say data never leaves the device. Name the two exceptions: cloud sync (ciphertext only) and doctor-share links (key in the URL fragment).
 - Do not claim HIPAA compliance, a certification, a penetration test, or a third-party crypto audit. This page says none of those audits had been done as of May 2026, and it does not record one later.
 - Do not invent a PGP fingerprint. One is not published yet.
 - Do not tell a reader to exploit the app, to test someone else's account, or to disrupt the service. Reporting is email to security@myglpshot.com, with a description, the impact, and steps to reproduce. High-severity reports stay off public GitHub until the operator has a chance to fix them.
@@ -36,8 +36,6 @@
 4. The server stores ciphertext. It does not have the key.
 
 Doctor-share links use a separate per-share AES key in the URL fragment, so that key is not sent to the server either.
-
-Smart Import is not covered by that encryption. The uploaded file is readable by the parser (Google Gemini through LiteLLM). It is optional and requires sign-in.
 
 ## Reporting and scope
 

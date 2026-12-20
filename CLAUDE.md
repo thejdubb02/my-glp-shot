@@ -22,7 +22,7 @@ $19.99/yr). README.md has the overview.
   re-exports every name for scripts that `import app`. `config.py` (env, the
   Flask `app`), `db.py`, `helpers.py`, then `auth`, `sync` (incl. legacy),
   `share`, `billing`, `billing_test_mode`, `admin` (incl. Umami), `health`,
-  `push`, `smart_import`.
+  `push`.
   `push_dispatch.py`, `push_send.py`: web push. `requirements.txt`: pinned deps.
 - `android/`, `capacitor.config.json`, `package.json`: the native app shell
   (Capacitor), Android only for now. It ships a copy of `web/app/` made by
@@ -61,8 +61,8 @@ No lint config exists. When you fix a client bug, add or extend a
   Never commit `docker/api.env*` or any `.env` file (a backup with live keys was
   committed once in 2026-08).
 - Never deploy, push, restart containers or touch vps1 from an agent run.
-- Never call Stripe (live or test), Resend, OpenRouter or any paid API. Smart
-  Import and `scripts/weekly-audit.py` call OpenRouter; do not run them.
+- Never call Stripe (live or test), Resend, OpenRouter or any paid API.
+  `scripts/weekly-audit.py` calls OpenRouter; do not run it.
 - Never run `grant-premium.py`, `revoke-premium.py`, `promote-admin.py` or
   `backup-*` against anything. There is no production data on the build box.
 - Nothing user-facing sends itself: no email, no push, no Herald ping.

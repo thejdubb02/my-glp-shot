@@ -58,8 +58,8 @@ const cases = [
   [['weight_range_changed', { range: '30', status: 1.5 }], ['weight_range_changed', { range: '30' }]],
   [['weight_logged', { unit: 182, range: 182 }], ['weight_logged', undefined]],
   [['weight_logged', { unit: 'kg' }], ['weight_logged', { unit: 'kg' }]],
-  [['smart_import_failed', { status: 42 }], ['smart_import_failed', undefined]],
-  [['smart_import_failed', { status: 502 }], ['smart_import_failed', { status: 502 }]],
+  [['doctor_share_failed', { status: 42 }], ['doctor_share_failed', undefined]],
+  [['doctor_share_failed', { status: 502 }], ['doctor_share_failed', { status: 502 }]],
   [['nav_tab_click', { tab: 'log' }], ['nav_tab_click', { tab: 'log' }]],
   [['Weight 182', {}], null],
 ];

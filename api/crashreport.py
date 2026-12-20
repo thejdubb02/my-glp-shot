@@ -46,8 +46,8 @@ def _scrub(event, _hint=None):
             for k in list(headers):
                 if k.lower() in _SECRET_HEADERS:
                     headers[k] = "[Filtered]"
-        # Log lines (Smart Import logs LLM output) arrive as breadcrumb messages, not
-        # only as data, so breadcrumbs go entirely.
+        # Log lines arrive as breadcrumb messages, not only as data, so
+        # breadcrumbs go entirely.
         event.pop("breadcrumbs", None)
         return json.loads(_TOKEN_PATH.sub(r"\1<token>", json.dumps(event, default=str)))
     except Exception:
@@ -69,7 +69,7 @@ def init(dsn=None, sdk=None):
             environment=os.environ.get("MGS_ENV", "prod"),
             traces_sample_rate=0.0,
             # Otherwise sentry-trace and baggage headers (baggage carries the DSN public
-            # key) go to Stripe, OpenRouter, Resend and Herald on every call.
+            # key) go to Stripe, Resend and Herald on every call.
             trace_propagation_targets=[],
             send_default_pii=False,
             include_local_variables=False,

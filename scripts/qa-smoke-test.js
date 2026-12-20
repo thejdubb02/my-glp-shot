@@ -286,25 +286,6 @@ async function probe(name, fn) {
     return `sync=${r.status}`;
   });
 
-  // === 9. Smart Import endpoint reachable (small synthetic payload) ===
-  await probe('smart_import_small', async () => {
-    const r = await page.evaluate(async () => {
-      const tok = localStorage.getItem('mgs_session_token');
-      const text = '2026-05-01 5mg Tirzepatide left abdomen\n2026-04-24 5mg Tirzepatide right thigh\nweight 2026-05-01 210.0lb';
-      const resp = await fetch('/api/import/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-        body: JSON.stringify({ text }),
-      });
-      return { status: resp.status, body: (await resp.json().catch(() => ({}))) };
-    });
-    if (r.status !== 200) throw new Error('non-200 from import/parse: ' + r.status + ' ' + JSON.stringify(r.body));
-    const b = r.body || {};
-    const total = (b.shots ? b.shots.length : 0) + (b.weights ? b.weights.length : 0);
-    if (total < 1) throw new Error('AI returned 0 items: ' + JSON.stringify(b).slice(0, 200));
-    return `shots=${(b.shots||[]).length} weights=${(b.weights||[]).length} chunks=${b.chunks||1}`;
-  });
-
   // === 10. Export JSON works (button triggers download) ===
   await probe('export_json', async () => {
     const r = await page.evaluate(async () => {

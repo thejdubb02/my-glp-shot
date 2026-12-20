@@ -127,12 +127,8 @@ for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
   A.eq(mode + ': doctor link origin', new URL(share.url).origin, native ? hosted : origin);
   A.eq(mode + ': share POST URL', requests.shift()?.url, base + '/share');
 
-  let fileReads = 0;
-  sandbox.confirm = () => false;
-  await R('smartImport')({ target: { files: [{
-    name: 'test.csv', size: 3, text: async () => { fileReads++; return 'csv'; },
-  }] } });
-  A.eq(mode + ': Smart Import can read a file only on web', fileReads, native ? 0 : 1);
+  // Smart Import sent file text to an outside AI parser; it was removed.
+  A.eq(mode + ': no Smart Import', R('typeof smartImport'), 'undefined');
 
   let modals = 0;
   nodeFor('#upgrade-dialog').showModal = () => { modals++; };

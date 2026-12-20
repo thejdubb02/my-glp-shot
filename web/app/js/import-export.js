@@ -42,69 +42,8 @@ function summarisePayload(p) {
     .filter(k => Array.isArray(p[k]) && p[k].length)
     .map(k => `${p[k].length} ${LABELS[k]}`);
 }
-async function smartImport(e) {
-  if (IS_NATIVE) return;
-  const file = e.target.files[0];
-  if (!file) return;
-  const btn = $('#smart-import-btn');
-  const orig = btn.textContent;
-  try {
-    if (file.size > 1500 * 1024) {
-      throw new Error('File is over 1.5 MB. Trim it down or split into chunks.');
-    }
-    const text = await file.text();
-    if (!account.user) {
-      throw new Error('Sign in first — Smart Import sends the file to our server for AI parsing.');
-    }
-    if (!confirm(`Use AI to parse "${file.name}" (${file.size} bytes)?\n\nThis sends the FILE TEXT to our server for parsing only. The parsed shots/weights are then merged into your local data.`)) {
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = '✨ Parsing with AI…';
-    track('smart_import_started');
-    const r = await accountFetch('import/parse', {
-      method: 'POST',
-      body: JSON.stringify({ text }),
-    });
-    if (!r.ok) {
-      const j = await r.json().catch(() => ({}));
-      track('smart_import_failed', { status: r.status });
-      throw new Error(j.message || `Failed (${r.status})`);
-    }
-    const j = await r.json();
-    // The parser is an LLM reading a user-supplied file: treat its output as
-    // untrusted. sanitizeShot/Weight drop anything with an unusable date or
-    // dose rather than letting one bad row abort a 2000-row import.
-    const shots = (Array.isArray(j.shots) ? j.shots : [])
-      .map(s => sanitizeShot({ ...s, med: s && s.med ? s.med : (settings.medication || 'Tirzepatide') }))
-      .filter(Boolean);
-    // kg rows used to be flattened to lb here because kg was not really
-    // supported anywhere downstream. It is now — display converts on the way
-    // out — so keep the reading the user actually recorded.
-    const weights = (Array.isArray(j.weights) ? j.weights : []).map(sanitizeWeight).filter(Boolean);
-    if (!shots.length && !weights.length) {
-      alert('AI did not find any shots or weights in this file.');
-      return;
-    }
-    if (!confirm(`Found ${shots.length} shots and ${weights.length} weight entries. Import them now?`)) return;
-    await importRows(STORES.shots, shots);
-    await importRows(STORES.weights, weights.map(w => ({ value: w.value, date: w.date, unit: w.unit })));
-    await renderShots();
-    await renderWeights();
-    markSyncDirty();
-    track('smart_import_success');
-    alert(`✓ Imported ${shots.length} shots and ${weights.length} weights.`);
-  } catch (ex) {
-    alert('Smart import failed: ' + (ex.message || ex));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = orig;
-    e.target.value = '';
-  }
-}
-
 // ---------- Import sanitising ----------
-// Imported files (and LLM-parsed exports) are untrusted input that ends up in
+// Imported files are untrusted input that ends up in
 // innerHTML sinks. Coercing types at the door is the only place this has to be
 // got right — every renderer downstream then gets a number where it expects one.
 const MAX_TEXT_FIELD = 500;

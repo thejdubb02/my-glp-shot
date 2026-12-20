@@ -90,9 +90,8 @@ Consequences you must hold in your head throughout:
   `applyPulledPayload` refuses anything newer). Adding a store to the payload
   without bumping that version lets an older client silently drop it on the next
   push. **Check this invariant holds for every store.**
-- The one deliberate plaintext exception is Smart Import (`/api/import/parse`),
-  which sends an uploaded file to an LLM. It is disclosed in both privacy
-  policies. If you find any *other* plaintext egress, that is critical.
+- Smart Import, the one plaintext exception, was removed on 2026-12-20. Any
+  plaintext egress of health data is critical.
 
 ## 4. Where to look, in priority order
 

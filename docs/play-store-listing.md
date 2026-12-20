@@ -63,10 +63,8 @@ encrypted in your browser before it is sent — with a key derived from your
 password, which we never receive. We cannot read your data. That is a
 consequence of the design, not a promise.
 
-The one exception is Smart Import, which is optional: if you use it to bring
-data over from another tracker, that file is sent to an AI model to be read.
-Everything else stays encrypted or stays local. Our privacy policy spells this
-out.
+Nothing you log is ever sent anywhere in readable form. It stays encrypted or
+stays local. Our privacy policy spells this out.
 
 The code is open source. You can read exactly what it does.
 
@@ -115,7 +113,7 @@ the privacy policy word for word in substance. They do, as of 2026-08-22 — bot
 | Type | Collected | Shared | Purpose | Optional? |
 |---|---|---|---|---|
 | Email address | Yes | No | Account management, billing | Required only if you create an account; the app works without one |
-| Health info (doses, weight, symptoms, cycle) | Yes | **Yes — Smart Import only** | App functionality | Yes — local-only unless you turn on backup or use Smart Import |
+| Health info (doses, weight, symptoms, cycle) | Yes | No | App functionality | Yes, local-only unless you turn on encrypted backup |
 | Purchase history | Yes | Yes (Stripe) | Billing | Only if you subscribe |
 | App interactions | Yes | No | Analytics (self-hosted Umami; page views and a few product events, no ad cookies, no cross-site tracking) | — |
 | Crash logs / diagnostics | No | No | — | — |
@@ -138,9 +136,6 @@ web page: **https://myglpshot.com/delete-account.html**
 ### Third parties that receive data, and when
 - **Stripe** — only if you subscribe. Billing details. Never health data.
 - **Resend** — transactional email only (password reset, email-change notices).
-- **Google Gemini, via our own LiteLLM gateway / OpenRouter** — **only** if you
-  use Smart Import. Receives the export file you chose to upload, in readable
-  form. This is the single path where health data leaves the device unencrypted.
 - **Your browser's push service** (Google/Apple/Mozilla) — only if you enable
   reminders. Receives a device token and a fire time; the notification wording
   is chosen server-side from a fixed list, so no personal content is sent.

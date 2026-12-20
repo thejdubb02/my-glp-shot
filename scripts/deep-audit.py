@@ -67,7 +67,6 @@ SLICES = {
             ('api/admin.py', None, None),
             ('api/billing_test_mode.py', None, None),
             ('api/push.py', None, None),
-            ('api/smart_import.py', None, None),
             ('api/Dockerfile', None, None),
             ('api/requirements.txt', None, None),
             ('docker/docker-compose.yml', None, None),

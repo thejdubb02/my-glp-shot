@@ -39,11 +39,6 @@ MGS_ADMIN_TOKEN = os.environ.get('MGS_ADMIN_TOKEN', '')
 # a listed address first became an admin over every user's data. On 2026-09-28 one
 # of the two listed addresses had no account, which left admin open to anyone who
 # typed it in. Promote with scripts/promote-admin.py on the box instead.
-# Smart Import calls OpenRouter directly with this service's own capped child key
-# (orkeys: myglpshot-import) and the @preset/smart-text job, so a retired model is
-# fixed in the preset, not here. Google's own API is deliberately not reachable.
-OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1'
-OPENROUTER_API_KEY = os.environ.get('OPENROUTER_API_KEY', '')
 # Web Push (VAPID). Generate once with scripts/gen-vapid-keys.py and put both in
 # docker/api.env. Without them the push endpoints report unavailable and the
 # client falls back to in-page timers.

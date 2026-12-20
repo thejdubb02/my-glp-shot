@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f766e">
 <title>Privacy Policy | My GLP Shot Injection Tracker</title>
-<meta name="description" content="How My GLP Shot handles your data: encrypted cloud backup, no ads, no data sales, and what Smart Import sends to an AI model to parse your file.">
+<meta name="description" content="How My GLP Shot handles your data: encrypted cloud backup, no ads, no data sales.">
 <link rel="canonical" href="https://myglpshot.com/privacy.html">
 <link rel="icon" href="icons/favicon.ico">
 <link rel="stylesheet" href="styles.css?v=18">
@@ -37,14 +37,14 @@
   <a href="./" class="legal-back">‹ Back to app</a>
   <section class="legal">
     <h1>Privacy Policy</h1>
-    <p class="muted small">Last updated: 2026-08-18</p>
+    <p class="muted small">Last updated: 2026-12-20</p>
 
     <h2>The short version</h2>
     <ul>
       <li>My GLP Shot is local-first. Your shot log, weights, notes, photos, and settings live in your browser on this device unless you choose otherwise.</li>
       <li>An account is optional. You can use the app with no account and no email.</li>
       <li>If you create an account, we store your email and billing state. We do not store your password. Cloud backup is end-to-end encrypted in your browser. We cannot read that backup.</li>
-      <li><strong>Smart Import is the exception.</strong> If you use it, the file you upload is sent in readable form to an AI parser so we can turn it into shots and weights. That is the only path where health data leaves your device in plaintext.</li>
+      <li>Smart Import, which sent an uploaded file to an AI parser in readable form, was removed on December 20, 2026. No feature sends your health data to an AI model.</li>
       <li>No ads. No data sales. No health-data partnerships.</li>
     </ul>
 
@@ -56,7 +56,7 @@
       <li>Photos you attach to a log</li>
       <li>Settings (cadence, reminders, theme)</li>
     </ul>
-    <p>You can keep using the app this way forever. Nothing above is uploaded unless you sign in and turn on cloud backup, create a doctor-share link, or use Smart Import.</p>
+    <p>You can keep using the app this way forever. Nothing above is uploaded unless you sign in and turn on cloud backup or create a doctor-share link.</p>
 
     <h2>If you create an account</h2>
     <p>An account is optional. If you sign up, we store:</p>
@@ -79,14 +79,6 @@
     </ul>
     <p>We cannot read the blob. We do not store your password or your encryption key. If you lose your password, the cloud copy cannot be recovered. Your local copy on this device is unchanged.</p>
 
-    <h2>Smart Import - the one plaintext exception</h2>
-    <p>Smart Import is optional and only runs if you are signed in and you choose to upload an export from another tracker (or a CSV). The file is sent to our server, then to an AI model (Google Gemini, reached through our own LiteLLM gateway / OpenRouter) so it can be turned into shots and weights.</p>
-    <ul>
-      <li>The uploaded text is readable to that parser. It can include doses, dates, and weights.</li>
-      <li>We do not use Smart Import files to train a model, sell data, or build advertising profiles.</li>
-      <li>If you do not use Smart Import, this path never runs and that data never leaves the device in readable form.</li>
-    </ul>
-
     <h2>Reminders</h2>
     <p>If you turn on shot or daily reminders and allow notifications, your browser gives us a push endpoint. We store that endpoint and the times you asked to be buzzed. The notification wording is chosen from a fixed list on the server. We do not send your dose, weight, or notes in a notification.</p>
 
@@ -105,7 +97,7 @@
     <p class="muted small">If any of the terms above are unfamiliar, here&#39;s what they actually mean.</p>
     <dl class="glossary">
       <dt>Local-first</dt>
-      <dd>The app runs on your device and saves your data on your device. Nothing leaves the phone or computer unless you turn on Cloud Sync, create a doctor-share link, or use Smart Import.</dd>
+      <dd>The app runs on your device and saves your data on your device. Nothing leaves the phone or computer unless you turn on Cloud Sync or create a doctor-share link.</dd>
 
       <dt>IndexedDB</dt>
       <dd>A built-in storage area inside your web browser where the app keeps your shots, weight, and settings. It stays on your device - like the notes app on your phone.</dd>
@@ -150,7 +142,6 @@
     <ul>
       <li><strong>Stripe</strong> - if you pay for Premium</li>
       <li><strong>Resend</strong> - if we email you a password-reset link</li>
-      <li><strong>Google Gemini via our LiteLLM gateway / OpenRouter</strong> - if you use Smart Import</li>
       <li><strong>Your browser&#39;s push service</strong> (Apple, Google, or Mozilla) - if you turn on reminders</li>
     </ul>
     <p>Cloudflare sits in front of the site for TLS and abuse protection. It sees the same request metadata any CDN would.</p>

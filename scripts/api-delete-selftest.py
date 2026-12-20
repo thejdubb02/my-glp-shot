@@ -22,7 +22,6 @@ os.environ.update({
     'STRIPE_API_KEY_TEST': 'sk_test_dummy',
     'MGS_ADMIN_TOKEN': 'admin-dummy-token',
     'RESEND_API_KEY': '',
-    'OPENROUTER_API_KEY': '',
     'HERALD_URL': '',
 })
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'api'))
@@ -315,18 +314,23 @@ finally:
 check('new customer mid-delete: user deleted and new customer swept',
       fired and r.status_code == 200 and not exists(uid) and listed_for == ['cus_new'])
 
+def delete_while_relinked(uid, tok):
+    """Delete a user linked to cus_start while a webhook relinks it mid-request."""
+    with db() as c:
+        c.execute("UPDATE users SET stripe_customer_id = 'cus_start' WHERE id = ?", (uid,))
+    sqlite3.connect = racing_connect
+    try:
+        return client.delete('/api/me', headers={'Authorization': 'Bearer ' + tok})
+    finally:
+        sqlite3.connect = real_connect
+
+
 # A late webhook relinks the row to another customer while deletion runs:
 # the sweep covers the customer held at the start as well as the final one.
 listed_for.clear()
 fired.clear()
 uid, tok = make_user('sub_first2')
-with db() as c:
-    c.execute("UPDATE users SET stripe_customer_id = 'cus_start' WHERE id = ?", (uid,))
-sqlite3.connect = racing_connect
-try:
-    r = client.delete('/api/me', headers={'Authorization': 'Bearer ' + tok})
-finally:
-    sqlite3.connect = real_connect
+r = delete_while_relinked(uid, tok)
 check('relinked mid-delete: both customers swept',
       fired and r.status_code == 200 and not exists(uid)
       and listed_for[0] == 'cus_start' and sorted(listed_for[1:]) == ['cus_new', 'cus_start'])
@@ -348,13 +352,7 @@ def start_sweep_fails(**kw):
 
 stripe.Subscription.list = start_sweep_fails
 uid, tok = make_user('sub_first3')
-with db() as c:
-    c.execute("UPDATE users SET stripe_customer_id = 'cus_start' WHERE id = ?", (uid,))
-sqlite3.connect = racing_connect
-try:
-    r = client.delete('/api/me', headers={'Authorization': 'Bearer ' + tok})
-finally:
-    sqlite3.connect = real_connect
+r = delete_while_relinked(uid, tok)
 check('one customer sweep fails: other still swept',
       fired and r.status_code == 200 and not exists(uid) and ('sub_on_new', 'sk_live_dummy') in calls)
 stripe.Subscription.list = lambda **kw: (listed_for.append(kw.get('customer')), Pages([]))[1]

@@ -34,7 +34,7 @@ def load_offline_api(prefix):
         'MGS_DB': os.path.join(tmp, 'api.db'),
         'MGS_ADMIN_TOKEN': 'selftest-admin-token',
         'STRIPE_API_KEY': '', 'STRIPE_API_KEY_TEST': '',
-        'RESEND_API_KEY': '', 'OPENROUTER_API_KEY': '', 'HERALD_URL': '',
+        'RESEND_API_KEY': '', 'HERALD_URL': '',
     })
 
     class _NoStripe(types.ModuleType):

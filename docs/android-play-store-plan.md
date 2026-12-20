@@ -152,9 +152,9 @@ disclosure written plainly. **This is a product decision, not a technical one.**
 
 ### The parts that get health apps rejected
 - [ ] **Data safety form.** Must declare health data collection and the E2EE
-      posture honestly. Note **Smart Import is the exception**: it sends the
-      user's uploaded file to Google Gemini in plaintext. That must be declared
-      and is already disclosed in the privacy policy — keep the two consistent.
+      posture honestly. Smart Import was removed on
+      2026-12-20, so no health data is shared. Keep the form and the privacy
+      policy consistent.
 - [x] **Account deletion.** Play requires both in-app deletion *and* a publicly
       reachable web URL. The API supports it (`DELETE /api/me`, verified working
       in production), and the public page now exists at

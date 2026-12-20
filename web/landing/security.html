@@ -47,7 +47,7 @@
   "@type": "WebPage",
   "name": "Security \u2014 My GLP Shot",
   "url": "https://myglpshot.com/security.html",
-  "dateModified": "2026-08-18"
+  "dateModified": "2026-12-20"
 }
 </script>
 </head>
@@ -68,11 +68,11 @@
 
 <main class="article">
   <h1>Security</h1>
-  <p class="muted">Last updated: <time datetime="2026-08-18">August 18, 2026</time></p>
+  <p class="muted">Last updated: <time datetime="2026-12-20">December 20, 2026</time></p>
   <p class="lede">My GLP Shot is a local-first GLP-1 shot tracker: by default your data stays on your device, and cloud sync encrypts it in your browser before upload.</p>
 
   <h2>How My GLP Shot protects your data</h2>
-  <p>In My GLP Shot, the default mode is <strong>local-only</strong>. Your shots, doses, weights, mood, body measurements, lab values, photos, and notes never leave your device unless you turn on cloud sync, create a doctor-share link, or use Smart Import.</p>
+  <p>In My GLP Shot, the default mode is <strong>local-only</strong>. Your shots, doses, weights, mood, body measurements, lab values, photos, and notes never leave your device unless you turn on cloud sync or create a doctor-share link.</p>
   <p>If you turn on cloud sync, the encryption happens in your browser before any byte hits our server:</p>
   <ul>
     <li>Your password is never sent to our server. It is run through <code>PBKDF2-SHA-256</code> with <strong>600,000 iterations</strong> in the browser to derive both an authentication token (sent to the server) and an AES-256-GCM key (kept on your device).</li>
@@ -80,7 +80,6 @@
     <li>The server stores opaque ciphertext only. We have no key material. We cannot read a synced backup.</li>
     <li>Doctor-share links generate a fresh per-share AES key and place it in the URL fragment after the <code>#</code> - fragments are not sent to servers, so the share link's key never reaches us either.</li>
   </ul>
-  <p><strong>Smart Import is different.</strong> If you upload another tracker&#39;s export, that file is sent in readable form to Google Gemini (through our LiteLLM gateway) so it can be parsed into shots and weights. That path is optional, signed-in only, and disclosed in the <a href="/privacy.html">privacy policy</a>.</p>
   <p>The full encryption code is short, idiomatic, and uses only the platform's built-in <code>SubtleCrypto</code> Web API. You can read every line on <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">GitHub</a>.</p>
 
   <h2>Independent audits</h2>

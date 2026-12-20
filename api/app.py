@@ -33,12 +33,11 @@ import billing
 import admin
 import billing_test_mode
 import push
-import smart_import
 
 # The API used to be this one file, and scripts and selftests still do
 # `import app` and read names off it (app.stripe, app.now_ts, app.public_user).
 # Re-export every module-level name so that keeps working.
-for _m in (config, db, helpers, health, auth, sync, share, billing, admin, billing_test_mode, push, smart_import):
+for _m in (config, db, helpers, health, auth, sync, share, billing, admin, billing_test_mode, push):
     globals().update({k: v for k, v in vars(_m).items() if not k.startswith('__')})
 del _m
 

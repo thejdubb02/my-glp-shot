@@ -63,11 +63,10 @@ when to buzz you and nothing else.
 
 ## Privacy
 
-Data never leaves the device unless the user turns on cloud backup, creates a
-doctor share link, or uses Smart Import. **Smart Import is the exception worth
-knowing:** it sends the uploaded file to Google Gemini in plaintext to parse it.
-That is disclosed in the privacy policy and must stay disclosed in the Play
-Store data safety form.
+Data never leaves the device unless the user turns on cloud backup or creates a
+doctor share link. Both are end-to-end encrypted. Smart Import, which sent an
+uploaded file to an AI parser in plaintext, was removed on 2026-12-20; do not
+add any path that sends plaintext health data off the device.
 
 ## License
 

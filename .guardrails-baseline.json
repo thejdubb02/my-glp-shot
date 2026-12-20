@@ -199,11 +199,6 @@
    1
   ],
   [
-   "api/smart_import.py",
-   "complexity",
-   1
-  ],
-  [
    "scripts/api-selftest.py",
    "complexity",
    2

@@ -16,7 +16,7 @@ F-Droid build is a different package built a different way.
   shell the iOS spec uses (`docs/ios-app-spec.md`), so one wrapper serves both.
 - The app must work with no Google services, no tracking and no code fetched at
   run time. Four things in today's web app break that and need a build switch:
-  analytics, web push, Smart Import and the relative API address.
+  analytics, web push, Smart Import (since removed) and the relative API address.
 - Fastest way into testers' hands is our own F-Droid repo (hours). IzzyOnDroid is
   days. The official F-Droid catalogue is weeks (median 41 days to merge when
   checked, 495 merge requests open).
@@ -44,7 +44,7 @@ in a small platform file loaded before the feature scripts.
 | Umami script tag in `index.html`, `track()` in `js/common.js` | Tracking. IzzyOnDroid requires none at all for health apps. | Script tag left out of the bundled `index.html`. `track()` already does nothing when Umami is absent. |
 | Web push through `js/reminders.js` and `api/push_send.py` | On Android, web push in a WebView needs Google's FCM. Play Services are not allowed. | `@capacitor/local-notifications`, scheduled on the phone from `computeUpcomingReminders()`. No server involved, which also suits the privacy promise. |
 | `ACCOUNT_API = 'api'` in `js/account.js`, plus the direct `/api/signup` and `/api/login` calls in `js/boot.js` | Relative addresses do not resolve inside the app. A hard-wired server also earns the "tethered network service" label. | One API base setting, default `https://app.myglpshot.com/api`, editable under Settings. Bearer token auth, no cookies. Needs CORS on the API for the app's origin (same change the iOS spec lists). |
-| Smart Import (`js/import-export.js`, `api`) | Sends file text to our server and on to OpenRouter. Conflicts with the listing's privacy claims. | Hidden in this build. |
+| Smart Import | Removed from the web app and API on 2026-12-20. | Nothing to do. |
 | Chart.js copied into `web/app/lib/chart.min.js` (v4.4.6) | A minified file with no recorded source is flagged by the scanner (handling not verified). | Take `chart.js@4.4.6` from npm at build time with a lockfile. Until then, record the checksum (`9653a081...f1d1`) in the build recipe. |
 | Service worker, install banner, stale-bundle check (`js/setup-ui.js`) | Pointless inside an APK and can fight the bundled files. | Skipped when running natively. |
 | Stripe checkout | No rule against it on F-Droid (treatment not verified). An in-app purchase screen that loads Stripe's scripts would count as remote code. | "Upgrade" opens `app.myglpshot.com` in the system browser. Neutral wording, no Stripe script in the app. |
@@ -137,8 +137,7 @@ no request to any host other than the API.
 - Signing: let F-Droid sign (simplest, but locks users to F-Droid's key), or
   sign ourselves with reproducible builds (more work, users can switch sources).
 - Analytics: off completely in this build (recommended), or opt-in.
-- Smart Import: hidden in this build (recommended), or kept behind a clear
-  warning.
+- Smart Import: removed everywhere on 2026-12-20.
 
 ## Not verified
 

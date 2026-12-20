@@ -593,11 +593,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#export-btn').addEventListener('click', exportData);
   $('#import-btn').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', importData);
-  const smartBtn = $('#smart-import-btn');
-  if (smartBtn && !IS_NATIVE) {
-    smartBtn.addEventListener('click', () => $('#smart-import-file').click());
-    $('#smart-import-file').addEventListener('change', smartImport);
-  }
   $('#wipe-btn').addEventListener('click', wipeAll);
   const delAcctBtn = $('#delete-account-btn');
   if (delAcctBtn) {
