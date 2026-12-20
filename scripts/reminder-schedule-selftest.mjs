@@ -83,16 +83,23 @@ const ics = R(`buildICS('2027-03-10T14:00:00.000Z')`);
 A.check('calendar event starts 09:00 New York local', ics.includes('DTSTART;TZID=America/New_York:20270317T090000'), ics.split('\r\n').find(l => l.startsWith('DTSTART')));
 A.check('calendar export has no UTC start', !/DTSTART:\d{8}T\d{6}Z/.test(ics));
 A.check('calendar export defines its timezone', ics.includes('BEGIN:VTIMEZONE\r\nTZID:America/New_York'));
-A.check('New York daylight rule: 2nd Sunday of March, 02:00', ics.includes('BEGIN:DAYLIGHT\r\nDTSTART:20270314T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU'));
-A.check('New York standard rule: 1st Sunday of November, 02:00', ics.includes('BEGIN:STANDARD\r\nDTSTART:20271107T020000\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU'));
+A.check('New York daylight onset, 2nd Sunday of March 2027, 02:00', ics.includes('BEGIN:DAYLIGHT\r\nDTSTART:20270314T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nEND:DAYLIGHT'));
+A.check('New York standard onset, 1st Sunday of November 2027, 02:00', ics.includes('BEGIN:STANDARD\r\nDTSTART:20271107T020000\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nEND:STANDARD'));
+A.check('later years listed too (2036)', ics.includes('DTSTART:20360309T020000'));
+A.check('no guessed yearly rule', !ics.includes('FREQ=YEARLY'));
 // A 02:30 shot whose next week lands in the spring-forward gap keeps 02:30.
 const gap = R(`buildICS('2027-03-07T07:30:00.000Z')`);
 A.check('shot due in the DST gap keeps its wall time', gap.includes('DTSTART;TZID=America/New_York:20270314T023000'), gap.split('\r\n').find(l => l.startsWith('DTSTART;')));
 R(`getUserTz = () => 'Europe/Berlin';`);
-A.check('Berlin daylight rule: last Sunday of March', R(`buildICS('2027-03-10T14:00:00.000Z')`).includes('TZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU'));
+A.check('Berlin daylight onset, last Sunday of March', R(`buildICS('2027-03-10T14:00:00.000Z')`).includes('DTSTART:20270328T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200'));
+// Jerusalem moves on the Friday before the last Sunday: no nth-weekday rule fits every year.
+R(`getUserTz = () => 'Asia/Jerusalem';`);
+A.check('Jerusalem 2028 onset is Friday March 24', R(`buildICS('2026-12-10T08:00:00.000Z')`).includes('DTSTART:20280324T020000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0300'));
+R(`getUserTz = () => 'Australia/Sydney';`);
+A.check('Sydney starts the year on daylight time', R(`buildICS('2027-03-10T14:00:00.000Z')`).includes('BEGIN:DAYLIGHT\r\nDTSTART:20270101T000000\r\nTZOFFSETFROM:+1100'));
 R(`getUserTz = () => 'Asia/Tokyo';`);
 const tokyo = R(`buildICS('2027-03-10T14:00:00.000Z')`);
-A.check('zone without DST gets one fixed offset', tokyo.includes('BEGIN:STANDARD\r\nDTSTART:20270101T000000\r\nTZOFFSETFROM:+0900\r\nTZOFFSETTO:+0900\r\nEND:STANDARD') && !tokyo.includes('DAYLIGHT'));
+A.check('zone without DST gets one fixed offset', tokyo.includes('BEGIN:STANDARD\r\nDTSTART:20270101T000000\r\nTZOFFSETFROM:+0900\r\nTZOFFSETTO:+0900\r\nEND:STANDARD\r\nEND:VTIMEZONE'));
 R(`getUserTz = () => 'Not/AZone';`);
 const bad = R(`buildICS('2027-03-10T14:00:00.000Z')`);
 A.check('bad timezone: UTC start, no VTIMEZONE', /DTSTART:\d{8}T\d{6}Z/.test(bad) && !bad.includes('VTIMEZONE'));
