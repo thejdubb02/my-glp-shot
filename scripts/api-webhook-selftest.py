@@ -299,6 +299,22 @@ def test_two_first_checkouts_share_one_customer():
     assert user('stripe_customer_id') == 'cus_first'
 
 
+
+def test_paid_sub_relinks_user_to_its_customer():
+    # A user split across two customers before 70f4880: the customer that
+    # actually pays is the one account deletion must sweep.
+    reset()
+    paid = {'id': 'sub_paid', 'customer': 'cus_paying', 'status': 'active',
+            'current_period_end': 4_000_000_000, 'metadata': {'user_id': '1', 'app': 'myglpshot'}}
+    api.stripe.Subscription.retrieve = lambda sid, **_: paid
+    try:
+        post('/api/stripe/webhook', {'id': 'evt_relink', 'type': 'customer.subscription.created',
+                                     'data': {'object': {'id': 'sub_paid', 'customer': 'cus_paying'}}})
+    finally:
+        api.stripe.Subscription.retrieve = fake_retrieve
+    assert user('stripe_customer_id') == 'cus_paying', user('stripe_customer_id')
+
+
 failed = 0
 def test_sub_of_deleted_account_is_cancelled():
     reset()
