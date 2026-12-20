@@ -316,18 +316,21 @@ def _delete_user_everywhere(user):
     # still here, so the webhook backstop for deleted accounts never fires for it.
     # Sweep the customer once more now the rows are gone. Any webhook from here
     # on finds no user and cancels on its own (billing._apply_subscription).
-    if STRIPE_API_KEY and cust_now:
+    # Sweep the customer held at the start too: a late webhook may have relinked
+    # the row to another customer while this ran.
+    custs = {c for c in (user['stripe_customer_id'], cust_now) if c}
+    if STRIPE_API_KEY and custs:
         try:
-            for sid in set(live_subs(cust_now)) - {sid for sid, _ in subs}:
+            for sid in {s for c in custs for s in live_subs(c)} - {sid for sid, _ in subs}:
                 try:
                     stripe.Subscription.delete(sid, api_key=STRIPE_API_KEY)
                 except stripe.StripeError as e:
                     if not _stripe_sub_already_gone(e):
                         raise
         except stripe.StripeError as e:
-            app.logger.warning('Post-delete sub sweep failed for customer %s: %s', cust_now, e)
+            app.logger.warning('Post-delete sub sweep failed for customer %s: %s', sorted(custs), e)
             notify_herald('money', f"{MGS_EMOJI} {MGS_APP_NAME}: sub may outlive a deleted account",
-                          f"Customer {cust_now}: final cancel sweep failed ({e}). Check Stripe.")
+                          f"Customer {', '.join(sorted(custs))}: final cancel sweep failed ({e}). Check Stripe.")
     return True
 
 

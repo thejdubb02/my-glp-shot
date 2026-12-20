@@ -315,6 +315,22 @@ finally:
 check('new customer mid-delete: user deleted and new customer swept',
       fired and r.status_code == 200 and not exists(uid) and listed_for == ['cus_new'])
 
+# A late webhook relinks the row to another customer while deletion runs:
+# the sweep covers the customer held at the start as well as the final one.
+listed_for.clear()
+fired.clear()
+uid, tok = make_user('sub_first2')
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_start' WHERE id = ?", (uid,))
+sqlite3.connect = racing_connect
+try:
+    r = client.delete('/api/me', headers={'Authorization': 'Bearer ' + tok})
+finally:
+    sqlite3.connect = real_connect
+check('relinked mid-delete: both customers swept',
+      fired and r.status_code == 200 and not exists(uid)
+      and listed_for[0] == 'cus_start' and sorted(listed_for[1:]) == ['cus_new', 'cus_start'])
+
 pings = []
 patch('notify_herald', lambda *a, **k: pings.append(a))
 sweeps.clear()
