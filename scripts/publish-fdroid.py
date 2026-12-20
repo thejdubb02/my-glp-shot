@@ -82,6 +82,21 @@ def require_release_cert(apk: Path) -> None:
             "forces every phone to uninstall. Check /root/.myglpshot-android/signing.properties.")
 
 
+def sync_to_vps1() -> None:
+    # Trailing slashes matter: --delete must stay inside myglpshot/, beside relay/ and repo/.
+    must(["ssh", "vps1", f"mkdir -p {REMOTE_DIR}/repo {REMOTE_DIR}/archive"], ROOT, "remote mkdir")
+    syncs = [["rsync", "-a", "--delete", f"{FDROID / n}/", f"vps1:{REMOTE_DIR}/{n}/"] for n in ("repo", "archive")]
+    # Dry-run both first: never let --delete remove a live APK the local tree lacks.
+    for sync in syncs:
+        trial = run(sync[:1] + ["--dry-run", "--itemize-changes"] + sync[1:], ROOT, capture=True)
+        doomed = [ln for ln in (trial.stdout or "").splitlines() if ln.startswith("*deleting") and ln.endswith(".apk")]
+        if trial.returncode != 0 or doomed:
+            die(f"Refusing {sync[-1]}: rsync would delete live APKs {doomed} (or the dry run failed). Restore them locally first.")
+    for sync in syncs:
+        must(sync, ROOT, f"rsync to {sync[-1]}")
+    must(["ssh", "vps1", f"chown -R www-data:www-data {REMOTE_DIR}"], ROOT, "remote chown")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="build and check the signature only")
@@ -93,16 +108,12 @@ def main() -> int:
     # The live repo counts too: rsync --delete would remove any release that is only there.
     live = version_codes(live_index())
     highest = max(local, *live, 0)
-    have = {int(m.group(1)) for a in FDROID.glob("*/*.apk") if (m := re.search(r"_(\d+)\.apk$", a.name))}
-    missing = sorted(live - have)
     dirty = run(["git", "status", "--porcelain"], ROOT, capture=True).stdout.strip()
     problems = []
     if dirty:
         problems.append("working tree is dirty: commit first so the APK traces back to a commit")
     if code <= highest:
         problems.append(f"versionCode {code} is not greater than {highest} already in the repo: bump the version")
-    if missing:
-        problems.append(f"live repo has versionCodes {missing} with no APK in {FDROID}: restore them or rsync would delete them")
     if problems and not args.dry_run:
         die("Refusing to publish: " + "; ".join(problems))
     for p in problems:
@@ -120,11 +131,7 @@ def main() -> int:
     for apk in [*FDROID.glob("repo/*.apk"), *FDROID.glob("archive/*.apk")]:
         require_release_cert(apk)  # everything rsynced must carry the release key
     must([FDROID_BIN, "update"], FDROID, "fdroid update")
-    # Trailing slashes matter: --delete must stay inside myglpshot/, beside relay/ and repo/.
-    must(["ssh", "vps1", f"mkdir -p {REMOTE_DIR}/repo {REMOTE_DIR}/archive"], ROOT, "remote mkdir")
-    for name in ("repo", "archive"):
-        must(["rsync", "-a", "--delete", f"{FDROID / name}/", f"vps1:{REMOTE_DIR}/{name}/"], ROOT, f"rsync {name}")
-    must(["ssh", "vps1", f"chown -R www-data:www-data {REMOTE_DIR}"], ROOT, "remote chown")
+    sync_to_vps1()
 
     live = highest_version_code(live_index())
     if live < code:
