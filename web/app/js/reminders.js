@@ -2,24 +2,29 @@
 'use strict';
 
 // ---------- ICS calendar feed ----------
-async function downloadICS() {
-  const shots = await getShotsSorted();
-  if (!shots.length) { alert('Log a shot first to generate a recurring reminder.'); return; }
-  const last = shots[0];
-  const next = nextShotDate(last.when);
-  const dt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-  const ics = [
+// The event repeats at the user's local wall time (TZID), not a fixed UTC time,
+// so it stays on the same hour as the countdown after a daylight saving change.
+function buildICS(lastWhen) {
+  const next = nextShotDate(lastWhen);
+  const utc = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  let at = (d) => `:${utc(d)}`;
+  try {
+    const tz = getUserTz();
+    _tzParts(next, tz);  // throws on an unusable timezone: keep UTC then
+    at = (d) => { const p = _tzParts(d, tz); return `;TZID=${tz}:${p.year}${p.month}${p.day}T${p.hour}${p.minute}00`; };
+  } catch (_) {}
+  return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//MyGLPShot//EN',
     'BEGIN:VEVENT',
     `UID:shotclock-${Date.now()}@willhitestrategy.org`,
-    `DTSTAMP:${dt(new Date())}`,
-    `DTSTART:${dt(next)}`,
-    `DTEND:${dt(new Date(next.getTime() + 15 * 60000))}`,
+    `DTSTAMP:${utc(new Date())}`,
+    `DTSTART${at(next)}`,
+    `DTEND${at(new Date(next.getTime() + 15 * 60000))}`,
     `SUMMARY:${settings.medication} shot due`,
     `DESCRIPTION:Time for your ${settings.defaultDose}mg ${settings.medication} shot.`,
-    `RRULE:FREQ=DAILY;INTERVAL=${settings.cadenceDays || 7}`,
+    `RRULE:FREQ=DAILY;INTERVAL=${Math.max(1, settings.cadenceDays || 7)}`,
     'BEGIN:VALARM',
     'TRIGGER:-PT30M',
     'ACTION:DISPLAY',
@@ -28,6 +33,12 @@ async function downloadICS() {
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
+}
+
+async function downloadICS() {
+  const shots = await getShotsSorted();
+  if (!shots.length) { alert('Log a shot first to generate a recurring reminder.'); return; }
+  const ics = buildICS(shots[0].when);
   const blob = new Blob([ics], { type: 'text/calendar' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

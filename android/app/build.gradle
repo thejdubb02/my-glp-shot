@@ -7,8 +7,8 @@ android {
         applicationId "com.myglpshot.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6721
-        versionName "0.67.21"
+        versionCode 6722
+        versionName "0.67.22"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

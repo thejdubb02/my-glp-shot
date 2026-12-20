@@ -78,4 +78,9 @@ R(`getUserTz = () => 'Not/AZone';`);
 A.eq('bad timezone falls back to device time', R(`nextShotDate('2027-03-10T14:00:00.000Z').toISOString()`), '2027-03-17T14:00:00.000Z');
 R(`getUserTz = () => 'America/New_York';`);
 
+// ---------- 6. calendar export repeats at local wall time ----------
+const ics = R(`buildICS('2027-03-10T14:00:00.000Z')`);
+A.check('calendar event starts 09:00 New York local', ics.includes('DTSTART;TZID=America/New_York:20270317T090000'), ics.split('\r\n').find(l => l.startsWith('DTSTART')));
+A.check('calendar export has no UTC start', !/DTSTART:\d{8}T\d{6}Z/.test(ics));
+
 A.report();
