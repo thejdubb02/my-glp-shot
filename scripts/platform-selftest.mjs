@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 import { loadApp, Assert } from './lib/app-harness.mjs';
+import { pbkdf2Sync, createHash, createHmac } from 'node:crypto';
 
 const A = new Assert('platform');
 const hosted = 'https://app.myglpshot.com';
+// Login token for a@b.c / pw: the plain PBKDF2 half on production, bound to
+// the address on any other server (#43).
+const rawToken = pbkdf2Sync('pw', createHash('sha256').update('myglpshot-v1:a@b.c').digest(), 600000, 64, 'sha256').subarray(32);
+const plainToken = rawToken.toString('hex');
+const boundToken = createHmac('sha256', rawToken).update('myglpshot-server:https://sync.example/custom/api').digest('hex');
 
 for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
   const native = mode.startsWith('native-');
@@ -115,10 +121,19 @@ for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
   A.eq(mode + ': live account API URL', me.url, (native ? 'https://sync.example/custom/api' : 'api') + '/me');
   A.eq(mode + ': account credentials mode', me.opts.credentials, native ? 'omit' : 'same-origin');
   A.eq(mode + ': sends Bearer token', me.opts.headers.Authorization, 'Bearer session');
+  const loginToken = () => R("deriveAccountCreds('a@b.c', 'pw').then(c => c.authToken)");
+  if (native) A.eq('native: custom server gets a token bound to its address', await loginToken(), boundToken);
+  else {
+    sandbox.location.href = 'https://sync.example/custom/reset.html#token=x';
+    A.eq(mode + ': that server\'s own web pages derive the same bound token', await loginToken(), boundToken);
+    sandbox.location.href = hosted + '/index.html';
+    A.eq(mode + ': production web keeps the plain token', await loginToken(), plainToken);
+  }
   if (native) {
     sandbox.localStorage.removeItem('mgs_session_token');
     handlers.get('native-server-reset')();
     A.eq('native: settings reset clears override', R('apiBase()'), base);
+    A.eq('native: production keeps the plain token', await loginToken(), plainToken);
     sandbox.localStorage.setItem('mgs_api_base', 'http://invalid.example');
     A.eq('native: invalid stored address uses default', R('apiBase()'), base);
   }

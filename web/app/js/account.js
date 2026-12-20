@@ -16,7 +16,8 @@ const ACCOUNT_PROTOCOL = 'myglpshot-v1';
 // Email/password account system. Bitwarden-style dual-hash:
 //   PBKDF2(password, salt=hash(ACCOUNT_PROTOCOL+email), 600k) → 512 bits
 //   First 256 = AES-GCM key (NEVER sent)
-//   Last 256 = authToken (sent to server, server bcrypts before storing)
+//   Last 256 = authToken (sent to server, server bcrypts before storing;
+//   bound to the server address off production, see serverAuthToken)
 // Server cannot derive password OR encryption key from authToken.
 // ============================================================================
 
@@ -37,8 +38,18 @@ async function deriveAccountCreds(email, password) {
   const buf = new Uint8Array(bits);
   // Extractable so we can persist the raw AES key locally (instead of the password) for session restore.
   const aesKey = await crypto.subtle.importKey('raw', buf.slice(0, 32), 'AES-GCM', true, ['encrypt', 'decrypt']);
-  const authToken = HEX(buf.slice(32, 64));
+  const authToken = await serverAuthToken(buf.slice(32, 64));
   return { aesKey, authToken, email: e };
+}
+
+// Any server other than production gets a login token bound to its address,
+// so a custom server cannot replay what it receives against production (#43).
+// The address is absolute so the web pages and the native app agree on it.
+async function serverAuthToken(raw) {
+  const base = IS_NATIVE ? apiBase() : new URL(apiBase(), location.href).href;
+  if (base === 'https://app.myglpshot.com/api') return HEX(raw);
+  const key = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return HEX(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('myglpshot-server:' + base)));
 }
 
 async function accountFetch(path, opts = {}) {

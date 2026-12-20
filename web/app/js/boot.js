@@ -106,20 +106,11 @@ function wireCriticalUI() {
     const original = submit ? submit.textContent : '';
     if (submit) submit.textContent = _authMode === 'signup' ? 'Working…' : 'Signing in…';
     try {
-      // Self-contained: derive auth token + AES key inline so we don't depend on accountSignup/Login being in scope.
+      // account.js loads after this file but before any tap can reach here.
       const cleanEmail = email.trim().toLowerCase();
-      const enc = new TextEncoder();
-      const saltBuf = await crypto.subtle.digest('SHA-256', enc.encode('myglpshot-v1:' + cleanEmail));
-      const baseKey = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: saltBuf, iterations: 600000, hash: 'SHA-256' },
-        baseKey, 512
-      );
-      const buf = new Uint8Array(bits);
-      const aesKey = await crypto.subtle.importKey('raw', buf.slice(0, 32), 'AES-GCM', true, ['encrypt', 'decrypt']);
-      const authToken = Array.from(buf.slice(32, 64)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const { aesKey, authToken } = await deriveAccountCreds(cleanEmail, pw);
       // Smart fallback: signup with existing email → auto-try login; login with no account → auto-try signup.
-      // Same email/password works either way — server uses authToken (PBKDF2 of pw+email) so wrong pw on existing account fails both paths.
+      // Same email/password works either way: server uses authToken (PBKDF2 of pw+email) so wrong pw on existing account fails both paths.
       async function callAuth(mode) {
         const payload = { email: cleanEmail, authToken };
         // Only ever sent on signup — attribution is a property of how someone
