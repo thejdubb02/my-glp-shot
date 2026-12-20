@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// Reminder schedule self-test: computeUpcomingReminders in js/reminders.js.
+//
+// Daily reminders used to be spaced by fixed 24-hour blocks, so an 8:00
+// reminder fired at 9:00 after a daylight saving change. Shot reminders only
+// looked 8 cadences past the last shot, so a user months overdue got none.
+//
+//   run via: bash scripts/run-tests.sh
+import { loadApp, Assert } from './lib/app-harness.mjs';
+
+const A = new Assert('reminder-schedule');
+const { R } = await loadApp({ domMode: 'stub' });
+
+// Pin "now" to 2027-03-05 12:00 UTC: the 30-day horizon crosses the US
+// spring-forward change on 2027-03-14.
+const NOW = Date.UTC(2027, 2, 5, 12, 0);
+R(`
+  const RealDate = Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(${NOW}); }
+    static now() { return ${NOW}; }
+  };
+  settings.timezone = 'America/New_York';
+  getUserTz = () => 'America/New_York';
+  globalThis.__shots = [];
+  getShotsSorted = async () => __shots;
+`);
+
+// ---------- 1. daily reminder keeps 08:00 local across the change ----------
+R('settings.notify = false;');
+const key = R('DAILY_REMINDERS[0].key');
+R(`settings.dailyReminders = { [${JSON.stringify(key)}]: { enabled: true, time: '08:00' } };`);
+const daily = await R('computeUpcomingReminders(false)');
+const hours = daily.map(r => new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+}).format(new Date(r.fireAt * 1000)));
+A.eq('14 daily reminders', daily.length, 14);
+A.check('every daily reminder at 08:00 New York time: ' + [...new Set(hours)].join(','), hours.every(h => h === '08:00'));
+
+// ---------- 2. a shot 10 weeks overdue still gets future reminders ----------
+R(`settings.dailyReminders = {}; settings.notify = true; settings.cadenceDays = 7; settings.notifyLeadMinutes = 0;
+   __shots = [{ when: new Date(${NOW} - 70 * 86400000).toISOString() }];`);
+const shots = await R('computeUpcomingReminders(true)');
+A.check('overdue shot gets reminders (' + shots.length + ')', shots.length >= 4);
+A.check('all shot reminders are in the future', shots.every(r => r.fireAt * 1000 > NOW));
+
+A.report();

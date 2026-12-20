@@ -181,4 +181,19 @@ const sanitizeSettings = R('sanitizeSettings');
 A.check('weightUnit survives a sync round-trip',
   sanitizeSettings({ weightUnit: 'kg' }).weightUnit === 'kg');
 
+// Smart Import used to drop each weight's unit on save, so an imported 80 kg
+// entry was stored as 80 lb.
+await R(`(async () => {
+  globalThis.__imported = [];
+  account = { user: { id: 1 }, encryptionKey: {} };
+  confirm = () => true; alert = () => {};
+  document.querySelector = () => ({ textContent: '', disabled: false });
+  accountFetch = async () => ({ ok: true, json: async () => ({ shots: [], weights: [{ date: '2026-12-01', value: 80, unit: 'kg' }] }) });
+  renderShots = async () => {}; renderWeights = async () => {}; markSyncDirty = () => {};
+  await smartImport({ target: { files: [{ name: 'w.csv', size: 10, text: async () => 'x' }], value: '' } });
+  __imported = (await dbAll(STORES.weights)).filter(w => w.date === '2026-12-01');
+})()`);
+const imported = R('__imported');
+A.eq('Smart Import keeps the kg unit', imported[0] && imported[0].unit, 'kg');
+
 A.report();

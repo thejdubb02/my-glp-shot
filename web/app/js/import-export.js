@@ -88,7 +88,7 @@ async function smartImport(e) {
     }
     if (!confirm(`Found ${shots.length} shots and ${weights.length} weight entries. Import them now?`)) return;
     await importRows(STORES.shots, shots);
-    await importRows(STORES.weights, weights.map(w => ({ value: w.value, date: w.date })));
+    await importRows(STORES.weights, weights.map(w => ({ value: w.value, date: w.date, unit: w.unit })));
     await renderShots();
     await renderWeights();
     markSyncDirty();

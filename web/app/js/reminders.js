@@ -331,13 +331,15 @@ async function computeUpcomingReminders(shotsOnly) {
       const lead = (settings.notifyLeadMinutes || 0) * 60000;
       // Project the cadence forward rather than sending only the next one, so a
       // user who doesn't open the app for a month still gets nudged.
-      let next = nextShotDate(shots[0].when);
-      const cadenceMs = Math.max(1, settings.cadenceDays || 7) * 86400000;
-      for (let i = 0; i < 8; i++) {
-        const fire = next.getTime() - lead;
-        if (fire > now && fire <= horizon) out.push({ kind: 'shot', fireAt: Math.floor(fire / 1000) });
-        next = new Date(next.getTime() + cadenceMs);
-        if (next.getTime() > horizon) break;
+      // Step by calendar days (setDate), not 24h blocks, so the local time
+      // survives a daylight saving change. Skip past due dates first, so a
+      // shot that is months overdue still gets future reminders.
+      const next = nextShotDate(shots[0].when);
+      const cadence = Math.max(1, settings.cadenceDays || 7);
+      for (let i = 0; i < 2000 && next.getTime() - lead <= now; i++) next.setDate(next.getDate() + cadence);
+      for (let i = 0; i < 8 && next.getTime() - lead <= horizon; i++) {
+        out.push({ kind: 'shot', fireAt: Math.floor((next.getTime() - lead) / 1000) });
+        next.setDate(next.getDate() + cadence);
       }
     }
   }
@@ -346,10 +348,16 @@ async function computeUpcomingReminders(shotsOnly) {
   for (const r of DAILY_REMINDERS) {
     const entry = cfg[r.key];
     if (!entry || !entry.enabled) continue;
-    let fireAt = nextDailyTriggerAt(entry.time);
+    const fireAt = nextDailyTriggerAt(entry.time);
     if (!fireAt) continue;
+    // Each day's time is worked out in the user's timezone, so a daylight
+    // saving change does not move the reminder by an hour.
+    const tz = getUserTz();
+    const [hh, mm] = entry.time.split(':').map(Number);
+    const p = _tzParts(fireAt, tz);
     for (let d = 0; d < 14; d++) {
-      const t = fireAt.getTime() + d * 86400000;
+      const day = new Date(Date.UTC(+p.year, +p.month - 1, +p.day + d)).toISOString().slice(0, 10);
+      const t = zonedWallToUtc(tz, day, hh, mm).getTime();
       if (t > now && t <= horizon) out.push({ kind: `daily:${r.key}`, fireAt: Math.floor(t / 1000) });
     }
   }
