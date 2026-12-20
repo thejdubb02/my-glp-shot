@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render every icon asset the PWA and the Play Store need from one SVG master.
+"""Render every icon asset the PWA, the Play Store and the Android app need from one SVG master.
 
 Keeping these generated rather than hand-exported means the maskable safe zone
 and the monochrome variant can never drift from the mark.
@@ -11,11 +11,12 @@ canvas in the worst case, so the maskable variant re-renders the mark smaller
 inside a full-bleed square rather than scaling the finished icon down.
 """
 import argparse
+import io
 import re
 from pathlib import Path
 
 import cairosvg
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 MASTER = ROOT / 'web' / 'app' / 'icons' / 'logo.svg'
@@ -65,9 +66,42 @@ def variant_play_store(master: str) -> str:
     return master.replace('rx="224" ry="224"', 'rx="0" ry="0"')
 
 
+# Android launcher densities: legacy icon size and adaptive layer size (108dp) in px.
+ANDROID_DENSITIES = {'mdpi': (48, 108), 'hdpi': (72, 162), 'xhdpi': (96, 216),
+                     'xxhdpi': (144, 324), 'xxxhdpi': (192, 432)}
+
+
+def png(svg: str, size: int) -> Image.Image:
+    data = cairosvg.svg2png(bytestring=svg.encode(), output_width=size, output_height=size)
+    return Image.open(io.BytesIO(data)).convert('RGBA')
+
+
+def build_android(master: str, res: Path):
+    """Launcher icons and splash screens for the Capacitor app (android/app/src/main/res)."""
+    maskable, mono = variant_maskable(master), variant_monochrome(master)
+    for density, (legacy, layer) in ANDROID_DENSITIES.items():
+        folder = res / f'mipmap-{density}'
+        png(master, legacy).save(folder / 'ic_launcher.png')
+        round_icon = png(master, legacy)
+        mask = Image.new('L', (legacy * 4, legacy * 4))
+        ImageDraw.Draw(mask).ellipse((0, 0, legacy * 4 - 1, legacy * 4 - 1), fill=255)
+        round_icon.putalpha(mask.resize((legacy, legacy), Image.LANCZOS))
+        round_icon.save(folder / 'ic_launcher_round.png')
+        png(maskable, layer).save(folder / 'ic_launcher_foreground.png')
+        png(mono, layer).save(folder / 'ic_launcher_monochrome.png')
+    for splash in sorted(res.glob('drawable*/splash.png')):
+        width, height = Image.open(splash).size
+        canvas = Image.new('RGB', (width, height), MASKABLE_BG)
+        side = min(width, height) * 3 // 5
+        canvas.paste(png(maskable, side), ((width - side) // 2, (height - side) // 2))
+        canvas.save(splash)
+    print(f'  android launcher icons and splash screens in {res}')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(ROOT / 'web' / 'app' / 'icons'))
+    ap.add_argument('--android', default=str(ROOT / 'android' / 'app' / 'src' / 'main' / 'res'))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -93,6 +127,9 @@ def main():
     imgs = [Image.open(out / n) for n in ('favicon-16.png', 'favicon-32.png', 'favicon-96.png')]
     imgs[0].save(ico, format='ICO', sizes=[(16, 16), (32, 32), (96, 96)])
     print(f'  {ico.name}  16/32/96')
+
+    print('Android app:')
+    build_android(master, Path(args.android))
 
 
 if __name__ == '__main__':
