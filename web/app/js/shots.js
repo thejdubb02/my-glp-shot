@@ -2,10 +2,22 @@
 'use strict';
 
 // ---------- Countdown / next shot ----------
-function nextShotDate(lastWhen) {
+// The k-th due date after a shot: calendar days in the user's timezone, at the
+// shot's time of day, so a daylight saving change does not move it an hour.
+// Every due date in the app (countdown, local and cloud reminders) comes from here.
+function nextShotDate(lastWhen, k = 1) {
   if (!lastWhen) return null;
+  const days = Math.max(1, settings.cadenceDays || 7) * k;
+  try {
+    const tz = getUserTz();
+    const p = _tzParts(new Date(lastWhen), tz);
+    const ymd = new Date(Date.UTC(+p.year, +p.month - 1, +p.day + days)).toISOString().slice(0, 10);
+    const d = zonedWallToUtc(tz, ymd, +p.hour, +p.minute);
+    if (Number.isFinite(d.getTime())) return d;
+  } catch (_) {}
+  // An unusable timezone setting falls back to device time.
   const d = new Date(lastWhen);
-  d.setDate(d.getDate() + (settings.cadenceDays || 7));
+  d.setDate(d.getDate() + days);
   return d;
 }
 function renderCountdown(shots) {

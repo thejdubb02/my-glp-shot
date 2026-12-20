@@ -65,4 +65,17 @@ R(`settings.cadenceDays = 1; __shots = [{ when: new Date(${NOW} - 3000 * 8640000
 const old = await R('computeUpcomingReminders(true)');
 A.check('3000-day-overdue daily shot gets reminders (' + old.length + ')', old.length === 8 && old.every(r => r.fireAt * 1000 > NOW));
 
+// ---------- 5. countdown and local reminder use the same due date ----------
+// 09:00 New York on 2027-03-10, weekly: due 09:00 New York on 2027-03-17, after
+// the change. The device is on UTC, so device-time arithmetic would say 10:00.
+R(`settings.cadenceDays = 7;`);
+A.eq('next due date keeps 09:00 New York', R(`nextShotDate('2027-03-10T14:00:00.000Z').toISOString()`), '2027-03-17T13:00:00.000Z');
+R(`__shots = [{ when: '2027-03-10T14:00:00.000Z' }];`);
+const first = (await R('computeUpcomingReminders(true)'))[0];
+A.eq('cloud reminder matches the countdown', first && first.fireAt * 1000, Date.parse('2027-03-17T13:00:00.000Z'));
+// A broken timezone setting falls back to device time instead of throwing.
+R(`getUserTz = () => 'Not/AZone';`);
+A.eq('bad timezone falls back to device time', R(`nextShotDate('2027-03-10T14:00:00.000Z').toISOString()`), '2027-03-17T14:00:00.000Z');
+R(`getUserTz = () => 'America/New_York';`);
+
 A.report();
