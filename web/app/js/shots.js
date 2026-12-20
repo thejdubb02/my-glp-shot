@@ -102,6 +102,8 @@ async function renderShots() {
   try { await renderPlateau(weights, shots); } catch (e) {}
   try { await renderInsights(); } catch (e) {}
   try { await evaluateGuidanceTriggers(); } catch (e) {}
+  // A shot saved or deleted today can change the Home side effects card.
+  try { await renderSymptomsCard(); } catch (e) {}
   return shots;
 }
 

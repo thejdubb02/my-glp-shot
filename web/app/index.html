@@ -87,7 +87,7 @@
     <div class="install-hero">
       <img src="icons/icon-192.png" alt="" width="64" height="64" class="install-icon">
       <h2>Install My GLP Shot</h2>
-      <p class="muted small">Get reliable reminders, faster opens, and data that survives a browser clear. Installs like a real app - no app store.</p>
+      <p class="muted small">Get reliable reminders and faster opens. Installs like a real app, no app store. Your data still lives on this device, so turn on cloud sync or export a backup now and then.</p>
     </div>
 
     <div id="install-ios" class="install-steps hidden">
@@ -299,9 +299,9 @@
     <div class="card-head"><h2>Mixing calculator <button class="info-btn" type="button" data-info="mixing-calc" aria-label="About this">i</button></h2><span class="muted small">Free · for compounded peptide users</span></div>
     <p class="muted small">Mixing your own peptide? Enter the vial size, how much bacteriostatic water you added, your dose, and your syringe size. We'll tell you exactly which line to draw to.</p>
     <div class="recon-grid">
-      <label>Vial (mg)<input id="recon-vial" type="number" step="0.01" min="0" inputmode="decimal" value="10"></label>
-      <label>BAC water (mL)<input id="recon-water" type="number" step="0.1" min="0.1" value="2"></label>
-      <label>Your dose (mg)<input id="recon-dose" type="number" step="0.001" min="0" inputmode="decimal" value="5"></label>
+      <label>Vial (mg)<input id="recon-vial" type="number" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 10"></label>
+      <label>BAC water (mL)<input id="recon-water" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="e.g. 2"></label>
+      <label>Your dose (mg)<input id="recon-dose" type="number" step="0.001" min="0" inputmode="decimal" placeholder="e.g. 0.25"></label>
       <label>Syringe
         <select id="recon-syringe">
           <optgroup label="Insulin (U-100, units + mL)">
@@ -766,7 +766,7 @@
       <input id="import-file" type="file" accept="application/json,.json,.csv,text/csv" hidden>
       <input id="smart-import-file" type="file" accept=".csv,.txt,.json,application/json,text/csv,text/plain" hidden>
     </div>
-    <p class="muted small">Your data is stored only on this device. Export regularly. The backup file holds <strong>everything</strong> - shots, weight, mood, appetite, food noise, notes, symptoms, cycles, supplies, measurements, labs and spending - and importing it merges without deleting anything. Installing as a PWA dramatically reduces the chance of losing data on a browser clear.</p>
+    <p class="muted small">Your data is stored only on this device. Export regularly. The backup file holds <strong>everything</strong> - shots, weight, mood, appetite, food noise, notes, symptoms, cycles, supplies, measurements, labs and spending - and importing it merges without deleting anything. Installing the app makes the browser less likely to clear it, but only cloud sync or an export is a real backup.</p>
     <p class="muted small"><strong>Switching from another tracker?</strong> In your old app, look for an Export Data option (CSV). Then tap "Import" above and select the file. Shots, weight, sites, doses, and notes will transfer.</p>
   </section>
 
@@ -1280,41 +1280,41 @@
      file may run code at load that reads something an earlier file declared.
      This list is the single source of truth: the test harness reads it, and
      run-tests.sh checks reset.html and the service worker against it. -->
-<script src="data.js?v=442"></script>
-<script src="js/platform.js?v=442"></script>
-<script src="js/common.js?v=442"></script>
-<script src="js/storage.js?v=442"></script>
-<script src="js/views.js?v=442"></script>
-<script src="js/weight-units.js?v=442"></script>
-<script src="js/shots.js?v=442"></script>
-<script src="js/boot.js?v=442"></script>
-<script src="js/settings-ui.js?v=442"></script>
-<script src="js/weight.js?v=442"></script>
-<script src="js/charts.js?v=442"></script>
-<script src="js/import-export.js?v=442"></script>
-<script src="js/reminders.js?v=442"></script>
-<script src="js/install.js?v=442"></script>
-<script src="js/sync-triggers.js?v=442"></script>
-<script src="js/setup-ui.js?v=442"></script>
-<script src="js/daily.js?v=442"></script>
-<script src="js/guidance.js?v=442"></script>
-<script src="js/insights.js?v=442"></script>
-<script src="js/home.js?v=442"></script>
-<script src="js/symptoms.js?v=442"></script>
-<script src="js/achievements.js?v=442"></script>
-<script src="js/ui-effects.js?v=442"></script>
-<script src="js/account.js?v=442"></script>
-<script src="js/sync-push.js?v=442"></script>
-<script src="js/account-ui.js?v=442"></script>
-<script src="js/calculator.js?v=442"></script>
-<script src="js/supply.js?v=442"></script>
-<script src="js/measurements.js?v=442"></script>
-<script src="js/labs.js?v=442"></script>
-<script src="js/themes.js?v=442"></script>
-<script src="js/costs.js?v=442"></script>
-<script src="js/plateau.js?v=442"></script>
-<script src="js/pdf-report.js?v=442"></script>
-<script src="js/sync-merge.js?v=442"></script>
-<script src="js/sync-legacy.js?v=442"></script>
+<script src="data.js?v=443"></script>
+<script src="js/platform.js?v=443"></script>
+<script src="js/common.js?v=443"></script>
+<script src="js/storage.js?v=443"></script>
+<script src="js/views.js?v=443"></script>
+<script src="js/weight-units.js?v=443"></script>
+<script src="js/shots.js?v=443"></script>
+<script src="js/boot.js?v=443"></script>
+<script src="js/settings-ui.js?v=443"></script>
+<script src="js/weight.js?v=443"></script>
+<script src="js/charts.js?v=443"></script>
+<script src="js/import-export.js?v=443"></script>
+<script src="js/reminders.js?v=443"></script>
+<script src="js/install.js?v=443"></script>
+<script src="js/sync-triggers.js?v=443"></script>
+<script src="js/setup-ui.js?v=443"></script>
+<script src="js/daily.js?v=443"></script>
+<script src="js/guidance.js?v=443"></script>
+<script src="js/insights.js?v=443"></script>
+<script src="js/home.js?v=443"></script>
+<script src="js/symptoms.js?v=443"></script>
+<script src="js/achievements.js?v=443"></script>
+<script src="js/ui-effects.js?v=443"></script>
+<script src="js/account.js?v=443"></script>
+<script src="js/sync-push.js?v=443"></script>
+<script src="js/account-ui.js?v=443"></script>
+<script src="js/calculator.js?v=443"></script>
+<script src="js/supply.js?v=443"></script>
+<script src="js/measurements.js?v=443"></script>
+<script src="js/labs.js?v=443"></script>
+<script src="js/themes.js?v=443"></script>
+<script src="js/costs.js?v=443"></script>
+<script src="js/plateau.js?v=443"></script>
+<script src="js/pdf-report.js?v=443"></script>
+<script src="js/sync-merge.js?v=443"></script>
+<script src="js/sync-legacy.js?v=443"></script>
 </body>
 </html>

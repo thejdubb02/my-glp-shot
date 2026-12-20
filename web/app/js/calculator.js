@@ -9,7 +9,9 @@ function renderReconCalc() {
   const out = $('#recon-output');
   out.classList.remove('error');
   if (!vial || !water || !dose || vial <= 0 || water <= 0 || dose <= 0) {
-    out.classList.add('error');
+    // A blank form is a prompt, not a mistake: only flag it once something is typed.
+    const typed = ['#recon-vial', '#recon-water', '#recon-dose'].some(sel => $(sel).value !== '');
+    if (typed) out.classList.add('error');
     out.textContent = 'Enter vial total, water volume, and desired dose.';
     return;
   }

@@ -3,6 +3,11 @@
 //  identifier so existing accounts and cached data continue working.)
 'use strict';
 
+// Pick-one buttons (mood, appetite): the look and what a screen reader hears move together.
+function markSelected(btn, on) {
+  btn.classList.toggle('selected', on);
+  btn.setAttribute('aria-pressed', String(on));
+}
 
 // Umami event tracker. Aggregates only — no PII (no email, no IDs). Safe to call before umami loads.
 // Health data must never reach analytics, so props are filtered here, where

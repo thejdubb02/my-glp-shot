@@ -35,7 +35,7 @@ async function renderAppetite() {
   const logged = $('#appetite-logged');
   const saved = $('#appetite-saved');
   const heading = $('#appetite-heading');
-  $$('#appetite-picker .appetite-btn').forEach(b => b.classList.toggle('selected', todayAppetite && +b.dataset.appetite === todayAppetite.value));
+  $$('#appetite-picker .appetite-btn').forEach(b => markSelected(b, !!todayAppetite && +b.dataset.appetite === todayAppetite.value));
   if (todayAppetite && !card.dataset.editing) {
     picker.classList.add('hidden');
     logged.classList.remove('hidden');
@@ -424,9 +424,9 @@ const catchupDraft = { mood: null, appetite: null, foodNoise: null, note: '', no
 
 function catchupPaint() {
   $$('#catchup-mood-picker .mood-btn').forEach(b =>
-    b.classList.toggle('selected', +b.dataset.mood === catchupDraft.mood));
+    markSelected(b, +b.dataset.mood === catchupDraft.mood));
   $$('#catchup-appetite-picker .appetite-btn').forEach(b =>
-    b.classList.toggle('selected', +b.dataset.appetite === catchupDraft.appetite));
+    markSelected(b, +b.dataset.appetite === catchupDraft.appetite));
 
   const moodState = $('#catchup-mood-state');
   if (moodState) moodState.textContent = catchupDraft.mood ? MOOD_LABELS[catchupDraft.mood] : 'not logged';

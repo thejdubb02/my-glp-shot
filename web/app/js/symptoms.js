@@ -126,8 +126,18 @@ async function renderSymptomsCard() {
   if (!card) return;
   const today = todayISODate();
   const row = await getSymptomDay(today);
-  const se = (row && row.se) || null;
-  const logged = !!(se && Object.keys(se).length);
+  const ownLogged = !!(row && row.se && Object.keys(row.se).length);
+  // Today's summary covers both sources, as the card's hint promises: the
+  // daily entry and any side effects logged with a shot today. Worst level wins.
+  const rank = { severe: 3, moderate: 2, mild: 1 };
+  const se = {};
+  for (const e of await collectSideEffectEntries()) {
+    if (e.date !== today) continue;
+    for (const [k, v] of Object.entries(e.se || {})) {
+      if (v && (rank[v] || 0) > (rank[se[k]] || 0)) se[k] = v;
+    }
+  }
+  const logged = Object.keys(se).length > 0;
   const summary = $('#symptoms-today');
   const btn = $('#symptoms-log-btn');
   card.classList.toggle('logged', logged);
@@ -135,7 +145,8 @@ async function renderSymptomsCard() {
     summary.textContent = logged ? describeSe(se) : 'Nothing logged today.';
     summary.classList.toggle('muted', !logged);
   }
-  if (btn) btn.textContent = logged ? 'Edit today' : 'Log symptoms';
+  // The button edits only the daily entry, so its label follows that alone.
+  if (btn) btn.textContent = ownLogged ? 'Edit today' : 'Log symptoms';
 }
 
 function openSymptomsDialog(date) {
@@ -232,7 +243,7 @@ async function renderMood() {
   const today = todayISODate();
   const moods = await getMoodsSorted();
   const todayMood = moods.find(m => m.date === today);
-  $$('#mood-picker .mood-btn').forEach(b => b.classList.toggle('selected', todayMood && +b.dataset.mood === todayMood.value));
+  $$('#mood-picker .mood-btn').forEach(b => markSelected(b, !!todayMood && +b.dataset.mood === todayMood.value));
   // Collapse the picker once today is logged. User can tap "change" to bring it back.
   const card = $('#mood-card');
   const picker = $('#mood-picker');

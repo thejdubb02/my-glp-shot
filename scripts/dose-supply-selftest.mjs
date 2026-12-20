@@ -41,6 +41,12 @@ for (const id of ['shot-dose-amt', 'set-dose', 'recon-dose']) {
      `step="${step}" rejects 0.125`);
   ok(`#${id} offers a decimal keypad`, /inputmode="decimal"/.test(tag[0]));
 }
+// The mixing calculator starts blank. Sample numbers there read as a real
+// answer: a user who glanced at "draw to 50 units" could draw the wrong dose.
+for (const id of ['recon-vial', 'recon-water', 'recon-dose']) {
+  const tag = html.match(new RegExp(`<input id="${id}"[^>]*>`));
+  ok(`#${id} has no sample value`, !!tag && !/\svalue="/.test(tag[0]), tag && tag[0]);
+}
 ok('supply mg field says "total"', /Total mg in the whole pen or vial/.test(html));
 ok('supply volume field marked optional', /Liquid volume \(mL\).*optional/.test(html));
 ok('supply form explains mg\/mL', /mg\/mL/.test(html) && /not the dose you inject/.test(html));
