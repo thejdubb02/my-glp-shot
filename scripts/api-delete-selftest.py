@@ -192,5 +192,22 @@ with db() as c:
 r = self_delete(uid, tok)
 check('sub list error: delete refused, user kept', r.status_code == 502 and exists(uid))
 
+
+# Later pages are fetched lazily while iterating: a failure there must refuse too.
+class PageFails:
+    def auto_paging_iter(self):
+        yield {'id': 'sub_p1', 'status': 'active'}
+        raise stripe.APIConnectionError('page 2 down')
+
+
+stripe.Subscription.list = lambda **kw: PageFails()
+calls.clear()
+uid, tok = make_user('sub_z')
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_z' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('later page error: delete refused, user kept', r.status_code == 502 and exists(uid))
+check('later page error: nothing cancelled', calls == [])
+
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)

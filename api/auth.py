@@ -254,15 +254,16 @@ def _delete_user_everywhere(user):
     # Two checkouts completed close together leave a second live sub that only
     # Stripe knows about (#27). Cancel everything still live on the customer.
     if STRIPE_API_KEY and user['stripe_customer_id']:
+        # Later pages are fetched while iterating, so the loop sits inside the try too.
         try:
             listed = stripe.Subscription.list(customer=user['stripe_customer_id'], status='all',
                                               limit=100, api_key=STRIPE_API_KEY)
+            for s in listed.auto_paging_iter():
+                if s['status'] not in ('canceled', 'incomplete_expired') and s['id'] != live_sub:
+                    subs.append((s['id'], STRIPE_API_KEY))
         except stripe.StripeError as e:
             app.logger.warning('Stripe sub list failed, user %s not deleted: %s', user['id'], e)
             return False
-        for s in listed.auto_paging_iter():
-            if s['status'] not in ('canceled', 'incomplete_expired') and s['id'] != live_sub:
-                subs.append((s['id'], STRIPE_API_KEY))
     if test_sub:
         subs.append((test_sub, STRIPE_API_KEY_TEST))
     for sub_id, key in subs:

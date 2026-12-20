@@ -8,6 +8,9 @@
 //   run via: bash scripts/run-tests.sh
 import { loadApp, Assert } from './lib/app-harness.mjs';
 
+// Device clock in UTC, user's setting in New York: reminders must follow the setting.
+process.env.TZ = 'UTC';
+
 const A = new Assert('reminder-schedule');
 const { R } = await loadApp({ domMode: 'stub' });
 
@@ -43,5 +46,23 @@ R(`settings.dailyReminders = {}; settings.notify = true; settings.cadenceDays = 
 const shots = await R('computeUpcomingReminders(true)');
 A.check('overdue shot gets reminders (' + shots.length + ')', shots.length >= 4);
 A.check('all shot reminders are in the future', shots.every(r => r.fireAt * 1000 > NOW));
+
+// ---------- 3. shot reminders keep the shot's local time across the change ----------
+// Last shot 2027-03-03 09:00 New York (before the change), daily cadence.
+R(`settings.cadenceDays = 1; __shots = [{ when: '2027-03-03T14:00:00.000Z' }];`);
+const daily2 = await R('computeUpcomingReminders(true)');
+R(`settings.cadenceDays = 7;`);
+const weekly = await R('computeUpcomingReminders(true)');
+const nyHour = (r) => new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+}).format(new Date(r.fireAt * 1000));
+const wh = weekly.map(nyHour);
+A.check('weekly shot reminders at 09:00 New York time: ' + [...new Set(wh)].join(','), wh.length >= 4 && wh.every(h => h === '09:00'));
+A.check('daily shot reminders all in the future: ' + daily2.length, daily2.length === 8 && daily2[0].fireAt * 1000 > NOW);
+
+// ---------- 4. a daily shot overdue by years still gets future reminders ----------
+R(`settings.cadenceDays = 1; __shots = [{ when: new Date(${NOW} - 3000 * 86400000).toISOString() }];`);
+const old = await R('computeUpcomingReminders(true)');
+A.check('3000-day-overdue daily shot gets reminders (' + old.length + ')', old.length === 8 && old.every(r => r.fireAt * 1000 > NOW));
 
 A.report();

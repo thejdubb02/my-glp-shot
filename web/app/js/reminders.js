@@ -331,15 +331,21 @@ async function computeUpcomingReminders(shotsOnly) {
       const lead = (settings.notifyLeadMinutes || 0) * 60000;
       // Project the cadence forward rather than sending only the next one, so a
       // user who doesn't open the app for a month still gets nudged.
-      // Step by calendar days (setDate), not 24h blocks, so the local time
-      // survives a daylight saving change. Skip past due dates first, so a
-      // shot that is months overdue still gets future reminders.
-      const next = nextShotDate(shots[0].when);
+      // Due dates are calendar days in the user's timezone, at the time of day
+      // of the last shot, so the local time survives a daylight saving change.
+      // Jump straight past due dates already gone, so a shot overdue by any
+      // amount still gets future reminders.
+      const tz = getUserTz();
+      const p = _tzParts(new Date(shots[0].when), tz);
       const cadence = Math.max(1, settings.cadenceDays || 7);
-      for (let i = 0; i < 2000 && next.getTime() - lead <= now; i++) next.setDate(next.getDate() + cadence);
-      for (let i = 0; i < 8 && next.getTime() - lead <= horizon; i++) {
-        out.push({ kind: 'shot', fireAt: Math.floor((next.getTime() - lead) / 1000) });
-        next.setDate(next.getDate() + cadence);
+      const dueAt = (k) => zonedWallToUtc(tz,
+        new Date(Date.UTC(+p.year, +p.month - 1, +p.day + cadence * k)).toISOString().slice(0, 10),
+        +p.hour, +p.minute).getTime() - lead;
+      let k = Math.max(1, Math.floor((now - dueAt(1)) / (cadence * 86400000)));
+      while (k > 1 && dueAt(k - 1) > now) k--;
+      while (dueAt(k) <= now) k++;
+      for (let i = 0; i < 8 && dueAt(k) <= horizon; i++, k++) {
+        out.push({ kind: 'shot', fireAt: Math.floor(dueAt(k) / 1000) });
       }
     }
   }
