@@ -83,7 +83,7 @@ for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
     input.value = '  https://sync.example/custom/api///  ';
     handlers.get('native-server-save')();
     A.eq('native: settings save trimmed HTTPS override', R('apiBase()'), 'https://sync.example/custom/api');
-    for (const value of ['http://sync.example/api', '/api', 'https://', 'https://sync.example/api?test', 'https://user@sync.example']) {
+    for (const value of ['http://sync.example/api', '/api', 'https://', 'https://sync.example/api?test', 'https://user@sync.example', 'https://sync.example/custom', 'https://sync.example']) {
       let rejected = false;
       try { R('setApiBase(' + JSON.stringify(value) + ')'); } catch (_) { rejected = true; }
       A.check('native: rejects ' + value, rejected);

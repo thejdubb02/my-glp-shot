@@ -30,8 +30,10 @@ function setApiBase(url) {
     localStorage.removeItem(API_BASE_KEY);
     return;
   }
+  // The address must end in /api: the doctor share page sits next to the API
+  // (view.html beside api/), so the link is built by dropping that suffix.
   const base = normalizeApiBase(url);
-  if (!base) throw new Error('Enter an HTTPS server address without credentials, a query, or a fragment.');
+  if (!base || !/\/api$/.test(base)) throw new Error('Enter an HTTPS server address ending in /api, without credentials, a query, or a fragment.');
   localStorage.setItem(API_BASE_KEY, base);
 }
 
