@@ -260,6 +260,45 @@ def test_checkout_stops_if_account_deleted_while_customer_made():
     assert created == [], 'checkout opened for a deleted account'
 
 
+
+def test_two_first_checkouts_share_one_customer():
+    # Two first checkouts at once: the second must reuse the customer the first
+    # stored, not overwrite it, or deletion's sweep misses the first one's sub.
+    reset()
+    patch('STRIPE_PRICE_MONTHLY', 'price_m')
+    patch('STRIPE_PRICE_YEARLY', 'price_y')
+    tok = 'c' * 64
+    with db() as c:
+        c.execute("UPDATE users SET stripe_customer_id = NULL WHERE id = 1")
+        c.execute("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, 1, ?, ?)",
+                  (tok, api.now_ts(), api.now_ts() + 3600))
+    created = []
+
+    class L:
+        def __init__(self, data): self.data = data
+
+    def make_customer(**_):
+        with db() as c:
+            c.execute("UPDATE users SET stripe_customer_id = 'cus_first' WHERE id = 1")
+        return type('C', (), {'id': 'cus_second'})()
+    saved = (api.stripe.Customer.create, api.stripe.checkout.Session.create,
+             api.stripe.Subscription.list, api.stripe.checkout.Session.list)
+    api.stripe.Customer.create = make_customer
+    api.stripe.checkout.Session.create = lambda **kw: (created.append(kw.get('customer')),
+                                                      type('S', (), {'url': 'https://x', 'id': 'cs'})())[1]
+    api.stripe.Subscription.list = lambda **_: L([])
+    api.stripe.checkout.Session.list = lambda **_: L([])
+    try:
+        r = client.post('/api/billing/checkout', json={'plan': 'monthly'},
+                        headers={'Authorization': 'Bearer ' + tok})
+    finally:
+        (api.stripe.Customer.create, api.stripe.checkout.Session.create,
+         api.stripe.Subscription.list, api.stripe.checkout.Session.list) = saved
+    assert r.status_code == 200, r.get_json()
+    assert created == ['cus_first'], created
+    assert user('stripe_customer_id') == 'cus_first'
+
+
 failed = 0
 def test_sub_of_deleted_account_is_cancelled():
     reset()

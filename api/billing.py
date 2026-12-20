@@ -31,14 +31,16 @@ def _ensure_customer(user):
         email=user['email'],
         metadata={'user_id': str(user['id']), 'app': 'myglpshot'},
     )
-    stored = get_db().execute(
-        'UPDATE users SET stripe_customer_id = ? WHERE id = ?',
-        (cust.id, user['id']),
-    ).rowcount
-    get_db().commit()
-    if not stored:  # Account deleted while the customer was being made: start no checkout.
+    # Store it only if none is stored yet: a user keeps one customer, so every
+    # sub they can pay for sits where account deletion looks for it.
+    db = get_db()
+    db.execute('UPDATE users SET stripe_customer_id = COALESCE(stripe_customer_id, ?) WHERE id = ?',
+               (cust.id, user['id']))
+    row = db.execute('SELECT stripe_customer_id FROM users WHERE id = ?', (user['id'],)).fetchone()
+    db.commit()
+    if not row:  # Account deleted while the customer was being made: start no checkout.
         abort(make_response(err('unauthorized', 'Not signed in.', 401)))
-    return cust.id
+    return row[0]  # A checkout running alongside may have stored its own first.
 
 
 @app.route('/api/billing/prices')
