@@ -229,8 +229,7 @@ def _apply_subscription(sub):
                 app.logger.warning('Sub %s belongs to deleted user %s, cancelling', sub['id'], uid)
                 stripe.Subscription.delete(sub['id'], api_key=STRIPE_API_KEY)
             return
-        db.execute('UPDATE users SET stripe_customer_id = COALESCE(stripe_customer_id, ?) WHERE id = ?',
-                   (cust_id, user['id']))
+        db.execute('UPDATE users SET stripe_customer_id = ? WHERE id = ?', (cust_id, user['id']))
 
     # Lifetime grants are out-of-band (manual admin action) and must never be
     # demoted by an unrelated Stripe webhook (e.g. a one-time charge being

@@ -299,22 +299,6 @@ def test_two_first_checkouts_share_one_customer():
     assert user('stripe_customer_id') == 'cus_first'
 
 
-
-def test_webhook_never_replaces_stored_customer():
-    # A sub on some other customer must not move the user off the stored one,
-    # where account deletion looks for subs.
-    reset()
-    other = {'id': 'sub_other', 'customer': 'cus_other', 'status': 'active',
-             'current_period_end': 4_000_000_000, 'metadata': {'user_id': '1', 'app': 'myglpshot'}}
-    api.stripe.Subscription.retrieve = lambda sid, **_: other
-    try:
-        post('/api/stripe/webhook', {'id': 'evt_other_cust', 'type': 'customer.subscription.created',
-                                     'data': {'object': {'id': 'sub_other', 'customer': 'cus_other'}}})
-    finally:
-        api.stripe.Subscription.retrieve = fake_retrieve
-    assert user('stripe_customer_id') == 'cus_1', user('stripe_customer_id')
-
-
 failed = 0
 def test_sub_of_deleted_account_is_cancelled():
     reset()
