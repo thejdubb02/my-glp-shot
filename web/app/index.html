@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=432">
+<link rel="stylesheet" href="styles.css?v=451">
 <script src="theme-boot.js?v=432"></script>
 <meta name="description" content="Offline-first GLP-1 / peptide injection tracker. Log doses, sites, weight, side effects. Your data stays on your device.">
 <script type="application/ld+json">
@@ -144,10 +144,10 @@
     <form id="auth-form" autocomplete="on">
       <label>Email <input id="auth-email" type="email" required autocomplete="email" inputmode="email" autocapitalize="off"></label>
       <label>Password <input id="auth-pw" type="password" required minlength="8" autocomplete="new-password"></label>
-      <p id="auth-help" class="muted small">Use a strong password. We encrypt your data with it before it ever leaves your device - if you forget it, your cloud copy is gone (data on each device is preserved).</p>
+      <p id="auth-help" class="muted small">Use a strong password. We encrypt your data with it before it ever leaves your device. If you forget it, your cloud copy is gone (data on each device is preserved).</p>
       <p id="auth-err" class="acct-err"></p>
       <button type="submit" id="auth-submit" class="btn-primary big" style="width:100%">Create account &amp; start free trial</button>
-      <p class="muted small center" style="margin-top:10px"><a href="#" id="auth-forgot" class="link">Forgot password?</a></p>
+      <p class="muted small center" style="margin-top:10px" hidden><a href="#" id="auth-forgot" class="link">Forgot password?</a></p>
     </form>
     <p class="muted small center auth-perks">14-day premium trial included · No credit card · Cancel anytime</p>
     <p class="muted small center auth-skip"><a href="#" id="auth-skip-link" class="link">Skip for now - just try it →</a><br><span style="font-size:.78rem;opacity:.75">No account, no cloud sync. Data stays on this device only.</span></p>
@@ -176,7 +176,7 @@
     <div class="hero-row">
       <div class="hero-stat">
         <div class="hero-num" id="hero-weight-delta"> - </div>
-        <div class="hero-label">lost so far</div>
+        <div class="hero-label">since start</div>
       </div>
       <div class="hero-stat">
         <div class="hero-num" id="hero-streak"> - </div>
@@ -344,6 +344,7 @@
   <section class="card" data-tab="insights">
     <div class="card-head"><h2>How much is in your system <button class="info-btn" type="button" data-info="level-chart" aria-label="About this">i</button></h2></div>
     <canvas id="level-chart" height="140"></canvas>
+    <p id="level-empty" class="empty hidden">Log your first shot to see this chart.</p>
     <p class="muted small">An estimate of how much medication is still active in your body, based on your shots and the half-life you set in Settings (Tirzepatide is about 5 days). The line shows your active level rising after each shot and slowly fading. This is for understanding your cycle only, not a clinical measurement.</p>
   </section>
 
@@ -640,61 +641,6 @@
     <div id="medchanges-list" class="medchanges-list"></div>
   </section>
 
-  <section class="card" id="mixing-settings-card">
-    <h2>Mixing calculator <span class="lock-pill optional">Optional</span></h2>
-    <p class="muted small">Only useful if you reconstitute your own peptide from a vial. If you use a pre-filled pen, leave this off and the card stays off your home screen.</p>
-    <label class="check-row"><input id="set-mixing-calc" type="checkbox"> Show the mixing calculator on Home</label>
-  </section>
-
-  <section class="card" id="cycle-settings-card">
-    <h2>Menstrual cycle tracking <span class="lock-pill optional">Optional</span></h2>
-    <p class="muted small">GLP-1 medications can affect cycle length, flow, and symptoms. Tracking is fully opt-in - local-first like everything else, end-to-end encrypted if you sync. Toggling off later <strong>preserves</strong> your existing entries; they re-appear if you turn it back on. To erase cycle data permanently, use "Delete all cycle entries" below.</p>
-    <label class="check-row"><input id="set-cycle-enabled" type="checkbox"> Show cycle tracking (period log + symptoms)</label>
-    <div id="cycle-settings-extras" class="hidden">
-      <p class="muted small" style="margin-top:10px">When enabled, a "Cycle" card appears on the Insights tab where you can log period start, end, flow, and symptoms.</p>
-      <button id="cycle-data-clear" type="button" class="btn-danger small">Delete all cycle entries</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Weight goals</h2>
-    <label>Units
-      <select id="set-weight-unit">
-        <option value="lb">Pounds (lb)</option>
-        <option value="kg">Kilograms (kg)</option>
-      </select>
-    </label>
-    <p class="muted small">Changes how weights are shown everywhere - your chart, goals, and milestones. Entries you've already logged are converted, not rewritten.</p>
-    <label>Starting weight (<span class="weight-unit-label">lb</span>) <input id="set-start-weight" type="number" step="0.1" min="0" placeholder="auto-detected from first entry"></label>
-    <label>Goal weight (<span class="weight-unit-label">lb</span>) <input id="set-goal-weight" type="number" step="0.1" min="0"></label>
-    <label class="check-row" style="margin-top:8px"><input id="set-maintenance" type="checkbox"> Maintenance mode</label>
-    <p class="muted small">When on, the home screen reframes your goal bar as a stability indicator and plateau alerts read as "holding steady" rather than "needs to be solved." Use after you've hit your target.</p>
-    <div class="btn-row">
-      <button id="save-weight-goals" class="btn-primary" type="button" data-save-group="weight">Save</button>
-      <span class="save-status muted small" data-save-status="weight"></span>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Appearance</h2>
-    <label>Theme
-      <select id="set-theme">
-        <option value="system">Match system</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
-  </section>
-
-  <section class="card">
-    <h2>Timezone</h2>
-    <p class="muted small">All "today", streaks, charts, and reminder times use this timezone. Set it to where you live so travel and DST don't break your data.</p>
-    <label>Your timezone
-      <select id="set-timezone"></select>
-    </label>
-    <p id="tz-status" class="muted small"></p>
-  </section>
-
   <section class="card">
     <h2>Reminders</h2>
 
@@ -713,7 +659,7 @@
     <p data-web-only id="notify-status" class="muted small"></p>
 
     <h3 class="reminders-subhead">Daily check-ins</h3>
-    <p class="muted small">Pick which sections to be reminded about each day, and when (in your timezone above).</p>
+    <p class="muted small">Pick which sections to be reminded about each day, and when (in your timezone).</p>
     <div id="daily-reminders-list" class="daily-reminders"></div>
 
     <div class="btn-row">
@@ -725,8 +671,80 @@
     <p class="muted small" data-web-only>Best results: install My GLP Shot to your home screen first. On Android Chrome, scheduled reminders fire even when the app is closed. On iOS 16.4+, install to Home Screen and enable notifications when prompted.</p>
   </section>
 
-  <section class="card" id="legacy-cloud-sync-card">
-    <h2>Restore from legacy sync</h2>
+  <section class="card">
+    <h2>Backup</h2>
+    <p id="last-backup" class="muted small"></p>
+    <p id="sync-error-banner" class="sync-error" role="alert" hidden></p>
+    <div class="row-buttons">
+      <button id="export-btn" class="btn-primary">Export full backup</button>
+      <button id="import-btn" class="btn-ghost">Import JSON or CSV</button>
+      <input id="import-file" type="file" accept="application/json,.json,.csv,text/csv" hidden>
+    </div>
+    <p class="muted small">Your data is stored only on this device. Export regularly. The backup file holds <strong>everything</strong> - shots, weight, mood, appetite, food noise, notes, symptoms, cycles, supplies, measurements, labs and spending - and importing it merges without deleting anything. Installing the app makes the browser less likely to clear it, but only cloud sync or an export is a real backup.</p>
+    <p class="muted small"><strong>Switching from another tracker?</strong> In your old app, look for an Export Data option (CSV). Then tap "Import" above and select the file. Shots, weight, sites, doses, and notes will transfer.</p>
+  </section>
+
+  <details class="card fold">
+    <summary><h2>Weight and units</h2></summary>
+    <label>Units
+      <select id="set-weight-unit">
+        <option value="lb">Pounds (lb)</option>
+        <option value="kg">Kilograms (kg)</option>
+      </select>
+    </label>
+    <p class="muted small">Changes how weights are shown everywhere - your chart, goals, and milestones. Entries you've already logged are converted, not rewritten.</p>
+    <label>Starting weight (<span class="weight-unit-label">lb</span>) <input id="set-start-weight" type="number" step="0.1" min="0" placeholder="auto-detected from first entry"></label>
+    <label>Goal weight (<span class="weight-unit-label">lb</span>) <input id="set-goal-weight" type="number" step="0.1" min="0"></label>
+    <label class="check-row" style="margin-top:8px"><input id="set-maintenance" type="checkbox"> Maintenance mode</label>
+    <p class="muted small">When on, the home screen reframes your goal bar as a stability indicator and plateau alerts read as "holding steady" rather than "needs to be solved." Use after you've hit your target.</p>
+    <div class="btn-row">
+      <button id="save-weight-goals" class="btn-primary" type="button" data-save-group="weight">Save</button>
+      <span class="save-status muted small" data-save-status="weight"></span>
+    </div>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>Theme and timezone</h2></summary>
+    <div class="fold-part">
+      <h3 class="fold-subhead">Appearance</h3>
+      <label>Theme
+        <select id="set-theme">
+          <option value="system">Match system</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </div>
+    <div class="fold-part">
+      <h3 class="fold-subhead">Timezone</h3>
+      <p class="muted small">All "today", streaks, charts, and reminder times use this timezone. Set it to where you live so travel and DST don't break your data.</p>
+      <label>Your timezone
+        <select id="set-timezone"></select>
+      </label>
+      <p id="tz-status" class="muted small"></p>
+    </div>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>Optional features</h2></summary>
+    <div class="fold-part" id="mixing-settings-card">
+      <h3 class="fold-subhead">Mixing calculator</h3>
+      <p class="muted small">Only useful if you reconstitute your own peptide from a vial. If you use a pre-filled pen, leave this off and the card stays off your home screen.</p>
+      <label class="check-row"><input id="set-mixing-calc" type="checkbox"> Show the mixing calculator on Home</label>
+    </div>
+    <div class="fold-part" id="cycle-settings-card">
+      <h3 class="fold-subhead">Menstrual cycle tracking</h3>
+      <p class="muted small">GLP-1 medications can affect cycle length, flow, and symptoms. Tracking is fully opt-in - local-first like everything else, end-to-end encrypted if you sync. Toggling off later <strong>preserves</strong> your existing entries; they re-appear if you turn it back on. To erase cycle data permanently, use "Delete all cycle entries" below.</p>
+      <label class="check-row"><input id="set-cycle-enabled" type="checkbox"> Show cycle tracking (period log + symptoms)</label>
+      <div id="cycle-settings-extras" class="hidden">
+        <p class="muted small" style="margin-top:10px">When enabled, a "Cycle" card appears on the Insights tab where you can log period start, end, flow, and symptoms.</p>
+        <button id="cycle-data-clear" type="button" class="btn-danger small">Delete all cycle entries</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="card fold" id="legacy-cloud-sync-card">
+    <summary><h2>Restore from legacy sync</h2></summary>
     <p class="muted small">
       For the old username-and-passphrase sync, retired in favour of accounts.
       It is <strong>read-only</strong> now: bring your old data across, then use an
@@ -735,7 +753,7 @@
     </p>
 
     <div id="sync-disabled-view">
-      <label>Username <input id="sync-user" type="text" placeholder="e.g. jdubb" autocomplete="username" autocapitalize="off"></label>
+      <label>Username <input id="sync-user" type="text" placeholder="Your old sync username" autocomplete="username" autocapitalize="off"></label>
       <label>Passphrase <input id="sync-pass" type="password" autocomplete="current-password"></label>
       <div class="btn-row">
         <button id="sync-restore" class="btn-primary" type="button">Restore my data</button>
@@ -753,28 +771,7 @@
       </div>
       <p id="sync-status" class="sync-status"></p>
     </div>
-  </section>
-
-  <section class="card">
-    <h2>Backup</h2>
-    <p id="last-backup" class="muted small"></p>
-    <p id="sync-error-banner" class="sync-error" role="alert" hidden></p>
-    <div class="row-buttons">
-      <button id="export-btn" class="btn-primary">Export full backup</button>
-      <button id="import-btn" class="btn-ghost">Import JSON or CSV</button>
-      <input id="import-file" type="file" accept="application/json,.json,.csv,text/csv" hidden>
-    </div>
-    <p class="muted small">Your data is stored only on this device. Export regularly. The backup file holds <strong>everything</strong> - shots, weight, mood, appetite, food noise, notes, symptoms, cycles, supplies, measurements, labs and spending - and importing it merges without deleting anything. Installing the app makes the browser less likely to clear it, but only cloud sync or an export is a real backup.</p>
-    <p class="muted small"><strong>Switching from another tracker?</strong> In your old app, look for an Export Data option (CSV). Then tap "Import" above and select the file. Shots, weight, sites, doses, and notes will transfer.</p>
-  </section>
-
-  <section class="card">
-    <h2>🔓 Open source</h2>
-    <p class="muted small">The complete app - backend, frontend, encryption - is on GitHub. Audit the code yourself or fork it.</p>
-    <div class="btn-row">
-      <a class="btn-ghost" href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">View source on GitHub →</a>
-    </div>
-  </section>
+  </details>
 
   <section class="card" id="install-card" data-web-only>
     <h2>📱 Install the app</h2>
@@ -796,19 +793,29 @@
     </details>
   </section>
 
-  <section class="card">
-    <h2>Troubleshooting</h2>
-    <p class="muted small" id="app-version-line">Loading version…</p>
-    <button data-web-only id="force-update-btn" class="btn-ghost" type="button">Force latest version</button>
-    <p class="muted small" data-web-only>Clears the offline cache and reloads the app fresh. Use if something looks stale.</p>
-  </section>
+  <details class="card fold">
+    <summary><h2>Help and about</h2></summary>
+    <div class="fold-part">
+      <h3 class="fold-subhead">Troubleshooting</h3>
+      <p class="muted small" id="app-version-line">Loading version…</p>
+      <button data-web-only id="force-update-btn" class="btn-ghost" type="button">Force latest version</button>
+      <p class="muted small" data-web-only>Clears the offline cache and reloads the app fresh. Use if something looks stale.</p>
+    </div>
+    <div class="fold-part">
+      <h3 class="fold-subhead">Open source</h3>
+      <p class="muted small">The complete app - backend, frontend, encryption - is on GitHub. Audit the code yourself or fork it.</p>
+      <div class="btn-row">
+        <a class="btn-ghost" href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">View source on GitHub →</a>
+      </div>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>Danger zone</h2>
+  <details class="card fold">
+    <summary><h2>Danger zone</h2></summary>
     <button id="wipe-btn" class="btn-danger">Erase all data on this device</button>
     <p class="muted small" style="margin-top:12px">Deleting your account permanently removes your encrypted cloud copy, share links, and any active subscription. Local data on each device stays unless you also tap "Erase all data" above.</p>
     <button id="delete-account-btn" class="btn-danger">Delete my account</button>
-  </section>
+  </details>
 
   <section id="admin-card" class="card hidden">
     <div class="card-head"><h2>Admin</h2></div>
@@ -821,7 +828,7 @@
   <section class="card disclaimer-card">
     <h2>A note on what this app is</h2>
     <p class="muted small">My GLP Shot is a personal tracking and logging tool. It records what you tell it and shows you patterns in your own data. <strong>It is not medical advice, and it does not diagnose anything or recommend a dose.</strong> Nothing here is a substitute for your prescriber - talk to them before changing a dose, a schedule, or a medication, and contact them or emergency services about any symptom that worries you.</p>
-    <p class="muted small">Deleting your account: Settings → Delete account and all cloud data, or see <a href="https://myglpshot.com/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
+    <p class="muted small">Deleting your account: open Danger zone at the bottom of Settings and tap Delete my account, or see <a href="https://myglpshot.com/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
   </section>
 
   <p class="muted small center">My GLP Shot <span id="app-version-footer"></span> · Not medical advice · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://myglpshot.com/delete-account.html" target="_blank" rel="noopener">Delete account</a> · <a href="https://github.com/thejdubb02/my-glp-shot" target="_blank" rel="noopener">source</a></p>
@@ -1278,41 +1285,41 @@
      file may run code at load that reads something an earlier file declared.
      This list is the single source of truth: the test harness reads it, and
      run-tests.sh checks reset.html and the service worker against it. -->
-<script src="data.js?v=450"></script>
-<script src="js/platform.js?v=450"></script>
-<script src="js/common.js?v=450"></script>
-<script src="js/storage.js?v=450"></script>
-<script src="js/views.js?v=450"></script>
-<script src="js/weight-units.js?v=450"></script>
-<script src="js/shots.js?v=450"></script>
-<script src="js/boot.js?v=450"></script>
-<script src="js/settings-ui.js?v=450"></script>
-<script src="js/weight.js?v=450"></script>
-<script src="js/charts.js?v=450"></script>
-<script src="js/import-export.js?v=450"></script>
-<script src="js/reminders.js?v=450"></script>
-<script src="js/install.js?v=450"></script>
-<script src="js/sync-triggers.js?v=450"></script>
-<script src="js/setup-ui.js?v=450"></script>
-<script src="js/daily.js?v=450"></script>
-<script src="js/guidance.js?v=450"></script>
-<script src="js/insights.js?v=450"></script>
-<script src="js/home.js?v=450"></script>
-<script src="js/symptoms.js?v=450"></script>
-<script src="js/achievements.js?v=450"></script>
-<script src="js/ui-effects.js?v=450"></script>
-<script src="js/account.js?v=450"></script>
-<script src="js/sync-push.js?v=450"></script>
-<script src="js/account-ui.js?v=450"></script>
-<script src="js/calculator.js?v=450"></script>
-<script src="js/supply.js?v=450"></script>
-<script src="js/measurements.js?v=450"></script>
-<script src="js/labs.js?v=450"></script>
-<script src="js/themes.js?v=450"></script>
-<script src="js/costs.js?v=450"></script>
-<script src="js/plateau.js?v=450"></script>
-<script src="js/pdf-report.js?v=450"></script>
-<script src="js/sync-merge.js?v=450"></script>
-<script src="js/sync-legacy.js?v=450"></script>
+<script src="data.js?v=451"></script>
+<script src="js/platform.js?v=451"></script>
+<script src="js/common.js?v=451"></script>
+<script src="js/storage.js?v=451"></script>
+<script src="js/views.js?v=451"></script>
+<script src="js/weight-units.js?v=451"></script>
+<script src="js/shots.js?v=451"></script>
+<script src="js/boot.js?v=451"></script>
+<script src="js/settings-ui.js?v=451"></script>
+<script src="js/weight.js?v=451"></script>
+<script src="js/charts.js?v=451"></script>
+<script src="js/import-export.js?v=451"></script>
+<script src="js/reminders.js?v=451"></script>
+<script src="js/install.js?v=451"></script>
+<script src="js/sync-triggers.js?v=451"></script>
+<script src="js/setup-ui.js?v=451"></script>
+<script src="js/daily.js?v=451"></script>
+<script src="js/guidance.js?v=451"></script>
+<script src="js/insights.js?v=451"></script>
+<script src="js/home.js?v=451"></script>
+<script src="js/symptoms.js?v=451"></script>
+<script src="js/achievements.js?v=451"></script>
+<script src="js/ui-effects.js?v=451"></script>
+<script src="js/account.js?v=451"></script>
+<script src="js/sync-push.js?v=451"></script>
+<script src="js/account-ui.js?v=451"></script>
+<script src="js/calculator.js?v=451"></script>
+<script src="js/supply.js?v=451"></script>
+<script src="js/measurements.js?v=451"></script>
+<script src="js/labs.js?v=451"></script>
+<script src="js/themes.js?v=451"></script>
+<script src="js/costs.js?v=451"></script>
+<script src="js/plateau.js?v=451"></script>
+<script src="js/pdf-report.js?v=451"></script>
+<script src="js/sync-merge.js?v=451"></script>
+<script src="js/sync-legacy.js?v=451"></script>
 </body>
 </html>

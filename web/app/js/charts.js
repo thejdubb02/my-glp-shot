@@ -297,6 +297,8 @@ function setupBodyToggle() { /* no-op */ }
 
 async function renderLevelChart(shots) {
   const ctx = $('#level-chart');
+  ctx.classList.toggle('hidden', !shots.length);
+  $('#level-empty')?.classList.toggle('hidden', !!shots.length);
   if (!shots.length) {
     if (levelChart) { levelChart.destroy(); levelChart = null; }
     return;

@@ -89,7 +89,7 @@ async function runPdfExport(opts) {
 
     ${inc('shots') ? `<h2>Shots (${rShots.length})</h2>
     <table><thead><tr><th>Date</th><th>Dose</th><th>Site</th><th>Notes</th></tr></thead><tbody>
-    ${rShots.slice(0, 200).map(s => `<tr><td>${new Date(s.when).toLocaleString()}</td><td>${s.dose} mg</td><td>${escapeHTML(s.site || '')}</td><td>${escapeHTML(s.notes || '')}</td></tr>`).join('')}
+    ${rShots.slice(0, 200).map(s => `<tr><td>${new Date(s.when).toLocaleString()}</td><td>${s.dose} mg</td><td>${escapeHTML(siteLabel(s.site || ''))}</td><td>${escapeHTML(s.notes || '')}</td></tr>`).join('')}
     </tbody></table>` : ''}
 
     ${inc('weights') && rWeights.length ? `<h2>Weight</h2><table><thead><tr><th>Date</th><th>Weight</th></tr></thead><tbody>

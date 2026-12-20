@@ -20,6 +20,7 @@
   --grad-due:linear-gradient(135deg,#f97316 0%,#ea580c 50%,#c2410c 100%);
 }
 [data-theme="dark"]{
+  color-scheme:dark;
   --bronze:#2dd4bf;        /* teal-400 */
   --bronze-dk:#5eead4;     /* teal-300 — lighter for dark surface contrast */
   --bronze-lt:#134e4a;     /* teal-900 */
@@ -37,6 +38,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
+    color-scheme:dark;
     --bronze:#2dd4bf;
     --bronze-dk:#5eead4;
     --bronze-lt:#134e4a;
@@ -114,6 +116,7 @@ label{display:block;margin:10px 0;color:var(--muted);font-size:.85rem}
 label input,label select,label textarea{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
 label.row{display:flex;align-items:center;gap:8px;color:var(--ink)}
 label.row input{width:auto;margin-top:0}
+label input[type=checkbox],label input[type=radio]{display:inline-block;width:auto;margin:0;padding:0;flex:none}
 
 .row-buttons{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -167,13 +170,14 @@ canvas{width:100% !important;height:auto !important;max-height:200px}
 .info-body .formula{background:var(--surface-alt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
 
 /* Appetite picker — same layout as mood, just emoji-based buttons */
-.appetite-emoji{font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;width:48px;height:48px}
-.appetite-btn{padding:8px 4px;background:transparent;border:none;border-radius:0;cursor:pointer;transition:transform .15s ease;display:flex;flex-direction:column;align-items:center;gap:4px}
+.appetite-emoji{font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;width:min(48px,100%);height:48px}
+.appetite-btn{min-width:0;padding:8px 4px;background:transparent;border:none;border-radius:0;cursor:pointer;transition:transform .15s ease;display:flex;flex-direction:column;align-items:center;gap:4px}
 .appetite-btn:hover{transform:translateY(-2px)}
 .appetite-btn.selected{background:transparent;box-shadow:none;transform:scale(1.18)}
 .appetite-btn.selected .appetite-emoji{filter:drop-shadow(0 0 6px var(--bronze))}
 .appetite-btn.selected .mood-label{color:var(--bronze-dk);font-weight:700}
 .mood-label{font-size:.68rem;font-weight:600;line-height:1;color:var(--muted);text-align:center;letter-spacing:.02em;display:block}
+@media (max-width: 360px){.mood-label{font-size:.6rem;letter-spacing:0}}
 .appetite-hint{margin-top:8px;text-align:center}
 .data-picker{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
 .data-picker legend{padding:0 6px;font-size:.85rem;color:var(--muted);font-weight:600}
@@ -251,7 +255,7 @@ canvas{width:100% !important;height:auto !important;max-height:200px}
 /* Hero card */
 .hero-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
 .hero-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.hero-stat .hero-num{font-size:1.5rem;font-weight:700;color:var(--bronze-dk);font-variant-numeric:tabular-nums;line-height:1.1}
+.hero-stat .hero-num{font-size:clamp(1.15rem,5.5vw,1.5rem);white-space:nowrap;font-weight:700;color:var(--bronze-dk);font-variant-numeric:tabular-nums;line-height:1.1}
 .hero-stat .hero-num.gain{color:var(--accent-dk)}
 .hero-stat .hero-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
 .hero-goal{margin-top:12px}
@@ -261,7 +265,7 @@ canvas{width:100% !important;height:auto !important;max-height:200px}
 
 /* Mood */
 .mood-card .card-head h2{margin:0}
-.mood-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.mood-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 .mood-btn{font-size:1.6rem;background:transparent;border:none;border-radius:0;padding:8px 4px;cursor:pointer;transition:transform .15s ease;display:flex;flex-direction:column;align-items:center;gap:4px}
 .mood-btn:hover{transform:translateY(-2px)}
 .mood-btn.selected{background:transparent;transform:scale(1.12)}
@@ -653,16 +657,25 @@ body.tab-insights #view-home > [data-tab]:not([data-tab="insights"]){display:non
 body.tab-more #view-home > [data-tab]:not([data-tab="more"]){display:none}
 
 /* Reminders settings — daily check-in rows */
-.reminders-subhead{margin:18px 0 6px;font-size:.95rem;font-weight:600;color:var(--ink)}
+.reminders-subhead,.fold-subhead{margin:18px 0 6px;font-size:.95rem;font-weight:600;color:var(--ink)}
 .reminders-subhead:first-of-type{margin-top:0}
+/* Settings sections that start folded: a tappable title row with a chevron. */
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2{margin:0}
+details.fold>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:4px}
+details.fold[open]>summary{margin-bottom:10px}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold-part+.fold-part{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.fold-part>.fold-subhead{margin-top:0}
 .daily-reminders{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
-.daily-reminder-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--card-bg,transparent)}
+.daily-reminder-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .daily-reminder-toggle{display:flex;align-items:center;gap:8px;margin:0;flex:1;cursor:pointer}
 .daily-reminder-toggle input[type="checkbox"]{margin:0}
 .daily-reminder-emoji{font-size:1.15rem;line-height:1}
 .daily-reminder-label{font-size:.95rem}
 .daily-reminder-time{display:flex;align-items:center;gap:6px;margin:0}
-.daily-reminder-time input[type="time"]{padding:4px 6px;font-size:.9rem}
+.daily-reminder-time input[type="time"]{width:auto;margin:0;padding:4px 6px;font-size:.9rem}
 #set-timezone{width:100%}
 
 /* Embedded admin view — full-bleed iframe under the sub-header.

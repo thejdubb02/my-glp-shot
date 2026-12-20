@@ -12,7 +12,7 @@ async function renderHero(shots, weights) {
     deltaEl.textContent = fmtWeightDelta(wd.delta);
     deltaEl.classList.toggle('gain', wd.delta > 0);
   } else {
-    deltaEl.textContent = '—';
+    deltaEl.textContent = '-';
   }
   const streak = computeStreak(shots, settings.cadenceDays || 7);
   $('#hero-streak').textContent = streak || '0';

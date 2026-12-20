@@ -20,13 +20,21 @@ function nextShotDate(lastWhen, k = 1) {
   d.setDate(d.getDate() + days);
   return d;
 }
+// Time left until the next shot: "2d 5h", "5h 10m", or "42m" in the last hour.
+function countdownText(ms) {
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor((ms % 86400000) / 3600000);
+  const mins = Math.floor((ms % 3600000) / 60000);
+  if (days > 0) return `${days}d ${hours}h`;
+  return hours > 0 ? `${hours}h ${mins}m` : `${Math.max(1, mins)}m`;
+}
 function renderCountdown(shots) {
   const card = document.querySelector('.countdown-card');
   const val = $('#countdown-value');
   const sub = $('#countdown-sub');
   if (!shots.length) {
-    val.textContent = 'Log first';
-    sub.textContent = 'Tap below to start';
+    val.textContent = 'No shots yet';
+    sub.textContent = 'Tap + Log to add your first';
     card.classList.remove('due');
     return;
   }
@@ -41,9 +49,7 @@ function renderCountdown(shots) {
     card.classList.add('due');
     updateAppBadge(1);
   } else {
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor((diff % 86400000) / 3600000);
-    val.textContent = days > 0 ? `${days}d ${hours}h` : `${hours}h`;
+    val.textContent = countdownText(diff);
     sub.textContent = `Due ${next.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
     card.classList.remove('due');
     updateAppBadge(0);
@@ -75,12 +81,16 @@ function shotItem(shot) {
   li.innerHTML = `
     <div>
       <div class="dose">${escapeHTML(shot.dose)} mg <span class="muted small">· ${escapeHTML(shot.med)}</span></div>
-      <div class="meta">${escapeHTML(fmtDate(shot.when))}${shot.site ? ' · ' + escapeHTML(shot.site) : ''}</div>
+      <div class="meta">${escapeHTML(fmtDate(shot.when))}${shot.site ? ' · ' + escapeHTML(siteLabel(shot.site)) : ''}</div>
     </div>
     <span class="meta">›</span>
   `;
   li.addEventListener('click', () => openShotDialog(shot));
   return li;
+}
+// Stored site names keep their original em dash ("Thigh — Left"); show a hyphen.
+function siteLabel(site) {
+  return String(site).replace(/ — /g, ' - ');
 }
 function escapeHTML(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -121,13 +131,14 @@ async function renderShots() {
 
 // ---------- Site rotation suggestion ----------
 function suggestSite(shots) {
-  const sites = ['Abdomen — Left', 'Abdomen — Right', 'Thigh — Left', 'Thigh — Right', 'Upper arm — Left', 'Upper arm — Right'];
+  // Shots come newest first, so the first hit per site is its latest use.
   const used = {};
   for (const s of shots) {
-    if (s.site && !(s.site in used)) used[s.site] = new Date(s.when);
+    const site = SITE_LEGACY_ALIAS[s.site] || s.site;
+    if (site && !(site in used)) used[site] = new Date(s.when);
   }
-  let best = sites[0], bestTime = Infinity;
-  for (const site of sites) {
+  let best = CANONICAL_SITES[0], bestTime = Infinity;
+  for (const site of CANONICAL_SITES) {
     const t = used[site] ? used[site].getTime() : 0;
     if (t < bestTime) { bestTime = t; best = site; }
   }
@@ -189,7 +200,7 @@ async function openShotDialog(shot) {
   const shots = await getShotsSorted();
   if (!isEdit) {
     const suggest = suggestSite(shots);
-    $('#site-suggestion').textContent = `Suggested next site: ${suggest}`;
+    $('#site-suggestion').textContent = `Suggested next site: ${siteLabel(suggest)}`;
     if (!sel.value) sel.value = suggest;
   } else {
     $('#site-suggestion').textContent = '';
@@ -212,13 +223,15 @@ function setAuthMode(m) {
   const pw = document.getElementById('auth-pw');
   if (m === 'signup') {
     if (submit) submit.textContent = 'Create account & start free trial';
-    if (help) help.textContent = 'Use a strong password. We encrypt your data with it before it ever leaves your device — if you forget it, your cloud copy is gone (data on each device is preserved).';
+    if (help) help.textContent = 'Use a strong password. We encrypt your data with it before it ever leaves your device. If you forget it, your cloud copy is gone (data on each device is preserved).';
     if (pw) { pw.setAttribute('autocomplete', 'new-password'); pw.setAttribute('minlength', '8'); }
   } else {
     if (submit) submit.textContent = 'Sign in';
     if (help) help.textContent = 'Welcome back. Sign in to sync this device with your data.';
     if (pw) { pw.setAttribute('autocomplete', 'current-password'); pw.removeAttribute('minlength'); }
   }
+  const forgot = document.getElementById('auth-forgot');
+  if (forgot) forgot.parentElement.hidden = m === 'signup';
   const err = document.getElementById('auth-err');
   if (err) err.textContent = '';
 }
