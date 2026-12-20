@@ -24,11 +24,7 @@ async function exportData() {
   settings.lastBackup = new Date().toISOString();
   await saveSettings();
   updateBackupLabel();
-  track('export_json', {
-    shots: (payload.shots || []).length,
-    weights: (payload.weights || []).length,
-    stores: EXPORT_STORE_KEYS.filter(k => (payload[k] || []).length).length,
-  });
+  track('export_json');
 }
 
 
@@ -96,7 +92,7 @@ async function smartImport(e) {
     await renderShots();
     await renderWeights();
     markSyncDirty();
-    track('smart_import_success', { shots: shots.length, weights: weights.length });
+    track('smart_import_success');
     alert(`✓ Imported ${shots.length} shots and ${weights.length} weights.`);
   } catch (ex) {
     alert('Smart import failed: ' + (ex.message || ex));

@@ -327,10 +327,7 @@ async function tryRestoreAccount() {
       const result = await accountSyncPull();
       if (result && result.payload) {
         await applyPulledPayload(result.payload, { cloud: true });
-        track('cross_device_auto_pull', {
-          shots: (result.payload.shots || []).length,
-          merged: (window._lastMergeStats && window._lastMergeStats.shots) || null,
-        });
+        track('cross_device_auto_pull');
       }
       await accountSyncPush();
       settings.syncLastError = '';

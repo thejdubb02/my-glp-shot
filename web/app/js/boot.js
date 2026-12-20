@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await renderShots();
       maybeScheduleNotification();
       markSyncDirty();
-      track(id ? 'shot_edited' : 'shot_logged', { has_site: !!data.site, has_notes: !!data.notes, backdate_days: Math.max(0, Math.round((Date.now() - whenDate.getTime()) / 86400000)) });
+      track(id ? 'shot_edited' : 'shot_logged', { has_site: !!data.site, has_notes: !!data.notes });
     } catch (ex) {
       console.error('[mgs] shot save failed:', ex);
       alert('Could not save this shot: ' + (ex && ex.message ? ex.message : 'unknown error') + '. Please try again or screenshot this and send it.');

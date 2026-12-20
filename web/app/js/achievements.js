@@ -150,7 +150,7 @@ async function openBadgeShare(badgeId) {
   $('#badge-share-title').textContent = `🎉 ${badgeLabel(a)}`;
   await renderBadgeShareCanvas(a, earned);
   dlg.showModal();
-  track('badge_share_opened', { id: badgeId });
+  track('badge_share_opened');
 }
 
 function loadAchievementImage(badgeId) {

@@ -95,6 +95,18 @@ with api.app.app_context():
         "SELECT COUNT(*) FROM sqlite_master WHERE name = 'user_active_days'").fetchone()[0]
 check('user_id' not in cols and old == 0, f'no per-user activity stored (cols {cols})')
 
+# Upgrade: a database from the per-account version loses that table on start.
+with api.app.app_context():
+    db = api.get_db()
+    db.execute('CREATE TABLE user_active_days (user_id INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (user_id, day))')
+    db.execute('INSERT INTO user_active_days VALUES (?, ?)', (uid, today))
+    db.commit()
+api.init_db()
+with api.app.app_context():
+    gone = api.get_db().execute(
+        "SELECT COUNT(*) FROM sqlite_master WHERE name = 'user_active_days'").fetchone()[0] == 0
+check(gone, 'upgrade drops the old per-account table')
+
 r = client.get('/api/admin/activity', headers={'Authorization': 'Bearer selftest-admin-token'})
 d = r.get_json()['days']
 check(r.status_code == 200 and len(d) == 30 and d[0] == {'day': today, 'activeAccounts': 2, 'signIns': 2},

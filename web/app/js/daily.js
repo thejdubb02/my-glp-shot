@@ -290,7 +290,7 @@ async function flushNote(reason) {
   const saved = $('#note-saved');
   if (saved) saved.textContent = val ? '✓ saved' : '';
   markSyncDirty();
-  track('note_saved', { via: reason || 'auto', length: val.length });
+  track('note_saved', { via: reason || 'auto' });
   await renderNoteJournal();
   await renderMood();
 }

@@ -52,6 +52,8 @@ def init_db():
         c.execute('PRAGMA journal_mode=WAL')
         c.execute('PRAGMA busy_timeout=10000')
         c.executescript(SCHEMA)
+        # Per-account activity days were replaced by app-wide daily totals.
+        c.execute('DROP TABLE IF EXISTS user_active_days')
         # Idempotent column adds for older DBs (tolerates concurrent worker init).
         for stmt in (
             'ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT',
