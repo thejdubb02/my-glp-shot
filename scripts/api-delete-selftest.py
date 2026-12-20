@@ -331,6 +331,34 @@ check('relinked mid-delete: both customers swept',
       fired and r.status_code == 200 and not exists(uid)
       and listed_for[0] == 'cus_start' and sorted(listed_for[1:]) == ['cus_new', 'cus_start'])
 
+# Listing the starting customer fails in the sweep: the final customer is
+# still swept and its live sub cancelled.
+listed_for.clear()
+fired.clear()
+calls.clear()
+
+
+def start_sweep_fails(**kw):
+    cust = kw.get('customer')
+    listed_for.append(cust)
+    if cust == 'cus_start' and len(listed_for) > 1:
+        raise stripe.APIConnectionError('down')
+    return Pages([{'id': 'sub_on_new', 'status': 'active'}] if cust == 'cus_new' else [])
+
+
+stripe.Subscription.list = start_sweep_fails
+uid, tok = make_user('sub_first3')
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_start' WHERE id = ?", (uid,))
+sqlite3.connect = racing_connect
+try:
+    r = client.delete('/api/me', headers={'Authorization': 'Bearer ' + tok})
+finally:
+    sqlite3.connect = real_connect
+check('one customer sweep fails: other still swept',
+      fired and r.status_code == 200 and not exists(uid) and ('sub_on_new', 'sk_live_dummy') in calls)
+stripe.Subscription.list = lambda **kw: (listed_for.append(kw.get('customer')), Pages([]))[1]
+
 pings = []
 patch('notify_herald', lambda *a, **k: pings.append(a))
 sweeps.clear()
