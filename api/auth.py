@@ -240,8 +240,14 @@ def _delete_user_everywhere(user):
     live_sub = user['stripe_subscription_id']
     # Cancelling needs only the API key. _stripe_ready() also wants both price ids,
     # so a missing price setting used to skip the cancel and delete a paying user (#29).
-    if live_sub and not STRIPE_API_KEY:
-        app.logger.warning('User %s has sub %s but no STRIPE_API_KEY, not deleted', user['id'], live_sub)
+    # A Stripe customer can hold a live sub we never recorded, so a customer
+    # id alone also needs the key to check; same for a test sub and its key.
+    if (live_sub or user['stripe_customer_id']) and not STRIPE_API_KEY:
+        app.logger.warning('User %s has Stripe billing but no STRIPE_API_KEY, not deleted', user['id'])
+        return False
+    test_sub = _safe_col(user, 'stripe_subscription_id_test', None)
+    if test_sub and not STRIPE_API_KEY_TEST:
+        app.logger.warning('User %s has a test sub but no STRIPE_API_KEY_TEST, not deleted', user['id'])
         return False
     if live_sub:
         subs.append((live_sub, STRIPE_API_KEY))
@@ -254,11 +260,11 @@ def _delete_user_everywhere(user):
         except stripe.StripeError as e:
             app.logger.warning('Stripe sub list failed, user %s not deleted: %s', user['id'], e)
             return False
-        for s in listed.data:
+        for s in listed.auto_paging_iter():
             if s['status'] not in ('canceled', 'incomplete_expired') and s['id'] != live_sub:
                 subs.append((s['id'], STRIPE_API_KEY))
-    if STRIPE_API_KEY_TEST and _safe_col(user, 'stripe_subscription_id_test', None):
-        subs.append((user['stripe_subscription_id_test'], STRIPE_API_KEY_TEST))
+    if test_sub:
+        subs.append((test_sub, STRIPE_API_KEY_TEST))
     for sub_id, key in subs:
         try:
             stripe.Subscription.delete(sub_id, api_key=key)

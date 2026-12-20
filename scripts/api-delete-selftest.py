@@ -140,13 +140,33 @@ patch('STRIPE_API_KEY', '')
 uid, tok = make_user('sub_nokey')
 r = self_delete(uid, tok)
 check('no API key: delete refused, user kept', r.status_code == 502 and exists(uid))
+
+# A customer id with no sub on file still needs the key: Stripe may hold an
+# untracked live sub (#27) that deletion would leave billing.
+uid, tok = make_user(None)
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_nokey' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('no API key, customer on file: delete refused, user kept', r.status_code == 502 and exists(uid))
 patch('STRIPE_API_KEY', 'sk_live_dummy')
+
+# A test sub with no test key: refuse rather than leave it firing webhooks.
+patch('STRIPE_API_KEY_TEST', '')
+uid, tok = make_user(None)
+with db() as c:
+    c.execute("UPDATE users SET stripe_subscription_id_test = 'sub_test_nokey' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('no test key, test sub on file: delete refused, user kept', r.status_code == 502 and exists(uid))
+patch('STRIPE_API_KEY_TEST', 'sk_test_dummy')
 
 
 # #27: a second live sub only Stripe knows about is cancelled too.
 class Listed:
     data = [{'id': 'sub_tracked', 'status': 'active'}, {'id': 'sub_extra', 'status': 'active'},
             {'id': 'sub_dead', 'status': 'canceled'}]
+
+    def auto_paging_iter(self):
+        return iter(self.data)
 
 
 stripe.Subscription.list = lambda **kw: Listed()

@@ -84,14 +84,15 @@ def import_parse():
             app.logger.exception('LLM call failed (chunk %d/%d): %s', idx + 1, len(chunks), e)
             return err('llm_error', f'AI parser timed out on chunk {idx + 1}/{len(chunks)}. Try a smaller file.', 502)
         if r.status_code != 200:
-            app.logger.warning('LLM %s (chunk %d/%d): %s', r.status_code, idx + 1, len(chunks), r.text[:300])
+            app.logger.warning('LLM %s (chunk %d/%d)', r.status_code, idx + 1, len(chunks))
             return err('llm_error', f'AI parser returned {r.status_code} on chunk {idx + 1}/{len(chunks)}.', 502)
         try:
             out = r.json()
             raw = out['choices'][0]['message']['content']
             parsed = json.loads(raw)
         except (KeyError, IndexError, ValueError, TypeError) as e:
-            app.logger.warning('LLM malformed (chunk %d/%d): %s — %s', idx + 1, len(chunks), e, r.text[:300])
+            # Never log the response body: it can hold the user's parsed health records.
+            app.logger.warning('LLM malformed (chunk %d/%d): %s', idx + 1, len(chunks), type(e).__name__)
             # Don't fail the whole import on one bad chunk — log + skip.
             continue
         shots = parsed.get('shots') if isinstance(parsed, dict) else None
