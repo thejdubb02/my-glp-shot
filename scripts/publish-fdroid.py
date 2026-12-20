@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -59,6 +60,24 @@ def highest_version_code(index: dict) -> int:
     return max((int(v["manifest"]["versionCode"]) for v in versions.values()), default=0)
 
 
+def live_index() -> dict:
+    req = urllib.request.Request(f"{REPO_URL}/index-v2.json", headers={"User-Agent": "myglpshot-publish"})
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=30))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {}  # first publish: nothing live yet
+        raise
+
+
+def require_release_cert(apk: Path) -> None:
+    out = run(["apksigner", "verify", "--print-certs", str(apk)], ROOT, capture=True)
+    cert = re.search(r"Signer #1 certificate SHA-256 digest:\s*([0-9a-f]{64})", out.stdout or "")
+    if out.returncode != 0 or not cert or cert.group(1) != RELEASE_CERT_SHA256:
+        die(f"{apk} is not signed with the release key. A wrongly signed APK in the repo "
+            "forces every phone to uninstall. Check /root/.myglpshot-android/signing.properties.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="build and check the signature only")
@@ -66,7 +85,9 @@ def main() -> int:
 
     code = int(re.search(r"^\s*versionCode\s+(\d+)\s*$", GRADLE.read_text(), re.M).group(1))
     index_file = FDROID / "repo" / "index-v2.json"
-    highest = highest_version_code(json.loads(index_file.read_text())) if index_file.exists() else 0
+    local = highest_version_code(json.loads(index_file.read_text())) if index_file.exists() else 0
+    # The live repo counts too: rsync --delete would remove anything newer that is only there.
+    highest = max(local, highest_version_code(live_index()))
     dirty = run(["git", "status", "--porcelain"], ROOT, capture=True).stdout.strip()
     problems = []
     if dirty:
@@ -80,17 +101,15 @@ def main() -> int:
 
     must(["npm", "run", "-s", "sync:android"], ROOT, "npm run sync:android")
     must(["./gradlew", "-q", "assembleRelease"], ANDROID, "gradle assembleRelease")
-    out = run(["apksigner", "verify", "--print-certs", str(APK_BUILT)], ROOT, capture=True)
-    cert = re.search(r"Signer #1 certificate SHA-256 digest:\s*([0-9a-f]{64})", out.stdout or "")
-    if out.returncode != 0 or not cert or cert.group(1) != RELEASE_CERT_SHA256:
-        die("Release APK is not signed with the release key. A wrongly signed APK in the repo "
-            "forces every phone to uninstall. Check /root/.myglpshot-android/signing.properties.")
+    require_release_cert(APK_BUILT)
     print(f"signed with release key ({RELEASE_CERT_SHA256[:12]}), versionCode {code}")
     if args.dry_run:
         return 0
 
     shutil.copy2(APK_BUILT, FDROID / "repo" / f"{PACKAGE}_{code}.apk")
     shutil.copy2(ICON_SRC, FDROID / "repo" / "icons" / "icon.png")
+    for apk in [*FDROID.glob("repo/*.apk"), *FDROID.glob("archive/*.apk")]:
+        require_release_cert(apk)  # everything rsynced must carry the release key
     must([FDROID_BIN, "update"], FDROID, "fdroid update")
     # Trailing slashes matter: --delete must stay inside myglpshot/, beside relay/ and repo/.
     must(["ssh", "vps1", f"mkdir -p {REMOTE_DIR}/repo {REMOTE_DIR}/archive"], ROOT, "remote mkdir")
@@ -98,8 +117,7 @@ def main() -> int:
         must(["rsync", "-a", "--delete", f"{FDROID / name}/", f"vps1:{REMOTE_DIR}/{name}/"], ROOT, f"rsync {name}")
     must(["ssh", "vps1", f"chown -R www-data:www-data {REMOTE_DIR}"], ROOT, "remote chown")
 
-    req = urllib.request.Request(f"{REPO_URL}/index-v2.json", headers={"User-Agent": "myglpshot-publish"})
-    live = highest_version_code(json.load(urllib.request.urlopen(req, timeout=30)))
+    live = highest_version_code(live_index())
     if live < code:
         die(f"Live index serves versionCode {live}, not {code}.")
     print(f"published versionCode {code}: {REPO_URL}")
