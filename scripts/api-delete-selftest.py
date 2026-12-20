@@ -284,6 +284,37 @@ r = self_delete(uid, tok)
 check('late sub: user deleted', r.status_code == 200 and not exists(uid))
 check('late sub: swept after delete and cancelled', sweeps == ['cus_late', 'cus_late'] and ('sub_late', 'sk_live_dummy') in calls)
 
+# A checkout stores a brand new customer id after deletion's last read but
+# before its row deletes take the write lock: the sweep must use the id the
+# row held when it was deleted. The trace hook writes from a second
+# connection just as the first delete statement starts.
+listed_for = []
+stripe.Subscription.list = lambda **kw: (listed_for.append(kw.get('customer')), Pages([]))[1]
+uid, tok = make_user('sub_first')
+real_connect = sqlite3.connect
+fired = []
+
+
+def racing_connect(*a, **kw):
+    conn = real_connect(*a, **kw)
+
+    def on_stmt(sql):
+        if sql.startswith('DELETE FROM share_links') and not fired:
+            fired.append(1)
+            with real_connect(os.environ['MGS_DB']) as c:
+                c.execute("UPDATE users SET stripe_customer_id = 'cus_new' WHERE id = ?", (uid,))
+    conn.set_trace_callback(on_stmt)
+    return conn
+
+
+sqlite3.connect = racing_connect
+try:
+    r = client.delete('/api/me', headers={'Authorization': 'Bearer ' + tok})
+finally:
+    sqlite3.connect = real_connect
+check('new customer mid-delete: user deleted and new customer swept',
+      fired and r.status_code == 200 and not exists(uid) and listed_for == ['cus_new'])
+
 pings = []
 patch('notify_herald', lambda *a, **k: pings.append(a))
 sweeps.clear()

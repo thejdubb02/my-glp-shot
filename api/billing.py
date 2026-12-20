@@ -3,7 +3,7 @@ import os
 import time
 
 import stripe
-from flask import jsonify, request
+from flask import abort, jsonify, make_response, request
 
 from config import (
     MGS_APP_NAME, MGS_EMOJI, STRIPE_API_KEY, STRIPE_API_KEY_TEST, STRIPE_PRICE_MONTHLY,
@@ -31,11 +31,13 @@ def _ensure_customer(user):
         email=user['email'],
         metadata={'user_id': str(user['id']), 'app': 'myglpshot'},
     )
-    get_db().execute(
+    stored = get_db().execute(
         'UPDATE users SET stripe_customer_id = ? WHERE id = ?',
         (cust.id, user['id']),
-    )
+    ).rowcount
     get_db().commit()
+    if not stored:  # Account deleted while the customer was being made: start no checkout.
+        abort(make_response(err('unauthorized', 'Not signed in.', 401)))
     return cust.id
 
 

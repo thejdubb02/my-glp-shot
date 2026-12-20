@@ -232,6 +232,34 @@ def test_checkout_expires_older_open_sessions():
     assert expired == ['cs_old'], expired
 
 
+
+def test_checkout_stops_if_account_deleted_while_customer_made():
+    # Deletion commits while Stripe makes the customer: no checkout may open.
+    reset()
+    patch('STRIPE_PRICE_MONTHLY', 'price_m')
+    patch('STRIPE_PRICE_YEARLY', 'price_y')
+    with db() as c:
+        c.execute("UPDATE users SET stripe_customer_id = NULL WHERE id = 1")
+        c.execute("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, 1, ?, ?)",
+                  ('b' * 64, api.now_ts(), api.now_ts() + 3600))
+    created = []
+
+    def make_customer(**_):
+        with db() as c:
+            c.execute("DELETE FROM users WHERE id = 1")
+        return type('C', (), {'id': 'cus_late'})()
+    saved = (api.stripe.Customer.create, api.stripe.checkout.Session.create)
+    api.stripe.Customer.create = make_customer
+    api.stripe.checkout.Session.create = lambda **kw: created.append(kw)
+    try:
+        r = client.post('/api/billing/checkout', json={'plan': 'monthly'},
+                        headers={'Authorization': 'Bearer ' + 'b' * 64})
+    finally:
+        api.stripe.Customer.create, api.stripe.checkout.Session.create = saved
+    assert r.status_code == 401, r.status_code
+    assert created == [], 'checkout opened for a deleted account'
+
+
 failed = 0
 def test_sub_of_deleted_account_is_cancelled():
     reset()

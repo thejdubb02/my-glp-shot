@@ -296,9 +296,6 @@ def _delete_user_everywhere(user):
             return False
     db = get_db()
     uid = user['id']
-    # Read again: a checkout started meanwhile may have stored a new customer id.
-    row = db.execute('SELECT stripe_customer_id FROM users WHERE id = ?', (uid,)).fetchone()
-    cust_now = row[0] if row else user['stripe_customer_id']
     db.execute('DELETE FROM share_links WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM sync_blobs WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM sessions WHERE user_id = ?', (uid,))
@@ -309,7 +306,11 @@ def _delete_user_everywhere(user):
     db.execute('DELETE FROM push_subscriptions WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM push_reminders WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM auth_attempts WHERE identifier = ?', (user['email'],))
-    db.execute('DELETE FROM users WHERE id = ?', (uid,))
+    # Read the customer id in the same statement that deletes the row, under the
+    # write lock: a checkout that stored a new id meanwhile is seen here, and one
+    # that tries after this waits for the commit and then finds no row.
+    row = db.execute('DELETE FROM users WHERE id = ? RETURNING stripe_customer_id', (uid,)).fetchone()
+    cust_now = row[0] if row else user['stripe_customer_id']
     db.commit()
     # A checkout paid while the cancels above ran had its webhooks find the user
     # still here, so the webhook backstop for deleted accounts never fires for it.
