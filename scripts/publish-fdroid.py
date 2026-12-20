@@ -55,9 +55,13 @@ def must(argv: list[str], cwd: Path, what: str) -> None:
         die(f"{what} failed.")
 
 
-def highest_version_code(index: dict) -> int:
+def version_codes(index: dict) -> set[int]:
     versions = index.get("packages", {}).get(PACKAGE, {}).get("versions", {})
-    return max((int(v["manifest"]["versionCode"]) for v in versions.values()), default=0)
+    return {int(v["manifest"]["versionCode"]) for v in versions.values()}
+
+
+def highest_version_code(index: dict) -> int:
+    return max(version_codes(index), default=0)
 
 
 def live_index() -> dict:
@@ -86,14 +90,19 @@ def main() -> int:
     code = int(re.search(r"^\s*versionCode\s+(\d+)\s*$", GRADLE.read_text(), re.M).group(1))
     index_file = FDROID / "repo" / "index-v2.json"
     local = highest_version_code(json.loads(index_file.read_text())) if index_file.exists() else 0
-    # The live repo counts too: rsync --delete would remove anything newer that is only there.
-    highest = max(local, highest_version_code(live_index()))
+    # The live repo counts too: rsync --delete would remove any release that is only there.
+    live = version_codes(live_index())
+    highest = max(local, *live, 0)
+    have = {int(m.group(1)) for a in FDROID.glob("*/*.apk") if (m := re.search(r"_(\d+)\.apk$", a.name))}
+    missing = sorted(live - have)
     dirty = run(["git", "status", "--porcelain"], ROOT, capture=True).stdout.strip()
     problems = []
     if dirty:
         problems.append("working tree is dirty: commit first so the APK traces back to a commit")
     if code <= highest:
         problems.append(f"versionCode {code} is not greater than {highest} already in the repo: bump the version")
+    if missing:
+        problems.append(f"live repo has versionCodes {missing} with no APK in {FDROID}: restore them or rsync would delete them")
     if problems and not args.dry_run:
         die("Refusing to publish: " + "; ".join(problems))
     for p in problems:
