@@ -39,6 +39,8 @@ def load_offline_api(prefix):
 
     class _NoStripe(types.ModuleType):
         def __getattr__(self, name):
+            if name.startswith('__'):
+                raise AttributeError(name)
             raise AssertionError(f'stripe.{name} used in an offline test')
 
     sys.modules['stripe'] = _NoStripe('stripe')

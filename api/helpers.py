@@ -208,7 +208,10 @@ def get_session_user():
     # write on literally every authenticated request was pure write contention.
     # Once every 5 minutes is the same information at a fraction of the cost.
     now = now_ts()
-    if (sess['last_seen'] or 0) < now - SESSION_TOUCH_INTERVAL:
+    # Also touch on the first request of a new UTC day, or a visit just after
+    # midnight would count no day for it.
+    last = sess['last_seen'] or 0
+    if last < now - SESSION_TOUCH_INTERVAL or time.gmtime(last)[:3] != time.gmtime(now)[:3]:
         db.execute('UPDATE sessions SET last_seen = ? WHERE token = ?', (now, token))
         record_active_day(db, user['id'], now)
         db.commit()

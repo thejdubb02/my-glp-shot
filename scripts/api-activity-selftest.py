@@ -66,6 +66,23 @@ with api.app.app_context():
     left = api.get_db().execute('SELECT COUNT(*) FROM user_active_days WHERE user_id = ?', (uid,)).fetchone()[0]
 check(left == 3, f'purge drops only the day past retention (left {left})')
 
+# A request just after UTC midnight records the new day even though the
+# last touch was under five minutes ago.
+midnight = (now // 86400) * 86400
+with api.app.app_context():
+    db = api.get_db()
+    db.execute('DELETE FROM user_active_days WHERE user_id = ?', (uid,))
+    db.execute('UPDATE sessions SET last_seen = ? WHERE token = ?', (midnight - 60, TOKEN))
+    db.commit()
+real_now = api.now_ts
+from apipatch import patch  # noqa: E402
+patch('now_ts', lambda: midnight + 60)
+client.get('/api/me', headers=auth)
+patch('now_ts', real_now)
+with api.app.app_context():
+    got = [r[0] for r in api.get_db().execute('SELECT day FROM user_active_days WHERE user_id = ?', (uid,))]
+check(got == [time.strftime('%Y-%m-%d', time.gmtime(midnight))], f'just after midnight records the new day (got {got})')
+
 # Sign-in records the day at once: last_seen starts at now, so the request
 # path would not touch it again for five minutes.
 with api.app.app_context():

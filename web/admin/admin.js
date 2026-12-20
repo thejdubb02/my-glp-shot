@@ -240,7 +240,7 @@
         <td>${fmtDate(u.createdAt)}</td>
         <td>${sourceCell(u)}</td>
         <td>${until}</td>
-        <td>${u.lastSeen ? fmtRelative(u.lastSeen) : '<span class="muted">never</span>'}</td>
+        <td>${u.lastSeen ? fmtRelative(u.lastSeen) : u.lastActiveDay ? escapeHtml(u.lastActiveDay) : '<span class="muted">never</span>'}</td>
         <td>${u.activeDays30}</td>
         <td>${u.syncUpdatedAt ? fmtRelative(u.syncUpdatedAt) : '<span class="muted">never</span>'}</td>
         <td>${u.activeSessions}</td>
