@@ -9,6 +9,7 @@ test client. Run with a venv built from api/requirements.txt:
 """
 import json
 import os
+import sqlite3
 import sys
 import tempfile
 
@@ -313,6 +314,40 @@ def test_paid_sub_relinks_user_to_its_customer():
     finally:
         api.stripe.Subscription.retrieve = fake_retrieve
     assert user('stripe_customer_id') == 'cus_paying', user('stripe_customer_id')
+
+
+
+def test_deletion_mid_relink_still_cancels():
+    # Deletion commits after the webhook found the user by metadata but before
+    # it relinked: the webhook must see the row gone and cancel the sub.
+    reset()
+    deleted = []
+    paid = {'id': 'sub_mid', 'customer': 'cus_paying', 'status': 'active',
+            'current_period_end': 4_000_000_000, 'metadata': {'user_id': '1', 'app': 'myglpshot'}}
+    real_connect = sqlite3.connect
+
+    def racing_connect(*a, **kw):
+        conn = real_connect(*a, **kw)
+
+        def on_stmt(sql):
+            if sql.startswith('UPDATE users SET stripe_customer_id'):
+                with real_connect(os.environ['MGS_DB']) as c:
+                    c.execute('DELETE FROM users WHERE id = 1')
+        conn.set_trace_callback(on_stmt)
+        return conn
+    saved_delete = api.stripe.Subscription.delete
+    api.stripe.Subscription.retrieve = lambda sid, **_: paid
+    api.stripe.Subscription.delete = lambda sid, **kw: deleted.append(sid)
+    sqlite3.connect = racing_connect
+    try:
+        r = post('/api/stripe/webhook', {'id': 'evt_mid', 'type': 'customer.subscription.created',
+                                         'data': {'object': {'id': 'sub_mid', 'customer': 'cus_paying'}}})
+    finally:
+        sqlite3.connect = real_connect
+        api.stripe.Subscription.retrieve = fake_retrieve
+        api.stripe.Subscription.delete = saved_delete
+    assert r.status_code == 200, r.status_code
+    assert deleted == ['sub_mid'], deleted
 
 
 failed = 0

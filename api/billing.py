@@ -218,7 +218,10 @@ def _apply_subscription(sub):
         uid = meta.get('user_id')
         if not uid:
             return
-        user = db.execute('SELECT * FROM users WHERE id = ?', (uid,)).fetchone()
+        # Relink and read in one statement under the write lock, so a deletion
+        # that commits while this webhook runs is seen here as a missing row.
+        user = db.execute('UPDATE users SET stripe_customer_id = ? WHERE id = ? RETURNING *',
+                          (cust_id, uid)).fetchone()
         if not user:
             # Our sub, but the account is gone: a checkout created while the
             # account was being deleted can still be paid after it. User ids are
@@ -229,7 +232,6 @@ def _apply_subscription(sub):
                 app.logger.warning('Sub %s belongs to deleted user %s, cancelling', sub['id'], uid)
                 stripe.Subscription.delete(sub['id'], api_key=STRIPE_API_KEY)
             return
-        db.execute('UPDATE users SET stripe_customer_id = ? WHERE id = ?', (cust_id, user['id']))
 
     # Lifetime grants are out-of-band (manual admin action) and must never be
     # demoted by an unrelated Stripe webhook (e.g. a one-time charge being
