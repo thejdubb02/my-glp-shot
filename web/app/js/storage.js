@@ -266,20 +266,18 @@ const todayISODate = () => {
   return `${p.year}-${p.month}-${p.day}`;
 };
 // Wall-clock time {YYYY-MM-DD, HH, MM} in a given IANA TZ → UTC Date.
-// Iteratively converges: works across DST (spring-forward / fall-back) because
-// we measure the offset by formatting the guess back in tz and correcting.
+// Tries the offsets in force a day either side. A repeated fall-back time takes
+// the first occurrence; a spring-forward gap time uses the offset before the
+// gap (02:30 becomes 03:30), as RFC 5545 calendars read it.
 function zonedWallToUtc(tz, ymd, hh, mm) {
-  const wantIso = `${ymd}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:00`;
-  const want = Date.parse(wantIso + 'Z');
-  let guess = new Date(want);
-  for (let i = 0; i < 3; i++) {
-    const p = _tzParts(guess, tz);
-    const seen = Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second || '00'}Z`);
-    const drift = want - seen;
-    if (drift === 0) return guess;
-    guess = new Date(guess.getTime() + drift);
-  }
-  return guess;
+  const want = Date.parse(`${ymd}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:00Z`);
+  const off = (t) => {
+    const p = _tzParts(new Date(t), tz);
+    return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second || '00'}Z`) - t;
+  };
+  const before = off(want - 86400000), after = off(want + 86400000);
+  const fits = [before, after].filter(o => off(want - o) === o).map(o => want - o);
+  return new Date(fits.length ? Math.min(...fits) : want - before);
 }
 // Next UTC instant when wall-clock in user TZ equals HH:MM. Returns Date in future.
 function nextDailyTriggerAt(hhmm) {

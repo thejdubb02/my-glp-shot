@@ -93,6 +93,9 @@ A.check('shot due in the DST gap keeps its wall time', gap.includes('DTSTART;TZI
 // RFC 5545 reads a gap time with the offset before the gap: 02:30 EST, so 03:30 EDT.
 // The app's countdown and reminders must land on that same instant.
 A.eq('app resolves the gap time like calendars do', R(`nextShotDate('2027-03-07T07:30:00.000Z').toISOString()`), '2027-03-14T07:30:00.000Z');
+A.eq('Berlin gap 02:30 becomes 03:30 CEST', R(`zonedWallToUtc('Europe/Berlin', '2027-03-28', 2, 30).toISOString()`), '2027-03-28T01:30:00.000Z');
+A.eq('New York repeated 01:30 takes the first one', R(`zonedWallToUtc('America/New_York', '2027-11-07', 1, 30).toISOString()`), '2027-11-07T05:30:00.000Z');
+A.eq('ordinary time unchanged', R(`zonedWallToUtc('Asia/Kolkata', '2027-06-01', 9, 15).toISOString()`), '2027-06-01T03:45:00.000Z');
 R(`getUserTz = () => 'Europe/Berlin';`);
 A.check('Berlin daylight onset, last Sunday of March', R(`buildICS('2027-03-10T14:00:00.000Z')`).includes('DTSTART:20270328T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200'));
 // Jerusalem moves on the Friday before the last Sunday: no nth-weekday rule fits every year.

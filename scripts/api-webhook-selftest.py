@@ -233,6 +233,30 @@ def test_checkout_expires_older_open_sessions():
 
 
 failed = 0
+def test_sub_of_deleted_account_is_cancelled():
+    reset()
+    deleted = []
+    api.stripe.Subscription.delete = lambda sid, **kw: deleted.append((sid, kw.get('api_key')))
+    orphan = {'id': 'sub_orphan', 'customer': 'cus_gone', 'status': 'active',
+              'current_period_end': 4_000_000_000, 'metadata': {'user_id': '999', 'app': 'myglpshot'}}
+    api.stripe.Subscription.retrieve = lambda sid, **_: orphan
+    try:
+        r = post('/api/stripe/webhook', {'id': 'evt_orphan', 'type': 'checkout.session.completed',
+                                         'data': {'object': {'customer': 'cus_gone', 'subscription': 'sub_orphan',
+                                                             'metadata': {'user_id': '999'}}}})
+        assert r.status_code == 200, r.get_json()
+        assert deleted == [('sub_orphan', api.STRIPE_API_KEY)], deleted
+        # A sub another app made on the same Stripe account is never touched.
+        deleted.clear()
+        orphan['metadata'] = {'user_id': '999'}
+        orphan['id'] = 'sub_other_app'
+        post('/api/stripe/webhook', {'id': 'evt_other', 'type': 'customer.subscription.created',
+                                     'data': {'object': {'id': 'sub_other_app', 'customer': 'cus_gone'}}})
+        assert deleted == [], deleted
+    finally:
+        api.stripe.Subscription.retrieve = fake_retrieve
+
+
 for name, fn in list(globals().items()):
     if name.startswith('test_') and callable(fn):
         try:

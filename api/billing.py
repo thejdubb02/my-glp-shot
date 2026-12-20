@@ -216,6 +216,14 @@ def _apply_subscription(sub):
             return
         user = db.execute('SELECT * FROM users WHERE id = ?', (uid,)).fetchone()
         if not user:
+            # Our sub, but the account is gone: a checkout created while the
+            # account was being deleted can still be paid after it. User ids are
+            # never reused (AUTOINCREMENT), so nobody owns this sub. Cancel it
+            # rather than bill no one. A Stripe error raises, so the webhook retries.
+            if (meta.get('app') == 'myglpshot' and sub.get('id')
+                    and sub.get('status') not in ('canceled', 'incomplete_expired')):
+                app.logger.warning('Sub %s belongs to deleted user %s, cancelling', sub['id'], uid)
+                stripe.Subscription.delete(sub['id'], api_key=STRIPE_API_KEY)
             return
         db.execute('UPDATE users SET stripe_customer_id = ? WHERE id = ?', (cust_id, user['id']))
 
