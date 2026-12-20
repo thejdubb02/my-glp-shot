@@ -179,10 +179,30 @@ def _safe_col(row, name, default=0):
         return default
 
 
-def record_active_day(db, user_id, ts):
-    """Mark the account as used on ts's UTC date. Caller commits."""
-    db.execute('INSERT OR IGNORE INTO user_active_days (user_id, day) VALUES (?, ?)',
-               (user_id, time.strftime('%Y-%m-%d', time.gmtime(ts))))
+def record_active_day(db, user_id, ts, skip_token=None):
+    """Add the account to ts's UTC-day total unless one of its sessions (other
+    than skip_token) was already used that day. Admins are not counted. Run it
+    before the session's own last_seen write, in the same transaction, so two
+    requests cannot both count. Caller commits.
+    ponytail: signing out and back in on one day counts the account twice;
+    a per-account last-active date would fix it but stores who was here."""
+    day_start = ts - ts % 86400
+    db.execute(
+        '''INSERT INTO daily_activity (day, active_accounts)
+           SELECT ?, 1 WHERE NOT EXISTS (
+               SELECT 1 FROM sessions WHERE user_id = ? AND last_seen >= ? AND token IS NOT ?)
+             AND NOT EXISTS (SELECT 1 FROM users WHERE id = ? AND is_admin = 1)
+           ON CONFLICT(day) DO UPDATE SET active_accounts = active_accounts + 1''',
+        (time.strftime('%Y-%m-%d', time.gmtime(ts)), user_id, day_start, skip_token, user_id))
+
+
+def record_sign_in(db, user_id, ts):
+    """Add one to ts's UTC-day sign-in total (admins not counted). Caller commits."""
+    db.execute(
+        '''INSERT INTO daily_activity (day, sign_ins)
+           SELECT ?, 1 WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = ? AND is_admin = 1)
+           ON CONFLICT(day) DO UPDATE SET sign_ins = sign_ins + 1''',
+        (time.strftime('%Y-%m-%d', time.gmtime(ts)), user_id))
 
 
 def get_session_user():
@@ -212,8 +232,8 @@ def get_session_user():
     # midnight would count no day for it.
     last = sess['last_seen'] or 0
     if last < now - SESSION_TOUCH_INTERVAL or time.gmtime(last)[:3] != time.gmtime(now)[:3]:
-        db.execute('UPDATE sessions SET last_seen = ? WHERE token = ?', (now, token))
         record_active_day(db, user['id'], now)
+        db.execute('UPDATE sessions SET last_seen = ? WHERE token = ?', (now, token))
         db.commit()
     return user, sess
 
@@ -279,7 +299,6 @@ def notify_herald(tag, title, body):
 # data sitting in the database.
 LEGACY_BLOB_TTL_DAYS = 400   # untouched legacy sync blobs are unreachable data
 STRIPE_EVENT_TTL_DAYS = 120  # only needed for the idempotency window
-ACTIVE_DAY_TTL_DAYS = 90     # admin only shows the last 30 days of activity
 
 
 def purge_expired(db=None):
@@ -297,10 +316,6 @@ def purge_expired(db=None):
     ).rowcount
     deleted['auth_attempts'] = db.execute(
         'DELETE FROM auth_attempts WHERE ts < ?', (now - 86400,)
-    ).rowcount
-    deleted['user_active_days'] = db.execute(
-        'DELETE FROM user_active_days WHERE day < ?',
-        (time.strftime('%Y-%m-%d', time.gmtime(now - ACTIVE_DAY_TTL_DAYS * 86400)),)
     ).rowcount
     # Legacy blobs carry no user_id — a content-addressed lookup_id is the only
     # handle — so age is the only retention lever available for them.

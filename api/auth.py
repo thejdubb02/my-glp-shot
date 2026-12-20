@@ -17,7 +17,7 @@ from db import get_db, now_ts
 from helpers import (
     FORGOT_MAX, FORGOT_WINDOW, LOGIN_MAX_FAILURES, LOGIN_WINDOW, NOT_TEST_SQL, _record_attempt,
     _safe_col, _too_many_attempts, err, get_session_user, is_test_email, normalize_email,
-    notify_herald, public_user, record_active_day, require_user, send_email,
+    notify_herald, public_user, record_active_day, record_sign_in, require_user, send_email,
 )
 from billing import _stripe_ready
 
@@ -278,7 +278,6 @@ def _delete_user_everywhere(user):
     # has to cover every table that keys on user_id.
     db.execute('DELETE FROM push_subscriptions WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM push_reminders WHERE user_id = ?', (uid,))
-    db.execute('DELETE FROM user_active_days WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM auth_attempts WHERE identifier = ?', (user['email'],))
     db.execute('DELETE FROM users WHERE id = ?', (uid,))
     db.commit()
@@ -496,8 +495,9 @@ def _create_session(user_id, pw_hash):
     )
     if cur.rowcount == 1:
         # last_seen starts at now, so the request path skips its touch for five
-        # minutes: record today here or a short first visit counts no day.
-        record_active_day(db, user_id, now_ts())
+        # minutes: count today here or a short first visit counts no day.
+        record_active_day(db, user_id, now_ts(), skip_token=token)
+        record_sign_in(db, user_id, now_ts())
     db.commit()
     return token if cur.rowcount == 1 else None
 

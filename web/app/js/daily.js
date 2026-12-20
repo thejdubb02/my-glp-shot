@@ -103,7 +103,7 @@ function setupAppetiteUI() {
     delete $('#appetite-card').dataset.editing;
     await renderAppetite();
     markSyncDirty();
-    track('appetite_logged', { value: v });
+    track('appetite_logged');
   }));
   const change = $('#appetite-change');
   if (change) change.addEventListener('click', (e) => {
@@ -212,7 +212,7 @@ function setupFoodNoiseUI() {
     delete $('#foodnoise-card').dataset.editing;
     await renderFoodNoise();
     markSyncDirty();
-    track('food_noise_logged', { value: v });
+    track('food_noise_logged');
   });
   const change = $('#foodnoise-change');
   if (change) change.addEventListener('click', (e) => {

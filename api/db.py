@@ -116,13 +116,12 @@ CREATE TABLE IF NOT EXISTS push_reminders (
     sent_at     INTEGER,
     created_at  INTEGER NOT NULL
 );
--- One row per account per UTC day it was used, so the admin page can show how
--- often someone comes back. A date only: no times, pages or health data.
--- Pruned after ACTIVE_DAY_TTL_DAYS, deleted with the account.
-CREATE TABLE IF NOT EXISTS user_active_days (
-    user_id     INTEGER NOT NULL,
-    day         TEXT NOT NULL,      -- 'YYYY-MM-DD', UTC
-    PRIMARY KEY (user_id, day)
+-- App-wide daily totals for the admin page: accounts used and sign-ins per
+-- UTC day. Counts only, no user ids, so nothing here names anyone.
+CREATE TABLE IF NOT EXISTS daily_activity (
+    day             TEXT PRIMARY KEY,   -- 'YYYY-MM-DD', UTC
+    active_accounts INTEGER NOT NULL DEFAULT 0,
+    sign_ins        INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS admin_audit_ts_idx ON admin_audit(ts DESC);
 CREATE INDEX IF NOT EXISTS push_subs_user_idx ON push_subscriptions(user_id);

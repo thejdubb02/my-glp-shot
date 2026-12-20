@@ -206,7 +206,7 @@
     const data = await api('/api/admin/users?' + params);
     const tbody = $('#users-body');
     if (!data.users.length) {
-      tbody.innerHTML = '<tr><td colspan="10" class="muted center">No users.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="muted center">No users.</td></tr>';
       $('#users-pagination').innerHTML = '';
       return;
     }
@@ -240,8 +240,7 @@
         <td>${fmtDate(u.createdAt)}</td>
         <td>${sourceCell(u)}</td>
         <td>${until}</td>
-        <td>${u.lastSeen ? fmtRelative(u.lastSeen) : u.lastActiveDay ? escapeHtml(u.lastActiveDay) : '<span class="muted">never</span>'}</td>
-        <td>${u.activeDays30}</td>
+        <td>${u.lastSeen ? fmtRelative(u.lastSeen) : '<span class="muted">never</span>'}</td>
         <td>${u.syncUpdatedAt ? fmtRelative(u.syncUpdatedAt) : '<span class="muted">never</span>'}</td>
         <td>${u.activeSessions}</td>
         <td>${stripe}</td>
@@ -275,6 +274,17 @@
       `<tr><td><span class="muted small">${escapeHtml(e.id)}</span></td><td>${escapeHtml(e.type)}</td><td>${fmtRelative(e.received_at)}</td></tr>`
     ).join('');
     $('#events-count').textContent = `${data.events.length} most recent`;
+  }
+
+  async function loadActivity() {
+    const tbody = $('#activity-body');
+    if (!tbody) return;
+    const data = await api('/api/admin/activity');
+    const sum = (k, n) => data.days.slice(0, n).reduce((a, d) => a + d[k], 0);
+    $('#activity-summary').textContent = `Sign-ins: ${sum('signIns', 7)} in 7 days, ${sum('signIns', 30)} in 30 days`;
+    tbody.innerHTML = data.days.map(d =>
+      `<tr><td>${escapeHtml(d.day)}</td><td>${d.activeAccounts}</td><td>${d.signIns}</td></tr>`
+    ).join('');
   }
 
   async function loadTraffic() {
@@ -312,6 +322,10 @@
     const pages = s.topPages.length
       ? s.topPages.map(pageRow).join('')
       : '<div class="t-empty">No pageviews yet</div>';
+    const evRow = (e) => `<div class="t-row"><span class="t-row-key">${escapeHtml(e.name.slice(0, 48))}</span><span class="t-row-val">${e.count}</span></div>`;
+    const events = (s.topEvents || []).length
+      ? `<div class="t-col"><div class="t-col-head">Features used (30d)</div>${s.topEvents.map(evRow).join('')}</div>`
+      : '';
     const refs = s.topReferrers.length
       ? s.topReferrers.map(refRow).join('')
       : '<div class="t-empty">No referrers yet (direct/bookmark traffic)</div>';
@@ -341,6 +355,7 @@
             <div class="t-col-head">Top referrers (7d)</div>
             ${refs}
           </div>
+          ${events}
         </div>
       </div>`;
   }
@@ -464,6 +479,7 @@
   function loadAll() {
     loadMetrics().catch(e => toast(e.message, 'error'));
     loadTraffic().catch(e => toast(e.message, 'error'));
+    loadActivity().catch(e => toast(e.message, 'error'));
     loadUsers().catch(e => toast(e.message, 'error'));
     loadEvents().catch(e => toast(e.message, 'error'));
   }

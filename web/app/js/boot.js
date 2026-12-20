@@ -580,7 +580,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     delete $('#mood-card').dataset.editing;
     await renderMood();
     markSyncDirty();
-    track('mood_logged', { value: v });
+    track('mood_logged');
   }));
   $('#mood-change').addEventListener('click', (e) => {
     e.preventDefault();

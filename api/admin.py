@@ -119,15 +119,13 @@ def admin_users():
                    (SELECT updated_at FROM sync_blobs sb WHERE sb.user_id = u.id) AS sync_updated_at,
                    (SELECT size FROM sync_blobs sb WHERE sb.user_id = u.id) AS sync_size,
                    (SELECT MAX(last_seen) FROM sessions s WHERE s.user_id = u.id) AS last_seen,
-                   (SELECT COUNT(*) FROM user_active_days d WHERE d.user_id = u.id AND d.day >= ?) AS active_days_30,
-                   (SELECT MAX(day) FROM user_active_days d WHERE d.user_id = u.id) AS last_active_day,
                    (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > {now_ts()}) AS active_sessions,
                    (SELECT COUNT(*) FROM share_links sl WHERE sl.user_id = u.id AND sl.expires_at > {now_ts()}) AS active_shares
             FROM users u
             {where_sql}
             ORDER BY u.created_at DESC
             LIMIT ? OFFSET ?""",
-        (time.strftime('%Y-%m-%d', time.gmtime(now_ts() - 29 * 86400)), *params, limit, offset),
+        (*params, limit, offset),
     ).fetchall()
     total = db.execute(f'SELECT COUNT(*) AS c FROM users u {where_sql}', params).fetchone()['c']
     return jsonify(
@@ -148,8 +146,6 @@ def admin_users():
             'syncUpdatedAt': r['sync_updated_at'],
             'syncSize': r['sync_size'],
             'lastSeen': r['last_seen'],
-            'activeDays30': r['active_days_30'],
-            'lastActiveDay': r['last_active_day'],
             'activeSessions': r['active_sessions'],
             'activeShares': r['active_shares'],
             'notes': r['notes'],
@@ -477,13 +473,38 @@ def _umami_website_payload(website_id, label):
         {'type': 'referrer', 'startAt': starts['7d'], 'endAt': now_ms, 'limit': 8},
     ) or []
     top_referrers = [{'source': p.get('x', '') or 'Direct', 'visits': int(p.get('y', 0) or 0)} for p in refs_raw][:8]
+    # Custom events (30d): which app features people use. Events carry no
+    # health values, only names and coarse flags.
+    events_raw = _umami_get(
+        f'/api/websites/{website_id}/metrics',
+        {'type': 'event', 'startAt': starts['30d'], 'endAt': now_ms, 'limit': 25},
+    ) or []
+    top_events = [{'name': p.get('x', '') or '', 'count': int(p.get('y', 0) or 0)} for p in events_raw if p.get('x')][:25]
     return {
         'label': label,
         'websiteId': website_id,
         'ranges': ranges,
         'topPages': top_pages,
         'topReferrers': top_referrers,
+        'topEvents': top_events,
     }
+
+
+@app.route('/api/admin/activity')
+def admin_activity():
+    """Last 30 UTC days of app-wide totals: accounts used and sign-ins."""
+    blocked = admin_gate()
+    if blocked:
+        return blocked
+    now = now_ts()
+    days = [time.strftime('%Y-%m-%d', time.gmtime(now - i * 86400)) for i in range(30)]
+    rows = {r['day']: r for r in get_db().execute(
+        'SELECT day, active_accounts, sign_ins FROM daily_activity WHERE day >= ?', (days[-1],))}
+    return jsonify(days=[{
+        'day': d,
+        'activeAccounts': rows[d]['active_accounts'] if d in rows else 0,
+        'signIns': rows[d]['sign_ins'] if d in rows else 0,
+    } for d in days])
 
 
 @app.route('/api/admin/traffic')

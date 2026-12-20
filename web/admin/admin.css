@@ -343,3 +343,5 @@ body.embedded main { padding-top: 12px; }
   #traffic-cards { grid-template-columns: 1fr; }
   .t-cols { grid-template-columns: 1fr; }
 }
+
+.activity-wrap { max-height: 320px; overflow-y: auto; }

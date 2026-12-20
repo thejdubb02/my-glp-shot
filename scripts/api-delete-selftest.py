@@ -98,9 +98,6 @@ for label, do_delete in (('self', self_delete), ('admin', admin_delete)):
     r = do_delete(uid, tok)
     check(f'{label}: cancel ok -> 200', r.status_code == 200)
     check(f'{label}: cancel ok -> user deleted', not exists(uid))
-    with db() as c:
-        days = c.execute('SELECT COUNT(*) FROM user_active_days WHERE user_id = ?', (uid,)).fetchone()[0]
-    check(f'{label}: cancel ok -> active days deleted', days == 0)
     check(f'{label}: live sub cancelled with live key', (live, 'sk_live_dummy') in calls)
     check(f'{label}: test sub cancelled with test key', (test, 'sk_test_dummy') in calls)
 
