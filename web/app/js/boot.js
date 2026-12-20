@@ -501,7 +501,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', applyTheme); else mq.addListener(applyTheme); // Safari before 14
   }
   window.addEventListener('pageshow', () => maybeScheduleNotification());
 

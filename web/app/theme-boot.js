@@ -13,5 +13,8 @@
     } catch (e) {}
   }
   apply();
-  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); } catch (e) {}
+  try {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply); // Safari before 14
+  } catch (e) {}
 })();
