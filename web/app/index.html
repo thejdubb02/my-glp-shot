@@ -19,8 +19,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=451">
-<script src="theme-boot.js?v=451"></script>
+<link rel="stylesheet" href="styles.css?v=452">
+<script src="theme-boot.js?v=452"></script>
 <meta name="description" content="Offline-first GLP-1 / peptide injection tracker. Log doses, sites, weight, side effects. Your data stays on your device.">
 <script type="application/ld+json">
 {
@@ -523,30 +523,6 @@
     <p id="expense-empty" class="empty"><span class="empty-illus">💵</span><br>Add medication copays, pharmacy fees, labs, or any other expenses to see total spend and dollars per pound lost.</p>
   </section>
 
-  <section id="theme-picker-card" class="card" data-tab="more">
-    <div class="card-head">
-      <h2>App theme <button class="info-btn" type="button" data-info="theme" aria-label="About this">i</button> <span class="lock-pill" id="theme-lock">Premium</span></h2>
-    </div>
-    <p class="muted small">Pick a color palette - changes the whole app instantly. Light + dark variants included.</p>
-    <div id="theme-grid" class="theme-grid"></div>
-  </section>
-
-  <section id="emoji-style-card" class="card" data-tab="more">
-    <div class="card-head">
-      <h2>Mood emoji style <button class="info-btn" type="button" data-info="emoji-style" aria-label="About this">i</button> <span class="lock-pill" id="emoji-lock">Premium</span></h2>
-    </div>
-    <p class="muted small">Change how your daily mood emojis look.</p>
-    <div id="emoji-style-grid" class="emoji-style-grid"></div>
-  </section>
-
-  <section id="appetite-style-card" class="card" data-tab="more">
-    <div class="card-head">
-      <h2>Appetite emoji style <button class="info-btn" type="button" data-info="appetite-style" aria-label="About this">i</button> <span class="lock-pill" id="appetite-emoji-lock">Premium</span></h2>
-    </div>
-    <p class="muted small">Change how your daily appetite emojis look.</p>
-    <div id="appetite-style-grid" class="emoji-style-grid"></div>
-  </section>
-
   <section class="card" data-tab="more">
     <div class="card-head"><h2>Save a PDF for your doctor <button class="info-btn" type="button" data-info="pdf-export" aria-label="About this">i</button></h2></div>
     <p class="muted small">Generate a 90-day summary you can print or share at your next appointment.</p>
@@ -703,11 +679,10 @@
     </div>
   </details>
 
-  <details class="card fold">
-    <summary><h2>Theme and timezone</h2></summary>
+  <details class="card fold" id="appearance-card">
+    <summary><h2>Appearance</h2></summary>
     <div class="fold-part">
-      <h3 class="fold-subhead">Appearance</h3>
-      <label>Theme
+      <label>Light or dark
         <select id="set-theme">
           <option value="system">Match system</option>
           <option value="light">Light</option>
@@ -716,13 +691,27 @@
       </label>
     </div>
     <div class="fold-part">
-      <h3 class="fold-subhead">Timezone</h3>
-      <p class="muted small">All "today", streaks, charts, and reminder times use this timezone. Set it to where you live so travel and DST don't break your data.</p>
-      <label>Your timezone
-        <select id="set-timezone"></select>
-      </label>
-      <p id="tz-status" class="muted small"></p>
+      <h3 class="fold-subhead">Color palette <button class="info-btn" type="button" data-info="theme" aria-label="About this">i</button> <span class="lock-pill" id="theme-lock">Premium</span></h3>
+      <p class="muted small">Changes the whole app instantly, in light and dark.</p>
+      <div id="theme-grid" class="theme-grid"></div>
     </div>
+    <div class="fold-part">
+      <h3 class="fold-subhead">Mood emojis <button class="info-btn" type="button" data-info="emoji-style" aria-label="About this">i</button> <span class="lock-pill" id="emoji-lock">Premium</span></h3>
+      <div id="emoji-style-grid" class="emoji-style-grid"></div>
+    </div>
+    <div class="fold-part">
+      <h3 class="fold-subhead">Appetite emojis <button class="info-btn" type="button" data-info="appetite-style" aria-label="About this">i</button> <span class="lock-pill" id="appetite-emoji-lock">Premium</span></h3>
+      <div id="appetite-style-grid" class="emoji-style-grid"></div>
+    </div>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>Timezone</h2></summary>
+    <p class="muted small">All "today", streaks, charts, and reminder times use this timezone. Set it to where you live so travel and DST don't break your data.</p>
+    <label>Your timezone
+      <select id="set-timezone"></select>
+    </label>
+    <p id="tz-status" class="muted small"></p>
   </details>
 
   <details class="card fold">
@@ -1285,41 +1274,41 @@
      file may run code at load that reads something an earlier file declared.
      This list is the single source of truth: the test harness reads it, and
      run-tests.sh checks reset.html and the service worker against it. -->
-<script src="data.js?v=451"></script>
-<script src="js/platform.js?v=451"></script>
-<script src="js/common.js?v=451"></script>
-<script src="js/storage.js?v=451"></script>
-<script src="js/views.js?v=451"></script>
-<script src="js/weight-units.js?v=451"></script>
-<script src="js/shots.js?v=451"></script>
-<script src="js/boot.js?v=451"></script>
-<script src="js/settings-ui.js?v=451"></script>
-<script src="js/weight.js?v=451"></script>
-<script src="js/charts.js?v=451"></script>
-<script src="js/import-export.js?v=451"></script>
-<script src="js/reminders.js?v=451"></script>
-<script src="js/install.js?v=451"></script>
-<script src="js/sync-triggers.js?v=451"></script>
-<script src="js/setup-ui.js?v=451"></script>
-<script src="js/daily.js?v=451"></script>
-<script src="js/guidance.js?v=451"></script>
-<script src="js/insights.js?v=451"></script>
-<script src="js/home.js?v=451"></script>
-<script src="js/symptoms.js?v=451"></script>
-<script src="js/achievements.js?v=451"></script>
-<script src="js/ui-effects.js?v=451"></script>
-<script src="js/account.js?v=451"></script>
-<script src="js/sync-push.js?v=451"></script>
-<script src="js/account-ui.js?v=451"></script>
-<script src="js/calculator.js?v=451"></script>
-<script src="js/supply.js?v=451"></script>
-<script src="js/measurements.js?v=451"></script>
-<script src="js/labs.js?v=451"></script>
-<script src="js/themes.js?v=451"></script>
-<script src="js/costs.js?v=451"></script>
-<script src="js/plateau.js?v=451"></script>
-<script src="js/pdf-report.js?v=451"></script>
-<script src="js/sync-merge.js?v=451"></script>
-<script src="js/sync-legacy.js?v=451"></script>
+<script src="data.js?v=452"></script>
+<script src="js/platform.js?v=452"></script>
+<script src="js/common.js?v=452"></script>
+<script src="js/storage.js?v=452"></script>
+<script src="js/views.js?v=452"></script>
+<script src="js/weight-units.js?v=452"></script>
+<script src="js/shots.js?v=452"></script>
+<script src="js/boot.js?v=452"></script>
+<script src="js/settings-ui.js?v=452"></script>
+<script src="js/weight.js?v=452"></script>
+<script src="js/charts.js?v=452"></script>
+<script src="js/import-export.js?v=452"></script>
+<script src="js/reminders.js?v=452"></script>
+<script src="js/install.js?v=452"></script>
+<script src="js/sync-triggers.js?v=452"></script>
+<script src="js/setup-ui.js?v=452"></script>
+<script src="js/daily.js?v=452"></script>
+<script src="js/guidance.js?v=452"></script>
+<script src="js/insights.js?v=452"></script>
+<script src="js/home.js?v=452"></script>
+<script src="js/symptoms.js?v=452"></script>
+<script src="js/achievements.js?v=452"></script>
+<script src="js/ui-effects.js?v=452"></script>
+<script src="js/account.js?v=452"></script>
+<script src="js/sync-push.js?v=452"></script>
+<script src="js/account-ui.js?v=452"></script>
+<script src="js/calculator.js?v=452"></script>
+<script src="js/supply.js?v=452"></script>
+<script src="js/measurements.js?v=452"></script>
+<script src="js/labs.js?v=452"></script>
+<script src="js/themes.js?v=452"></script>
+<script src="js/costs.js?v=452"></script>
+<script src="js/plateau.js?v=452"></script>
+<script src="js/pdf-report.js?v=452"></script>
+<script src="js/sync-merge.js?v=452"></script>
+<script src="js/sync-legacy.js?v=452"></script>
 </body>
 </html>

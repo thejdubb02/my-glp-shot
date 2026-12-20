@@ -28,7 +28,7 @@ const DB_NAME = 'shotclock';
 //   asked for something the app had nowhere to put.
 const DB_VERSION = 12;  // 12: tombstones store, so deletions sync
 
-const APP_VERSION = '0.67.27';
+const APP_VERSION = '0.67.28';
 
 const STORES = { shots: 'shots', weights: 'weights', settings: 'settings', moods: 'moods', supplies: 'supplies' };
 
@@ -316,30 +316,30 @@ const INFO_TOPICS = {
     },
   },
   'theme': {
-    title: 'App theme',
-    body: `<p>Pick from 20 color palettes. The theme covers the entire app — buttons, charts, calendar, badges, gradients — and applies to both light and dark mode.</p>
+    title: 'Color palette',
+    body: `<p>Pick from 20 color palettes. The palette covers the entire app: buttons, charts, calendar, badges, gradients. It applies to both light and dark mode.</p>
       <p>Every theme is contrast-tested to stay readable.</p>`,
   },
   'emoji-style': {
-    title: 'Mood emoji style',
+    title: 'Mood emojis',
     body: `<p>5 emoji sets for the daily mood picker:</p>
       <ul>
-        <li><strong>Classic</strong> — hand-drawn smileys, themed to match your color theme</li>
-        <li><strong>Simple</strong> — plain emoji faces</li>
-        <li><strong>Weather</strong> — storm to sunny</li>
-        <li><strong>Hearts</strong> — broken to whole</li>
-        <li><strong>Energy</strong> — depleted to charged</li>
+        <li><strong>Classic</strong>: hand-drawn smileys, themed to match your color theme</li>
+        <li><strong>Simple</strong>: plain emoji faces</li>
+        <li><strong>Weather</strong>: storm to sunny</li>
+        <li><strong>Hearts</strong>: broken to whole</li>
+        <li><strong>Energy</strong>: depleted to charged</li>
       </ul>
       <p>Updates picker buttons + today's mood card.</p>`,
   },
   'appetite-style': {
-    title: 'Appetite emoji style',
+    title: 'Appetite emojis',
     body: `<p>4 emoji sets for the daily appetite picker:</p>
       <ul>
-        <li><strong>Classic</strong> — none → ravenous</li>
-        <li><strong>Plates</strong> — empty plate → full meal</li>
-        <li><strong>Faces</strong> — uninterested → drooling</li>
-        <li><strong>Gauge</strong> — green/yellow/orange/red traffic-light style</li>
+        <li><strong>Classic</strong>: none to ravenous</li>
+        <li><strong>Plates</strong>: empty plate to full meal</li>
+        <li><strong>Faces</strong>: uninterested to drooling</li>
+        <li><strong>Gauge</strong>: green/yellow/orange/red traffic-light style</li>
       </ul>`,
   },
   'pdf-export': {

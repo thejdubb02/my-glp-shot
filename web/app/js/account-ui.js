@@ -338,7 +338,7 @@ function subscriptionStatusText(u) {
 function applyPremiumGates() {
   const premium = isPremium();
   // Toggle .lock-pill on premium feature cards. Tapping the pill opens the upgrade modal.
-  ['#supply-lock', '#measurements-lock', '#labs-lock', '#cost-lock'].forEach(sel => {
+  ['#supply-lock', '#measurements-lock', '#labs-lock', '#cost-lock', '#theme-lock', '#emoji-lock', '#appetite-emoji-lock'].forEach(sel => {
     const el = document.querySelector(sel);
     if (!el) return;
     el.classList.toggle('unlocked', premium);
