@@ -17,7 +17,7 @@ from db import get_db, now_ts
 from helpers import (
     FORGOT_MAX, FORGOT_WINDOW, LOGIN_MAX_FAILURES, LOGIN_WINDOW, NOT_TEST_SQL, _record_attempt,
     _safe_col, _too_many_attempts, err, get_session_user, is_test_email, normalize_email,
-    notify_herald, public_user, require_user, send_email,
+    notify_herald, public_user, record_active_day, require_user, send_email,
 )
 from billing import _stripe_ready
 
@@ -494,6 +494,10 @@ def _create_session(user_id, pw_hash):
            WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)''',
         (token, user_id, now_ts(), expires, ua, now_ts(), user_id, pw_hash),
     )
+    if cur.rowcount == 1:
+        # last_seen starts at now, so the request path skips its touch for five
+        # minutes: record today here or a short first visit counts no day.
+        record_active_day(db, user_id, now_ts())
     db.commit()
     return token if cur.rowcount == 1 else None
 

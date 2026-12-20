@@ -134,6 +134,11 @@ labelled `state-machine`.
   equals the hash the caller verified (one conditional INSERT), so a login racing
   a reset cannot leave a session behind; no row means 401 `invalid_credentials`.
   Test: `scripts/api-auth-selftest.py` (offline, not in run-tests.sh).
+- Active days: `user_active_days`, one row per account per UTC date it was
+  used. Written only by `record_active_day`, from `_create_session` and from the
+  five-minute `last_seen` touch in `get_session_user`. Pruned after 90 days by
+  `purge_expired`, deleted with the account. Dates only, never what was done.
+  Test: `scripts/api-activity-selftest.py` (offline, not in run-tests.sh).
 - Sync blob: `sync_blobs`, one row per user. `updated_at` is the version: it
   only goes up (stored + 1 within a second). `sync_put` writes only if
   `baseUpdatedAt` is missing (old clients, last write wins), null with no blob

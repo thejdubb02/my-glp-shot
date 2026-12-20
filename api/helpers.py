@@ -179,6 +179,12 @@ def _safe_col(row, name, default=0):
         return default
 
 
+def record_active_day(db, user_id, ts):
+    """Mark the account as used on ts's UTC date. Caller commits."""
+    db.execute('INSERT OR IGNORE INTO user_active_days (user_id, day) VALUES (?, ?)',
+               (user_id, time.strftime('%Y-%m-%d', time.gmtime(ts))))
+
+
 def get_session_user():
     """Read a web session cookie or an Authorization: Bearer header."""
     token = None if is_native_origin() else request.cookies.get('mgs_session')
@@ -204,8 +210,7 @@ def get_session_user():
     now = now_ts()
     if (sess['last_seen'] or 0) < now - SESSION_TOUCH_INTERVAL:
         db.execute('UPDATE sessions SET last_seen = ? WHERE token = ?', (now, token))
-        db.execute('INSERT OR IGNORE INTO user_active_days (user_id, day) VALUES (?, ?)',
-                   (user['id'], time.strftime('%Y-%m-%d', time.gmtime(now))))
+        record_active_day(db, user['id'], now)
         db.commit()
     return user, sess
 

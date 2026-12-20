@@ -66,5 +66,20 @@ with api.app.app_context():
     left = api.get_db().execute('SELECT COUNT(*) FROM user_active_days WHERE user_id = ?', (uid,)).fetchone()[0]
 check(left == 3, f'purge drops only the day past retention (left {left})')
 
+# Sign-in records the day at once: last_seen starts at now, so the request
+# path would not touch it again for five minutes.
+with api.app.app_context():
+    db = api.get_db()
+    uid2 = db.execute(
+        'INSERT INTO users (email, password_hash, created_at, subscription_status) VALUES (?,?,?,?)',
+        ('fresh@example.test', 'h', now, 'trial')).lastrowid
+    db.commit()
+with api.app.test_request_context('/api/auth/login'):
+    tok2 = api._create_session(uid2, 'h')
+r = client.get('/api/me', headers={'Authorization': f'Bearer {tok2}'})
+with api.app.app_context():
+    n2 = api.get_db().execute('SELECT COUNT(*) FROM user_active_days WHERE user_id = ?', (uid2,)).fetchone()[0]
+check(r.status_code == 200 and n2 == 1, f'sign-in records today (got {r.status_code}, {n2} row)')
+
 print(f'\n{len(fails)} failure(s)' if fails else '\nall passed')
 sys.exit(1 if fails else 0)
