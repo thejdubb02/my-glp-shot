@@ -4,27 +4,76 @@
 // ---------- ICS calendar feed ----------
 // The event repeats at the user's local wall time (TZID), not a fixed UTC time,
 // so it stays on the same hour as the countdown after a daylight saving change.
+// RFC 5545 needs a VTIMEZONE for each TZID (Outlook ignores the name without one).
+
+// Offset of tz from UTC at instant t, in minutes.
+function _tzOffsetMin(tz, t) {
+  const p = _tzParts(new Date(t), tz);
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t) / 60000);
+}
+
+// The zone's offset changes during `year`, read from Intl. Two changes become
+// yearly rules; anything else is written as-is for that year.
+function buildVTimezone(tz, year) {
+  const fmtOff = (m) => (m < 0 ? '-' : '+') + String(Math.floor(Math.abs(m) / 60)).padStart(2, '0') + String(Math.abs(m) % 60).padStart(2, '0');
+  const wall = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').slice(0, 15);
+  const DAY = 86400000, WD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const ch = [];
+  for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += DAY) {
+    if (_tzOffsetMin(tz, t) === _tzOffsetMin(tz, t + DAY)) continue;
+    let lo = t, hi = t + DAY;  // offset changes in (lo, hi]: narrow to the minute
+    while (hi - lo > 60000) { const mid = lo + Math.floor((hi - lo) / 120000) * 60000; if (_tzOffsetMin(tz, mid) === _tzOffsetMin(tz, lo)) lo = mid; else hi = mid; }
+    ch.push({ at: hi, from: _tzOffsetMin(tz, lo), to: _tzOffsetMin(tz, hi) });
+  }
+  const out = ['BEGIN:VTIMEZONE', `TZID:${tz}`];
+  if (!ch.length) {
+    const o = fmtOff(_tzOffsetMin(tz, Date.UTC(year, 0, 1)));
+    out.push('BEGIN:STANDARD', `DTSTART:${year}0101T000000`, `TZOFFSETFROM:${o}`, `TZOFFSETTO:${o}`, 'END:STANDARD');
+  }
+  for (const c of ch) {
+    const local = new Date(c.at + c.from * 60000);  // onset in the old offset, as RFC 5545 wants
+    const kind = c.to > c.from ? 'DAYLIGHT' : 'STANDARD';
+    out.push(`BEGIN:${kind}`, `DTSTART:${wall(local.getTime())}`, `TZOFFSETFROM:${fmtOff(c.from)}`, `TZOFFSETTO:${fmtOff(c.to)}`);
+    if (ch.length === 2) {
+      const d = local.getUTCDate(), dim = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 0)).getUTCDate();
+      const n = d > dim - 7 ? -1 : Math.ceil(d / 7);
+      out.push(`RRULE:FREQ=YEARLY;BYMONTH=${local.getUTCMonth() + 1};BYDAY=${n}${WD[local.getUTCDay()]}`);
+    }
+    out.push(`END:${kind}`);
+  }
+  out.push('END:VTIMEZONE');
+  return out;
+}
+
 function buildICS(lastWhen) {
   const next = nextShotDate(lastWhen);
+  const days = Math.max(1, settings.cadenceDays || 7);
   const utc = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-  let at = (d) => `:${utc(d)}`;
+  let start = `:${utc(next)}`, end = `:${utc(new Date(next.getTime() + 15 * 60000))}`, vtz = [];
   try {
     const tz = getUserTz();
-    _tzParts(next, tz);  // throws on an unusable timezone: keep UTC then
-    at = (d) => { const p = _tzParts(d, tz); return `;TZID=${tz}:${p.year}${p.month}${p.day}T${p.hour}${p.minute}00`; };
-  } catch (_) {}
+    // Wall time of the last shot, moved on by the cadence. Built from the wall
+    // clock, not from `next`, so a shot due inside a spring-forward gap keeps its
+    // hour for every later week instead of sliding an hour earlier for good.
+    const p = _tzParts(new Date(lastWhen), tz);
+    const w = Date.UTC(+p.year, +p.month - 1, +p.day + days, +p.hour, +p.minute);
+    const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').slice(0, 13) + '00';
+    vtz = buildVTimezone(tz, new Date(w).getUTCFullYear());
+    start = `;TZID=${tz}:${fmt(w)}`; end = `;TZID=${tz}:${fmt(w + 15 * 60000)}`;
+  } catch (_) { vtz = []; }  // unusable timezone: keep UTC
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//MyGLPShot//EN',
+    ...vtz,
     'BEGIN:VEVENT',
     `UID:shotclock-${Date.now()}@willhitestrategy.org`,
     `DTSTAMP:${utc(new Date())}`,
-    `DTSTART${at(next)}`,
-    `DTEND${at(new Date(next.getTime() + 15 * 60000))}`,
+    `DTSTART${start}`,
+    `DTEND${end}`,
     `SUMMARY:${settings.medication} shot due`,
     `DESCRIPTION:Time for your ${settings.defaultDose}mg ${settings.medication} shot.`,
-    `RRULE:FREQ=DAILY;INTERVAL=${Math.max(1, settings.cadenceDays || 7)}`,
+    `RRULE:FREQ=DAILY;INTERVAL=${days}`,
     'BEGIN:VALARM',
     'TRIGGER:-PT30M',
     'ACTION:DISPLAY',
