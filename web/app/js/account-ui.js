@@ -343,7 +343,7 @@ function applyPremiumGates() {
     if (!el) return;
     el.classList.toggle('unlocked', premium);
     if (!premium && !el._wired) {
-      el.addEventListener('click', () => openUpgradeDialog());
+      el.addEventListener('click', () => { if (!isPremium()) openUpgradeDialog(); });
       el._wired = true;
     }
   });

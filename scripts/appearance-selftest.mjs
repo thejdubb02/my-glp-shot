@@ -22,6 +22,16 @@ const unlocked = {};
 for (const sel of ['#theme-lock', '#emoji-lock', '#appetite-emoji-lock']) {
   R(`document.querySelector(${JSON.stringify(sel)})`).classList.toggle = (c, on) => { if (c === 'unlocked') unlocked[sel] = on; };
 }
+// A free user gets the upgrade prompt on tap; after upgrading, the same pill
+// (wired while free) must not prompt again.
+let clickFn = null, upgrades = 0;
+R('document.querySelector("#theme-lock")').addEventListener = (ev, fn) => { if (ev === 'click') clickFn = fn; };
+R('openUpgradeDialog = () => { globalThis.__upgrades = (globalThis.__upgrades || 0) + 1; }; isPremium = () => false; applyPremiumGates();');
+clickFn && clickFn();
+upgrades = R('globalThis.__upgrades || 0');
+A.eq('free user tap opens upgrade', upgrades, 1);
 R('isPremium = () => true; applyPremiumGates();');
+clickFn && clickFn();
+A.eq('premium user tap does not open upgrade', R('globalThis.__upgrades || 0'), 1);
 for (const sel of ['#theme-lock', '#emoji-lock', '#appetite-emoji-lock']) A.eq(`${sel} unlocked for Premium`, unlocked[sel], true);
 A.report();
