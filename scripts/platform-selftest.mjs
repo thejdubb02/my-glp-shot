@@ -105,6 +105,7 @@ for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
     R("account.user = { id: 1 }; account.encryptionKey = {}; buildPayload = async () => ({})");
     const customShare = await R("createShareLink('', {})");
     A.eq('native: doctor link follows a custom server', new URL(customShare.url).origin, 'https://sync.example');
+    A.eq('native: doctor link keeps a custom server path prefix', new URL(customShare.url).pathname, '/custom/view.html');
     requests.length = 0;
     R('account.user = null');
   }
@@ -125,6 +126,7 @@ for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
   R("account.user = { id: 1 }; account.encryptionKey = {}; buildPayload = async () => ({})");
   const share = await R("createShareLink('', {})");
   A.eq(mode + ': doctor link origin', new URL(share.url).origin, native ? hosted : origin);
+  A.eq(mode + ': doctor link path', new URL(share.url).pathname, '/view.html');
   A.eq(mode + ': share POST URL', requests.shift()?.url, base + '/share');
 
   // Smart Import sent file text to an outside AI parser; it was removed.
@@ -211,4 +213,8 @@ for (const mode of ['web', 'capacitor-web', 'native-android', 'native-ios']) {
   }
 }
 
+// The share page fetches next to itself, so a server under a path prefix
+// (https://host/prefix/view.html) reads https://host/prefix/api/share.
+const viewJs = (await import('node:fs')).readFileSync(new URL('../web/app/view.js', import.meta.url), 'utf8');
+A.eq('share page fetches relative to its own path', /apiUrl\(`share\/\$\{token\}`\)/.test(viewJs), true);
 A.report();

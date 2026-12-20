@@ -166,8 +166,9 @@ async function createShareLink(label, opts) {
   if (!r.ok) throw new Error('Share creation failed.');
   const j = await r.json();
   const keyHex = HEX(rawKey);
-  // The link must point at the server that holds the share.
-  const url = `${IS_NATIVE ? new URL(apiBase()).origin : APP_ORIGIN}/view.html#t=${j.token}&k=${keyHex}`;
+  // The link must point at the server that holds the share. Its web app sits
+  // next to its API, so a server under a path prefix keeps the prefix.
+  const url = `${IS_NATIVE ? apiBase().replace(/\/api$/, '') : APP_ORIGIN}/view.html#t=${j.token}&k=${keyHex}`;
   return { url, expiresAt: j.expiresAt };
 }
 
