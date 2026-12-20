@@ -303,7 +303,7 @@ function setupExpenseUI() {
     $('#expense-dialog').close();
     await renderCost(await getWeightsSorted());
     markSyncDirty();
-    track(idVal ? 'expense_edited' : 'expense_logged', { category: data.category });
+    track(idVal ? 'expense_edited' : 'expense_logged');
   });
 }
 

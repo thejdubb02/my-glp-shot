@@ -61,7 +61,7 @@ async function smartImport(e) {
     }
     btn.disabled = true;
     btn.textContent = '✨ Parsing with AI…';
-    track('smart_import_started', { size_bytes: file.size });
+    track('smart_import_started');
     const r = await accountFetch('import/parse', {
       method: 'POST',
       body: JSON.stringify({ text }),

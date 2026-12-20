@@ -615,16 +615,7 @@ function setupCatchupUI() {
     markSyncDirty();
     dlg.close();
     toast(date === today ? 'Saved for today' : `Saved for ${date}`);
-    track('catchup_saved', {
-      backdated: date !== today,
-      fields: [
-        catchupDraft.mood ? 'mood' : null,
-        catchupDraft.appetite ? 'appetite' : null,
-        catchupDraft.foodNoise ? 'foodNoise' : null,
-        noteChanged ? 'note' : null,
-        symptomsChanged ? 'symptoms' : null,
-      ].filter(Boolean).join('+'),
-    });
+    track('catchup_saved');
   });
 }
 
