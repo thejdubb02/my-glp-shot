@@ -133,8 +133,8 @@ no request to any host other than the API.
 
 Decided 2026-12-20 (Justin: "lets get it into my f-droid account"):
 
-- Release route: our own F-Droid repo at https://fdroid.useclique.dev/myglpshot/repo,
-  beside Relay. Publish with `python3 scripts/publish-fdroid.py` (by hand only).
+- Release route: WSG Apps, the one hidden F-Droid repo for every test app
+  (devbox#153; its address is a secret kept on the devbox, not in this repo). Publish with `python3 scripts/publish-fdroid.py` (by hand only).
 - Package name: `com.myglpshot.app`. The Play Store TWA is not published, so nothing
   collides yet. A future Play build under the same name needs this same key (or a
   different package name), or the two cannot replace each other on one phone.
