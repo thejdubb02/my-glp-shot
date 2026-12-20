@@ -5,10 +5,28 @@
 
 
 // Umami event tracker. Aggregates only — no PII (no email, no IDs). Safe to call before umami loads.
+// Health data must never reach analytics, so props are filtered here, where
+// every call passes: only keys that describe the app (settings, screens), and
+// only short plain tokens or small whole numbers. Anything else is dropped.
+// A new key needs the same care as a privacy page change.
+const TRACK_PROPS = new Set(['theme', 'style', 'tab', 'section', 'topic', 'range', 'unit', 'plan', 'via', 'status', 'platform']);
+function trackProps(props) {
+  const out = {};
+  if (!props || typeof props !== 'object') return out;
+  for (const k of Object.keys(props)) {
+    const v = props[k];
+    if (!TRACK_PROPS.has(k)) continue;
+    if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(v)) out[k] = v;
+    else if (Number.isInteger(v) && v >= 0 && v < 1000) out[k] = v;
+  }
+  return out;
+}
 function track(event, props) {
   try {
     if (typeof window === 'undefined' || typeof window.umami === 'undefined') return;
-    if (props && typeof props === 'object') window.umami.track(event, props);
+    if (typeof event !== 'string' || !/^[a-z0-9_]{1,40}$/.test(event)) return;
+    const clean = trackProps(props);
+    if (Object.keys(clean).length) window.umami.track(event, clean);
     else window.umami.track(event);
   } catch (_) { /* never let analytics break the app */ }
 }
