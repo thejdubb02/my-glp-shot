@@ -44,6 +44,18 @@ def fake_delete(sub_id, **kw):
 
 
 stripe.Subscription.delete = fake_delete
+
+
+class Pages:
+    def __init__(self, data):
+        self.data = data
+
+    def auto_paging_iter(self):
+        return iter(self.data)
+
+
+# Default: no open checkouts. Tests below override these.
+stripe.checkout.Session.list = lambda **kw: Pages([])
 client = api.app.test_client()
 ADMIN = {'Authorization': 'Bearer admin-dummy-token'}
 
@@ -208,6 +220,49 @@ with db() as c:
 r = self_delete(uid, tok)
 check('later page error: delete refused, user kept', r.status_code == 502 and exists(uid))
 check('later page error: nothing cancelled', calls == [])
+
+# An open checkout must be closed before the sub list, or a customer can pay it
+# after deletion and get a billable sub with no account.
+order = []
+stripe.Subscription.list = lambda **kw: order.append('subs') or Pages([])
+stripe.checkout.Session.list = lambda **kw: Pages([{'id': 'cs_open'}] if kw.get('customer') == 'cus_c' else [])
+stripe.checkout.Session.expire = lambda sid, **kw: order.append(('expire', sid, kw.get('api_key')))
+uid, tok = make_user()
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_c' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('open checkout: expired with live key', ('expire', 'cs_open', 'sk_live_dummy') in order)
+check('open checkout: expired before sub list', order[:1] == [('expire', 'cs_open', 'sk_live_dummy')] and 'subs' in order)
+check('open checkout: user deleted', r.status_code == 200 and not exists(uid))
+
+
+def expire_fails(sid, **kw):
+    raise stripe.InvalidRequestError('cannot expire', None)
+
+
+stripe.checkout.Session.expire = expire_fails
+for status, refused in (('open', True), ('complete', False)):
+    stripe.checkout.Session.retrieve = lambda sid, status=status, **kw: {'id': sid, 'status': status}
+    uid, tok = make_user()
+    with db() as c:
+        c.execute("UPDATE users SET stripe_customer_id = 'cus_c' WHERE id = ?", (uid,))
+    r = self_delete(uid, tok)
+    if refused:
+        check('checkout expire fails, still open: delete refused', r.status_code == 502 and exists(uid))
+    else:
+        check('checkout expire fails, already paid: user deleted', r.status_code == 200 and not exists(uid))
+
+
+def checkout_list_fails(**kw):
+    raise stripe.APIConnectionError('down')
+
+
+stripe.checkout.Session.list = checkout_list_fails
+uid, tok = make_user()
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_c' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('checkout list error: delete refused, user kept', r.status_code == 502 and exists(uid))
 
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)

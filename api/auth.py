@@ -249,6 +249,25 @@ def _delete_user_everywhere(user):
     if test_sub and not STRIPE_API_KEY_TEST:
         app.logger.warning('User %s has a test sub but no STRIPE_API_KEY_TEST, not deleted', user['id'])
         return False
+    # A checkout opened before deletion can still be paid after it, making a sub
+    # for an account that no longer exists. Close every open checkout first, so
+    # the sub list below also sees one that was paid in the meantime.
+    for cust, key in ((user['stripe_customer_id'], STRIPE_API_KEY),
+                      (_safe_col(user, 'stripe_customer_id_test', None), STRIPE_API_KEY_TEST)):
+        if not (cust and key):
+            continue
+        try:
+            for s in stripe.checkout.Session.list(customer=cust, status='open', limit=100,
+                                                  api_key=key).auto_paging_iter():
+                try:
+                    stripe.checkout.Session.expire(s['id'], api_key=key)
+                except stripe.StripeError:
+                    # Paid or expired since the list is fine; still open is not.
+                    if stripe.checkout.Session.retrieve(s['id'], api_key=key)['status'] == 'open':
+                        raise
+        except stripe.StripeError as e:
+            app.logger.warning('Open checkout close failed, user %s not deleted: %s', user['id'], e)
+            return False
     if live_sub:
         subs.append((live_sub, STRIPE_API_KEY))
     # Two checkouts completed close together leave a second live sub that only

@@ -90,6 +90,9 @@ A.check('no guessed yearly rule', !ics.includes('FREQ=YEARLY'));
 // A 02:30 shot whose next week lands in the spring-forward gap keeps 02:30.
 const gap = R(`buildICS('2027-03-07T07:30:00.000Z')`);
 A.check('shot due in the DST gap keeps its wall time', gap.includes('DTSTART;TZID=America/New_York:20270314T023000'), gap.split('\r\n').find(l => l.startsWith('DTSTART;')));
+// RFC 5545 reads a gap time with the offset before the gap: 02:30 EST, so 03:30 EDT.
+// The app's countdown and reminders must land on that same instant.
+A.eq('app resolves the gap time like calendars do', R(`nextShotDate('2027-03-07T07:30:00.000Z').toISOString()`), '2027-03-14T07:30:00.000Z');
 R(`getUserTz = () => 'Europe/Berlin';`);
 A.check('Berlin daylight onset, last Sunday of March', R(`buildICS('2027-03-10T14:00:00.000Z')`).includes('DTSTART:20270328T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200'));
 // Jerusalem moves on the Friday before the last Sunday: no nth-weekday rule fits every year.
