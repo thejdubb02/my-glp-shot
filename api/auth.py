@@ -272,14 +272,15 @@ def _delete_user_everywhere(user):
         subs.append((live_sub, STRIPE_API_KEY))
     # Two checkouts completed close together leave a second live sub that only
     # Stripe knows about (#27). Cancel everything still live on the customer.
+    def live_subs(cust):
+        # Later pages are fetched while iterating, so callers keep this inside their try.
+        listed = stripe.Subscription.list(customer=cust, status='all', limit=100, api_key=STRIPE_API_KEY)
+        return [s['id'] for s in listed.auto_paging_iter()
+                if s['status'] not in ('canceled', 'incomplete_expired')]
+
     if STRIPE_API_KEY and user['stripe_customer_id']:
-        # Later pages are fetched while iterating, so the loop sits inside the try too.
         try:
-            listed = stripe.Subscription.list(customer=user['stripe_customer_id'], status='all',
-                                              limit=100, api_key=STRIPE_API_KEY)
-            for s in listed.auto_paging_iter():
-                if s['status'] not in ('canceled', 'incomplete_expired') and s['id'] != live_sub:
-                    subs.append((s['id'], STRIPE_API_KEY))
+            subs += [(sid, STRIPE_API_KEY) for sid in live_subs(user['stripe_customer_id']) if sid != live_sub]
         except stripe.StripeError as e:
             app.logger.warning('Stripe sub list failed, user %s not deleted: %s', user['id'], e)
             return False
@@ -295,6 +296,9 @@ def _delete_user_everywhere(user):
             return False
     db = get_db()
     uid = user['id']
+    # Read again: a checkout started meanwhile may have stored a new customer id.
+    row = db.execute('SELECT stripe_customer_id FROM users WHERE id = ?', (uid,)).fetchone()
+    cust_now = row[0] if row else user['stripe_customer_id']
     db.execute('DELETE FROM share_links WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM sync_blobs WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM sessions WHERE user_id = ?', (uid,))
@@ -307,6 +311,22 @@ def _delete_user_everywhere(user):
     db.execute('DELETE FROM auth_attempts WHERE identifier = ?', (user['email'],))
     db.execute('DELETE FROM users WHERE id = ?', (uid,))
     db.commit()
+    # A checkout paid while the cancels above ran had its webhooks find the user
+    # still here, so the webhook backstop for deleted accounts never fires for it.
+    # Sweep the customer once more now the rows are gone. Any webhook from here
+    # on finds no user and cancels on its own (billing._apply_subscription).
+    if STRIPE_API_KEY and cust_now:
+        try:
+            for sid in set(live_subs(cust_now)) - {sid for sid, _ in subs}:
+                try:
+                    stripe.Subscription.delete(sid, api_key=STRIPE_API_KEY)
+                except stripe.StripeError as e:
+                    if not _stripe_sub_already_gone(e):
+                        raise
+        except stripe.StripeError as e:
+            app.logger.warning('Post-delete sub sweep failed for customer %s: %s', cust_now, e)
+            notify_herald('money', f"{MGS_EMOJI} {MGS_APP_NAME}: sub may outlive a deleted account",
+                          f"Customer {cust_now}: final cancel sweep failed ({e}). Check Stripe.")
     return True
 
 

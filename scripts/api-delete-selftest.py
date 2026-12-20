@@ -264,5 +264,44 @@ with db() as c:
 r = self_delete(uid, tok)
 check('checkout list error: delete refused, user kept', r.status_code == 502 and exists(uid))
 
+# A checkout paid while deletion ran: its webhook found the user, so only a
+# sweep after the rows are gone catches the new sub.
+stripe.checkout.Session.list = lambda **kw: Pages([])
+sweeps = []
+
+
+def late_list(**kw):
+    sweeps.append(kw.get('customer'))
+    return Pages([] if len(sweeps) == 1 else [{'id': 'sub_late', 'status': 'active'}])
+
+
+stripe.Subscription.list = late_list
+calls.clear()
+uid, tok = make_user()
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_late' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('late sub: user deleted', r.status_code == 200 and not exists(uid))
+check('late sub: swept after delete and cancelled', sweeps == ['cus_late', 'cus_late'] and ('sub_late', 'sk_live_dummy') in calls)
+
+pings = []
+patch('notify_herald', lambda *a, **k: pings.append(a))
+sweeps.clear()
+
+
+def sweep_fails(**kw):
+    sweeps.append(1)
+    if len(sweeps) > 1:
+        raise stripe.APIConnectionError('down')
+    return Pages([])
+
+
+stripe.Subscription.list = sweep_fails
+uid, tok = make_user()
+with db() as c:
+    c.execute("UPDATE users SET stripe_customer_id = 'cus_sw' WHERE id = ?", (uid,))
+r = self_delete(uid, tok)
+check('sweep error: user still deleted, operator pinged', r.status_code == 200 and not exists(uid) and len(pings) == 1)
+
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)
