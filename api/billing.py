@@ -220,8 +220,11 @@ def _apply_subscription(sub):
             return
         # Relink and read in one statement under the write lock, so a deletion
         # that commits while this webhook runs is seen here as a missing row.
-        user = db.execute('UPDATE users SET stripe_customer_id = ? WHERE id = ? RETURNING *',
-                          (cust_id, uid)).fetchone()
+        # Only a live sub moves the user to its customer; a dead one's late event must
+        # not pull the row off the customer that still bills.
+        live = sub.get('status') not in ('canceled', 'incomplete_expired')
+        user = db.execute('UPDATE users SET stripe_customer_id = COALESCE(?, stripe_customer_id) '
+                          'WHERE id = ? RETURNING *', (cust_id if live else None, uid)).fetchone()
         if not user:
             # Our sub, but the account is gone: a checkout created while the
             # account was being deleted can still be paid after it. User ids are

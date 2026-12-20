@@ -350,6 +350,20 @@ def test_deletion_mid_relink_still_cancels():
     assert deleted == ['sub_mid'], deleted
 
 
+
+def test_dead_sub_event_does_not_relink():
+    reset()
+    dead = {'id': 'sub_dead_old', 'customer': 'cus_old', 'status': 'canceled',
+            'current_period_end': 1, 'metadata': {'user_id': '1', 'app': 'myglpshot'}}
+    api.stripe.Subscription.retrieve = lambda sid, **_: dead
+    try:
+        post('/api/stripe/webhook', {'id': 'evt_dead_old', 'type': 'customer.subscription.deleted',
+                                     'data': {'object': {'id': 'sub_dead_old', 'customer': 'cus_old'}}})
+    finally:
+        api.stripe.Subscription.retrieve = fake_retrieve
+    assert user('stripe_customer_id') == 'cus_1', user('stripe_customer_id')
+
+
 failed = 0
 def test_sub_of_deleted_account_is_cancelled():
     reset()
