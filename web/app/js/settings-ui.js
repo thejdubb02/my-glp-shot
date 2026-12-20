@@ -45,8 +45,11 @@ function applySettingsToInputs() {
 
 function applyTheme() {
   const t = settings.theme || 'system';
-  if (t === 'system') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
+  // Always set the resolved light or dark value: the component dark styles key
+  // off [data-theme="dark"], so leaving it unset under "Match system" showed
+  // light-only colors (unreadable Premium banner) on a dark phone.
+  const dark = t === 'dark' || (t === 'system' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   try { localStorage.setItem('theme', t); } catch(e){}
   // Re-apply the color theme so its tint flips to the right light/dark variant.
   if (typeof applyColorTheme === 'function') applyColorTheme(settings.colorTheme || 'teal');

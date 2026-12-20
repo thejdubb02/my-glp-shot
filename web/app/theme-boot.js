@@ -5,6 +5,8 @@
 (function () {
   try {
     var t = localStorage.getItem('theme') || 'system';
-    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    // Resolve "system" too, so [data-theme="dark"] component styles apply.
+    if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 })();
