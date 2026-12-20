@@ -29,6 +29,8 @@ try {
   const privacy = fs.readFileSync(path.join(out, 'privacy.html'), 'utf8');
   ok('bundled privacy page says the Android app loads no analytics', privacy.includes('The Android app does not load any analytics.'));
   ok('bundled privacy page does not say the app loads analytics', !/the app both load/.test(privacy));
+  const landingPrivacy = fs.readFileSync(path.join(ROOT, 'web', 'landing', 'privacy.html'), 'utf8');
+  ok('landing privacy page also says the Android app loads no analytics', landingPrivacy.includes('The Android app does not load any analytics.'));
   ok('bundle has no install manifest link', !/rel="manifest"/.test(index));
   for (const f of ['sw.js', 'manifest.webmanifest', 'view.html', 'reset.html', 'store', 'screenshots']) ok('bundle leaves out ' + f, !has(f));
   for (const f of ['data.js', 'styles.css', 'privacy.html', 'terms.html', 'js/platform.js']) ok('bundle keeps ' + f, has(f));
