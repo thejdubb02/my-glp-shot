@@ -278,6 +278,7 @@ def _delete_user_everywhere(user):
     # has to cover every table that keys on user_id.
     db.execute('DELETE FROM push_subscriptions WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM push_reminders WHERE user_id = ?', (uid,))
+    db.execute('DELETE FROM user_active_days WHERE user_id = ?', (uid,))
     db.execute('DELETE FROM auth_attempts WHERE identifier = ?', (user['email'],))
     db.execute('DELETE FROM users WHERE id = ?', (uid,))
     db.commit()

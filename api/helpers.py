@@ -1,4 +1,6 @@
 """Shared request, user, attempt-throttle, email and Herald helpers, plus retention."""
+import time
+
 from flask import jsonify, request
 
 from config import HERALD_URL, MAIL_FROM, NATIVE_APP_ORIGINS, RESEND_API_KEY, SESSION_TOUCH_INTERVAL, TOKEN_RE, app
@@ -202,6 +204,8 @@ def get_session_user():
     now = now_ts()
     if (sess['last_seen'] or 0) < now - SESSION_TOUCH_INTERVAL:
         db.execute('UPDATE sessions SET last_seen = ? WHERE token = ?', (now, token))
+        db.execute('INSERT OR IGNORE INTO user_active_days (user_id, day) VALUES (?, ?)',
+                   (user['id'], time.strftime('%Y-%m-%d', time.gmtime(now))))
         db.commit()
     return user, sess
 
@@ -267,6 +271,7 @@ def notify_herald(tag, title, body):
 # data sitting in the database.
 LEGACY_BLOB_TTL_DAYS = 400   # untouched legacy sync blobs are unreachable data
 STRIPE_EVENT_TTL_DAYS = 120  # only needed for the idempotency window
+ACTIVE_DAY_TTL_DAYS = 90     # admin only shows the last 30 days of activity
 
 
 def purge_expired(db=None):
@@ -284,6 +289,10 @@ def purge_expired(db=None):
     ).rowcount
     deleted['auth_attempts'] = db.execute(
         'DELETE FROM auth_attempts WHERE ts < ?', (now - 86400,)
+    ).rowcount
+    deleted['user_active_days'] = db.execute(
+        'DELETE FROM user_active_days WHERE day < ?',
+        (time.strftime('%Y-%m-%d', time.gmtime(now - ACTIVE_DAY_TTL_DAYS * 86400)),)
     ).rowcount
     # Legacy blobs carry no user_id — a content-addressed lookup_id is the only
     # handle — so age is the only retention lever available for them.

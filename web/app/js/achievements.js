@@ -123,7 +123,7 @@ async function renderBadges(shots, weights) {
       if (seenInitial) {
         const order = ACHIEVEMENTS.map(a => a.id);
         const top = newly.slice().sort((a, b) => order.indexOf(b.id) - order.indexOf(a.id))[0];
-        if (top) setTimeout(() => { try { openBadgeShare(top.id); } catch (e) {} }, 600);
+        if (top) setTimeout(() => { Promise.resolve().then(() => openBadgeShare(top.id)).catch(() => {}); }, 600);
       } else {
         settings._achievementsInitialized = true;
         await saveSettings();

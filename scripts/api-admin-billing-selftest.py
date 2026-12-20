@@ -9,28 +9,11 @@ fails on any use, so nothing touches the network. Needs api/requirements.txt:
 """
 import os
 import sys
-import tempfile
-import types
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TMP = tempfile.mkdtemp(prefix='mgs-admin-billing-')
-os.environ.update({
-    'MGS_DB': os.path.join(TMP, 'api.db'),
-    'MGS_ADMIN_TOKEN': 'selftest-admin-token',
-    'STRIPE_API_KEY': '', 'STRIPE_API_KEY_TEST': '',
-    'RESEND_API_KEY': '', 'OPENROUTER_API_KEY': '', 'HERALD_URL': '',
-})
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from apipatch import load_offline_api  # noqa: E402
 
-
-class _NoStripe(types.ModuleType):
-    def __getattr__(self, name):
-        raise AssertionError(f'stripe.{name} used in an offline test')
-
-
-sys.modules['stripe'] = _NoStripe('stripe')
-sys.path.insert(0, os.path.join(ROOT, 'api'))
-import app as api  # noqa: E402
-
+api = load_offline_api('mgs-admin-billing-')
 client = api.app.test_client()
 HDR = {'Authorization': 'Bearer selftest-admin-token', 'Content-Type': 'application/json'}
 ACTIONS = {

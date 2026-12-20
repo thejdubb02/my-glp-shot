@@ -119,13 +119,14 @@ def admin_users():
                    (SELECT updated_at FROM sync_blobs sb WHERE sb.user_id = u.id) AS sync_updated_at,
                    (SELECT size FROM sync_blobs sb WHERE sb.user_id = u.id) AS sync_size,
                    (SELECT MAX(last_seen) FROM sessions s WHERE s.user_id = u.id) AS last_seen,
+                   (SELECT COUNT(*) FROM user_active_days d WHERE d.user_id = u.id AND d.day >= ?) AS active_days_30,
                    (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > {now_ts()}) AS active_sessions,
                    (SELECT COUNT(*) FROM share_links sl WHERE sl.user_id = u.id AND sl.expires_at > {now_ts()}) AS active_shares
             FROM users u
             {where_sql}
             ORDER BY u.created_at DESC
             LIMIT ? OFFSET ?""",
-        (*params, limit, offset),
+        (time.strftime('%Y-%m-%d', time.gmtime(now_ts() - 29 * 86400)), *params, limit, offset),
     ).fetchall()
     total = db.execute(f'SELECT COUNT(*) AS c FROM users u {where_sql}', params).fetchone()['c']
     return jsonify(
@@ -146,6 +147,7 @@ def admin_users():
             'syncUpdatedAt': r['sync_updated_at'],
             'syncSize': r['sync_size'],
             'lastSeen': r['last_seen'],
+            'activeDays30': r['active_days_30'],
             'activeSessions': r['active_sessions'],
             'activeShares': r['active_shares'],
             'notes': r['notes'],

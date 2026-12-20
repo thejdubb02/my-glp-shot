@@ -20,3 +20,28 @@ def patch(name, value):
             hit = True
     if not hit:
         raise AttributeError(f'no API module has {name!r}')
+
+
+def load_offline_api(prefix):
+    """Import api/app.py against a fresh temp SQLite DB, with paid-service keys
+    blanked and a stub `stripe` module that fails on any use, so a selftest
+    never touches the network. Returns the `app` module."""
+    import tempfile
+    import types
+
+    tmp = tempfile.mkdtemp(prefix=prefix)
+    os.environ.update({
+        'MGS_DB': os.path.join(tmp, 'api.db'),
+        'MGS_ADMIN_TOKEN': 'selftest-admin-token',
+        'STRIPE_API_KEY': '', 'STRIPE_API_KEY_TEST': '',
+        'RESEND_API_KEY': '', 'OPENROUTER_API_KEY': '', 'HERALD_URL': '',
+    })
+
+    class _NoStripe(types.ModuleType):
+        def __getattr__(self, name):
+            raise AssertionError(f'stripe.{name} used in an offline test')
+
+    sys.modules['stripe'] = _NoStripe('stripe')
+    sys.path.insert(0, API_DIR)
+    import app
+    return app

@@ -78,16 +78,11 @@
   [
    "web/app/terms.html",
    "web/landing/terms.html",
-   2
-  ],
-  [
-   "web/landing/about.html",
-   "web/landing/security.html",
    1
   ],
   [
    "web/landing/about.html",
-   "web/landing/terms.html",
+   "web/landing/security.html",
    1
   ],
   [
@@ -98,12 +93,12 @@
   [
    "web/landing/compare.html",
    "web/landing/compare.html",
-   5
+   4
   ],
   [
    "web/landing/compare.html",
    "web/landing/vs-shotsy.html",
-   4
+   3
   ],
   [
    "web/landing/delete-account.html",
@@ -117,12 +112,12 @@
   ],
   [
    "web/landing/glossary.html",
-   "web/landing/security.html",
+   "web/landing/privacy.html",
    1
   ],
   [
    "web/landing/glossary.html",
-   "web/landing/terms.html",
+   "web/landing/security.html",
    1
   ],
   [
@@ -132,48 +127,43 @@
   ],
   [
    "web/landing/privacy.html",
-   "web/landing/security.html",
-   1
-  ],
-  [
-   "web/landing/privacy.html",
    "web/landing/terms.html",
-   2
+   1
   ],
   [
    "web/landing/security.html",
    "web/landing/vs-shotsy.html",
-   4
+   3
   ],
   [
    "web/landing/vs-careclinic.html",
    "web/landing/vs-shotsy.html",
-   5
+   4
   ],
   [
    "web/landing/vs-glapp.html",
    "web/landing/vs-shotsy.html",
-   4
+   3
   ],
   [
    "web/landing/vs-glippy.html",
    "web/landing/vs-shotsy.html",
-   4
+   3
   ],
   [
    "web/landing/vs-meagain.html",
    "web/landing/vs-shotsy.html",
-   4
+   3
   ],
   [
    "web/landing/vs-myfitnesspal.html",
    "web/landing/vs-shotsy.html",
-   6
+   3
   ],
   [
    "web/landing/vs-pep.html",
    "web/landing/vs-shotsy.html",
-   4
+   3
   ]
  ],
  "knip": [],

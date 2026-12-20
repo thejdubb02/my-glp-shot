@@ -206,7 +206,7 @@
     const data = await api('/api/admin/users?' + params);
     const tbody = $('#users-body');
     if (!data.users.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="muted center">No users.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="muted center">No users.</td></tr>';
       $('#users-pagination').innerHTML = '';
       return;
     }
@@ -240,6 +240,8 @@
         <td>${fmtDate(u.createdAt)}</td>
         <td>${sourceCell(u)}</td>
         <td>${until}</td>
+        <td>${u.lastSeen ? fmtRelative(u.lastSeen) : '<span class="muted">never</span>'}</td>
+        <td>${u.activeDays30}</td>
         <td>${u.syncUpdatedAt ? fmtRelative(u.syncUpdatedAt) : '<span class="muted">never</span>'}</td>
         <td>${u.activeSessions}</td>
         <td>${stripe}</td>
