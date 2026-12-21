@@ -8,8 +8,8 @@ Rules:
   * sentry_sdk missing -> no-op with a reason.
   * Nothing here may raise.
   * Health data must never reach a report. The server only holds ciphertext, but
-    request bodies, share tokens (a share link opens a user's data) and Smart
-    Import log lines (plaintext the user pasted) could still carry it, so bodies,
+    request bodies and share tokens (a share link opens a user's data) could
+    still carry it, so bodies,
     cookies, query strings, auth headers and breadcrumbs are stripped, and an
     event that cannot be scrubbed is dropped.
   * The DSN embeds a key: never logged, only its presence is.

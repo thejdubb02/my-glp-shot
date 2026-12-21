@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHART = path.join(ROOT, 'node_modules', 'chart.js', 'dist', 'chart.umd.js');
 if (!fs.existsSync(CHART)) {
-  console.log('native-bundle: skipped, run npm ci to test the app bundle');
+  console.log('SKIPPED — run npm ci to test the app bundle');
   process.exit(0);
 }
 let pass = 0; const failures = [];

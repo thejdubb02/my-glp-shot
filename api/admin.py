@@ -249,6 +249,8 @@ def admin_extend_trial(user_id):
     blocked = _live_subscription_block(u)
     if blocked:
         return blocked
+    if u['subscription_status'] == 'lifetime':
+        return err('already_lifetime', 'User has lifetime. A trial would replace it.', 409)
     base = max(now_ts(), u['trial_ends_at'] or 0)
     new_end = base + days * 86400
     db.execute(
@@ -335,7 +337,8 @@ def admin_metrics():
     # MRR estimate: $1.99/mo × monthly subs + $19.99/yr × yearly subs / 12.
     # We don't track plan per-user, so approximate by counting active premium and using yearly avg
     # ($19.99 / 12 = $1.666). This is a rough estimate; the dashboard labels it as such.
-    mrr_estimate_cents = active_premium * 166  # cents/mo
+    # Lifetime users pay nothing monthly.
+    mrr_estimate_cents = (active_premium - by_status['lifetime']) * 166  # cents/mo
     # Sync + share stats also exclude admin-owned rows so totals stay honest.
     sync_stats = db.execute(
         f'''SELECT COUNT(*) AS c, COALESCE(SUM(size), 0) AS bytes

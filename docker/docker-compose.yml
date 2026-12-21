@@ -11,7 +11,7 @@ services:
       - mgs-data:/data
     environment:
       - MGS_DB=/data/api.db
-      - APP_BASE_URL=https://myglpshot.com
+      - APP_BASE_URL=https://app.myglpshot.com
       - MAIL_FROM=My GLP Shot <hello@myglpshot.com>
       # Mount via .env or set explicitly:
       # - RESEND_API_KEY=${RESEND_API_KEY}

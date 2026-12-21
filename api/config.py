@@ -9,7 +9,7 @@ from flask import Flask
 # ---------- Config ----------
 DB_PATH = os.environ.get('MGS_DB', '/data/api.db')
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
-APP_BASE_URL = os.environ.get('APP_BASE_URL', 'https://myglpshot.com')
+APP_BASE_URL = os.environ.get('APP_BASE_URL', 'https://app.myglpshot.com')
 MAIL_FROM = os.environ.get('MAIL_FROM', 'My GLP Shot <hello@myglpshot.com>')
 TRIAL_DAYS = 14
 SESSION_DAYS = 90
