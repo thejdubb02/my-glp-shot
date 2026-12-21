@@ -61,6 +61,8 @@ def billing_checkout():
         return err('unauthorized', 'Not signed in.', 401)
     if not _stripe_ready():
         return err('billing_unavailable', 'Billing is not configured.', 503)
+    if user['subscription_status'] == 'lifetime':
+        return err('already_lifetime', 'Your account already has lifetime Premium.', 409)
     data = request.get_json(silent=True) or {}
     plan = (data.get('plan') or 'yearly').lower()
     price_id = STRIPE_PRICE_YEARLY if plan == 'yearly' else STRIPE_PRICE_MONTHLY
@@ -320,6 +322,23 @@ def _apply_subscription(sub):
     db.commit()
 
 
+def _apply_checkout(obj):
+    """Link the customer to the user via metadata, then refresh the subscription."""
+    meta = obj.get('metadata') or {}
+    uid = meta.get('user_id')
+    cust_id = obj.get('customer')
+    sub_id = obj.get('subscription')
+    if uid and cust_id:
+        get_db().execute(
+            'UPDATE users SET stripe_customer_id = COALESCE(stripe_customer_id, ?) WHERE id = ?',
+            (cust_id, uid),
+        )
+        get_db().commit()
+    if sub_id:
+        sub = stripe.Subscription.retrieve(sub_id, api_key=STRIPE_API_KEY)
+        _apply_subscription(sub)
+
+
 @app.route('/api/stripe/webhook', methods=['POST'])
 def stripe_webhook():
     if not STRIPE_WEBHOOK_SECRET:
@@ -344,20 +363,7 @@ def stripe_webhook():
         return jsonify(received=True, duplicate=True)
     try:
         if et == 'checkout.session.completed':
-            # Link customer to user via metadata, then refresh the subscription.
-            meta = obj.get('metadata') or {}
-            uid = meta.get('user_id')
-            cust_id = obj.get('customer')
-            sub_id = obj.get('subscription')
-            if uid and cust_id:
-                get_db().execute(
-                    'UPDATE users SET stripe_customer_id = COALESCE(stripe_customer_id, ?) WHERE id = ?',
-                    (cust_id, uid),
-                )
-                get_db().commit()
-            if sub_id:
-                sub = stripe.Subscription.retrieve(sub_id, api_key=STRIPE_API_KEY)
-                _apply_subscription(sub)
+            _apply_checkout(obj)
         elif et in ('customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'):
             # Apply Stripe's current view of the subscription, not the snapshot in
             # the event. Events arrive out of order, so a delayed 'updated: active'

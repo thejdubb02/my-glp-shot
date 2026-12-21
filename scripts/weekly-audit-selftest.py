@@ -9,6 +9,7 @@ import io
 import json
 import pathlib
 import sys
+import tempfile
 from unittest import mock
 
 here = pathlib.Path(__file__).parent
@@ -29,6 +30,20 @@ cases = {
     'blank content becomes text': (reply({'choices': [{'message': {'content': ''}}]})[:16], '[empty response]'),
     'no choices becomes text': (reply({'error': 'x'})[:20], '[malformed response]'),
 }
+
+
+def all_models_failed():
+    hist = pathlib.Path(tempfile.mkdtemp())
+    with mock.patch.multiple(audit, HIST=hist, build_digest=lambda: '',
+                             run_openrouter=lambda m, p: '[error 500] x', run_gemini=lambda p: '[error] x'):
+        try:
+            audit.main()
+        except SystemExit:
+            return 'exit'
+    return 'ran on'
+
+
+cases['every model failing stops the audit'] = (all_models_failed(), 'exit')
 failed = [name for name, (got, want) in cases.items() if got != want]
 print(f'{len(cases) - len(failed)} passed, {len(failed)} failed')
 for name in failed:

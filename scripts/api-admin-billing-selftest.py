@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline check: admin grant-lifetime, extend-trial and demote-to-free refuse
 (409) while a user has a live Stripe subscription, and still work without one.
+Lifetime accounts are also kept from extend-trial and checkout, and left out of
+the MRR estimate. The password reset mail links to the host serving reset.html.
 
 Imports api/app.py against a temp SQLite DB with a stub `stripe` module that
 fails on any use, so nothing touches the network. Needs api/requirements.txt:
@@ -9,9 +11,10 @@ fails on any use, so nothing touches the network. Needs api/requirements.txt:
 """
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from apipatch import load_offline_api  # noqa: E402
+from apipatch import load_offline_api, patch  # noqa: E402
 
 api = load_offline_api('mgs-admin-billing-')
 client = api.app.test_client()
@@ -76,6 +79,34 @@ for action, target in ACTIONS.items():
         r = client.post(f'/api/admin/users/{uid}/{action}', headers=HDR, json={'days': 30})
         check(r.status_code == 200, f'{action} allowed for {label} (got {r.status_code})')
         check(status_of(uid) == target, f'{action} set {label} to {target}')
+
+# A lifetime account keeps lifetime: no extend-trial, no second purchase.
+uid = make_user({'subscription_status': 'lifetime'})
+r = client.post(f'/api/admin/users/{uid}/extend-trial', headers=HDR, json={'days': 7})
+check(r.status_code == 409 and status_of(uid) == 'lifetime',
+      f'extend-trial refused for lifetime (got {r.status_code}, {status_of(uid)})')
+patch('require_user', lambda: {'id': uid, 'subscription_status': 'lifetime'})
+patch('_stripe_ready', lambda: True)
+r = client.post('/api/billing/checkout', json={'plan': 'yearly'})
+check(r.status_code == 409, f'checkout refused for lifetime (got {r.status_code})')
+
+
+def mrr():
+    return client.get('/api/admin/metrics', headers=HDR).get_json()['mrrEstimateCents']
+
+
+before = mrr()
+make_user({'subscription_status': 'lifetime', 'email': 'life@mgs-selftest.dev'})  # .test addresses are not counted
+check(mrr() == before, f'a lifetime account adds no monthly revenue ({before} -> {mrr()})')
+
+sent = []
+patch('send_email', lambda _to, _subject, html, _text=None: sent.append(html))
+make_user({'email': 'reset@example.test'})
+client.post('/api/forgot', json={'email': 'reset@example.test'})
+check(sent and 'href="https://app.myglpshot.com/reset.html#token=' in sent[0],
+      'reset mail links to the app host')
+compose = (Path(__file__).parent.parent / 'docker' / 'docker-compose.yml').read_text()
+check('APP_BASE_URL=https://app.myglpshot.com\n' in compose, 'compose sets APP_BASE_URL to the app host')
 
 print(f'\n{len(fails)} failure(s)' if fails else '\nall passed')
 sys.exit(1 if fails else 0)

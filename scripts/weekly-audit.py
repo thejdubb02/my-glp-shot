@@ -182,6 +182,9 @@ def main():
             results[slug] = text
             print(f'[audit] {slug}: {len(text)} chars', file=sys.stderr)
 
+    if all(t.startswith(('[error', '[malformed', '[empty')) for t in results.values()):
+        sys.exit('[audit] every model call failed; no summary written')
+
     # Aggregate findings, dedupe across models
     all_findings = []
     for slug, text in results.items():

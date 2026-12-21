@@ -18,7 +18,6 @@ from helpers import err, require_user
 # a rhythm, not what they take.
 PUSH_MAX_QUEUED = 32          # upcoming reminders one account may have queued
 PUSH_MAX_HORIZON_DAYS = 45    # refuse fire times further out than this
-PUSH_MAX_FAILURES = 5         # consecutive failures before a subscription is dropped
 
 # Reminder copy is server-side so an uploaded string can never become the text of
 # a notification (or a place to smuggle detail into the server's database).
