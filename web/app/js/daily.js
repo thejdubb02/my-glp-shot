@@ -63,8 +63,7 @@ async function renderAppetiteTrend(appetites) {
   if (!appetites || appetites.length === 0) { card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
   const days = 30;
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - (days - 1));
-  const cutoffKey = localISOForInput(cutoff).slice(0, 10);
+  const cutoffKey = dayKeyAgo(days - 1);
   const inWindow = appetites.filter(a => a.date >= cutoffKey);
   const wrap = $('#appetite-trend-bars');
   if (!wrap) return;
@@ -73,8 +72,7 @@ async function renderAppetiteTrend(appetites) {
   const noteByDate = new Map((await getNotesSorted()).map(n => [n.date, n.text]));
   const bars = [];
   for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const key = localISOForInput(d).slice(0, 10);
+    const key = dayKeyAgo(i);
     const v = byDate[key];
     const note = noteByDate.get(key) || '';
     const noteCls = note ? ' has-note' : '';
@@ -165,8 +163,7 @@ async function renderFoodNoiseTrend(entries) {
   if (!entries || entries.length === 0) { card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
   const days = 30;
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - (days - 1));
-  const cutoffKey = localISOForInput(cutoff).slice(0, 10);
+  const cutoffKey = dayKeyAgo(days - 1);
   const inWindow = entries.filter(a => a.date >= cutoffKey);
   const wrap = $('#foodnoise-trend-bars');
   if (!wrap) return;
@@ -175,8 +172,7 @@ async function renderFoodNoiseTrend(entries) {
   const noteByDate = new Map((await getNotesSorted()).map(n => [n.date, n.text]));
   const bars = [];
   for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const key = localISOForInput(d).slice(0, 10);
+    const key = dayKeyAgo(i);
     const v = byDate[key];
     const note = noteByDate.get(key) || '';
     const noteCls = note ? ' has-note' : '';

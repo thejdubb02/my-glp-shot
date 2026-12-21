@@ -211,6 +211,9 @@ async function importData(e) {
     } else {
       const parsed = JSON.parse(text);
       if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON file');
+      // Catch up with the cloud first. Otherwise the push after the restore hits a
+      // version conflict and the older cloud settings replace the restored ones.
+      if (account.user && account.encryptionKey) await accountSyncPush().catch(() => {});
       // A full payload (v8+, or anything carrying a store beyond shots/weights)
       // goes through the same merge the cloud pull uses — it dedupes by uid and
       // content key, never deletes, and knows how to handle notes and symptoms.

@@ -50,11 +50,26 @@ await t('a read during a write cannot leave a stale daily cache', async () => {
   A.eq('mood saved during a read shows afterwards', (await R(`readDailySorted('moods')`)).length, 2);
 });
 
-// ---------- deleting the account releases the device ----------
-await t('deleting the account releases the device', async () => {
-  await R(`claimDevice({ id: 1 })`);
-  R('onAccountDeleted()');
-  A.eq('next account does not erase local data', await R(`claimDevice({ id: 2 })`), false);
+// ---------- after account deletion only the same person keeps the data ----------
+await t('after account deletion only the same person keeps the data', async () => {
+  for (const [email, kept] of [[' Me@Example.com ', 1], ['other@example.com', 0]]) {
+    await R(`claimDevice({ id: 1, email: 'me@example.com' })`);
+    await clear('shots');
+    await R(`onAccountDeleted('me@example.com')`);
+    await R(`withStore('shots','readwrite',(o)=>o.add({ uid: 'mine', when: '${daysAgo(1)}', dose: 5 }))`);
+    await R(`claimDevice({ id: 2, email: '${email}' })`);
+    A.eq(`local shots after sign-up by ${email.trim()}`, (await R(`dbAll('shots')`)).length, kept);
+    R(`localStorage.removeItem('mgs_device_owner')`);
+  }
+});
+
+// ---------- merges also wait for other tabs ----------
+await t('merges also wait for other tabs', async () => {
+  let lock = null;
+  sandbox.navigator.locks = { request: async (name, fn) => { lock = name; return fn(); } };
+  await R('applyPulledPayload({ version: 12, shots: [] })');
+  delete sandbox.navigator.locks;
+  A.eq('merge holds a cross-tab lock', lock, 'mgs-apply-payload');
 });
 
 // ---------- shot time is read in the chosen timezone ----------
@@ -202,6 +217,55 @@ await t('static assets', async () => {
   A.check('privacy description drops the removed AI parser', !/<meta[^>]*AI parser/i.test(read('landing/privacy.html')));
   const loading = read('app/index.html').split('\n').filter(l => !l.includes('<option')).join('\n');
   A.check('app page has no ellipsis characters', !loading.includes('\u2026'));
+});
+
+// ---------- a restored setting survives a version conflict ----------
+await t('a restored setting survives a version conflict', async () => {
+  await R(`(async () => {
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    var cloud = null, version = 0;
+    var bumpVersion = () => { version = 'pushed-by-another-device'; };
+    globalThis.__bump = bumpVersion;
+    accountFetch = async (path, opts = {}) => {
+      if (opts.method === 'PUT') {
+        const body = JSON.parse(opts.body);
+        if (cloud && body.baseUpdatedAt !== version) return { ok: false, status: 409 };
+        cloud = body; version = Number.isInteger(version) ? version + 1 : 1;
+        return { ok: true, status: 200, json: async () => ({ updatedAt: version }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ exists: true, iv: cloud.iv, ciphertext: cloud.ciphertext, updatedAt: version }) };
+    };
+    account = { user: { id: 1 }, encryptionKey: key };
+    settings.goalWeight = 180; settings.syncLastUpdatedAt = null;
+    await accountSyncPush();
+  })()`);
+  R('__bump()');
+  sandbox.__ev = { target: { files: [{ name: 'b.json', text: async () => JSON.stringify({ version: 12, shots: [], settings: { goalWeight: 150 } }) }], value: 'b.json' } };
+  await R('importData(__ev)');
+  await R('accountSyncPush()');
+  A.eq('restored goal weight is kept', R('settings.goalWeight'), 150);
+  R('account = { user: null, encryptionKey: null }');
+});
+
+// ---------- trend bars keep every day across a clock change ----------
+await t('trend bars keep every day across a clock change', async () => {
+  const deviceTz = process.env.TZ;
+  process.env.TZ = 'UTC';
+  set({ timezone: 'America/New_York' });
+  R(`var __RealDate = Date; Date = class extends __RealDate {
+    constructor(...a) { super(...(a.length ? a : ['2026-03-09T04:30:00Z'])); }
+    static now() { return __RealDate.parse('2026-03-09T04:30:00Z'); }
+  }`);
+  try {
+    for (const [fn, wrap] of [['renderAppetiteTrend', '#appetite-trend-bars'], ['renderFoodNoiseTrend', '#foodnoise-trend-bars'], ['renderMoodTrend', '#mood-trend-bars']]) {
+      await R(`${fn}([{ date: '2026-03-08', value: 2 }])`);
+      A.check(`${fn} shows the clock change day`, /data-date="2026-03-08"/.test(nodeFor(wrap).innerHTML));
+    }
+  } finally {
+    R('Date = __RealDate');
+    process.env.TZ = deviceTz;
+    set({ timezone: null });
+  }
 });
 
 A.report();

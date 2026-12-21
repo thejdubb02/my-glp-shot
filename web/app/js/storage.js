@@ -267,6 +267,9 @@ const todayISODate = () => {
   const p = _tzParts(new Date(), getUserTz());
   return `${p.year}-${p.month}-${p.day}`;
 };
+// Calendar days back from today. Stepping a Date by device days skips a day when
+// the chosen timezone changes clocks and the device zone does not.
+const dayKeyAgo = (n) => new Date(Date.parse(todayISODate() + 'T00:00:00Z') - n * 86400000).toISOString().slice(0, 10);
 // Wall-clock time {YYYY-MM-DD, HH, MM} in a given IANA TZ → UTC Date.
 // Tries the offsets in force a day either side. A repeated fall-back time takes
 // the first occurrence; a spring-forward gap time uses the offset before the
