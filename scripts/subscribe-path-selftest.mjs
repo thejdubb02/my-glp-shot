@@ -154,10 +154,20 @@ A.check('trial confirm button does not say "Start free trial"',
 setUser({ subscriptionStatus: 'free', isPremium: false });
 refreshUpgradeCopy();
 A.check('free-tier CTA says upgrade', /Upgrade/i.test(cta.textContent), cta.textContent);
-A.check('free-tier dialog still offers the 14-day trial',
-  /14-day free trial/i.test(sub.textContent), sub.textContent);
-A.check('free-tier confirm button starts the trial',
-  /start free trial/i.test(confirm.textContent), confirm.textContent);
+// api/billing.py _has_used_trial: a 'free' account is billed today, so the copy must say so.
+A.check('free-tier dialog promises no second trial',
+  /billed today/i.test(sub.textContent) && !/free trial/i.test(sub.textContent), sub.textContent);
+A.check('free-tier confirm button says subscribe',
+  /^Subscribe/.test(confirm.textContent), confirm.textContent);
+
+setUser({ subscriptionStatus: 'trial', isPremium: false, trialEndsAt: inDays(-2) });
+refreshUpgradeCopy();
+A.check('expired trial is told it is billed today', /billed today/i.test(sub.textContent), sub.textContent);
+
+setUser(null);
+refreshUpgradeCopy();
+A.check('signed-out visitor is offered the 14-day trial', /14-day free trial/i.test(sub.textContent), sub.textContent);
+A.check('signed-out confirm button starts the trial', /start free trial/i.test(confirm.textContent), confirm.textContent);
 
 // ---------- source guards ----------
 // These catch the regression at the exact line that caused it, which the runtime

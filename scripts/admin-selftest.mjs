@@ -29,10 +29,12 @@ const user = (o) => ({ id: 1, email: 'a@example.com', subscriptionStatus: 'free'
   trialEndsAt: null, premiumUntil: null, syncUpdatedAt: null, activeSessions: 0, hasStripeCustomer: false, ...o });
 let users = [];
 let total = 0;
+let metrics = null;
 const calls = [];
 const fetchStub = async (url, opts) => {
   calls.push({ url, auth: opts.headers.Authorization });
   if (url.startsWith('/api/admin/users')) return { ok: true, status: 200, json: async () => ({ users, total, offset: 0 }) };
+  if (url === '/api/admin/metrics' && metrics) return { ok: true, status: 200, json: async () => metrics };
   return { ok: true, status: 200, json: async () => ({}) };
 };
 const store = new Map();
@@ -100,5 +102,13 @@ await rows();
 const last = calls[calls.length - 1].url;
 A.check('search is trimmed and sent', /q=bob(&|$)/.test(last), last);
 A.check('status filter is sent', /status=trial/.test(last), last);
+
+// ---- status bars carry no inline style: the admin CSP (style-src 'self') drops it
+metrics = { totals: {}, signupCurveWeekly: [], stripeEventCurveDaily: [], byStatus: { premium: 1, free: 3 } };
+await handlers.get('#refresh-btn:click')();
+await new Promise((r) => setImmediate(r));
+const bars = nodeFor('#status-chart').innerHTML;
+A.check('status bars render', /data-pct="75"/.test(bars), bars);
+A.check('status bars use no style attribute', bars.length > 0 && !/style=/.test(bars), bars);
 
 A.report();

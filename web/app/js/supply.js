@@ -4,10 +4,9 @@
 // ----- Supply tracking (premium) -----
 // 'supplies' store is now created in openDB()'s onupgradeneeded at DB_VERSION=3.
 // This shim is kept as a no-op so the rest of the supply code can call it without changes.
-async function ensureStore(_name, _opts) { await openDB(); }
 
 async function getSupplies() {
-  await ensureStore('supplies');
+  await openDB();
   const all = await new Promise((res) => {
     openDB().then(db => {
       const t = db.transaction('supplies', 'readonly');
@@ -20,7 +19,7 @@ async function getSupplies() {
 }
 
 async function saveSupply(s) {
-  await ensureStore('supplies');
+  await openDB();
   // Through dbPut, not a raw put: a raw put skipped uid assignment, so these
   // rows could only be matched across devices by content.
   return dbPut('supplies', s);
@@ -70,11 +69,12 @@ async function renderSupplies(shots) {
   list.innerHTML = supplies.map(s => {
     const use = usage.get(s.id) || { usedMg: 0, lastDose: null };
     const today = new Date(); today.setHours(0,0,0,0);
-    const exp = s.expires_at ? new Date(s.expires_at) : null;
-    const daysToExpire = exp ? Math.floor((exp - today) / 86400000) : null;
+    // A date-only string parses as UTC midnight, which is the day before west of UTC.
+    const exp = s.expires_at ? new Date(s.expires_at.slice(0, 10) + 'T00:00:00') : null;
+    const daysToExpire = exp ? Math.round((exp - today) / 86400000) : null;
     const perDose = use.lastDose || parseFloat(settings.defaultDose) || null;
     const remaining = Math.max(0, (s.total_mg || 0) - use.usedMg);
-    const dosesLeft = (perDose && s.total_mg) ? Math.floor(remaining / perDose) : null;
+    const dosesLeft = (perDose && s.total_mg) ? Math.floor(remaining / perDose + 1e-9) : null;
     const pctUsed = s.total_mg ? Math.min(100, (use.usedMg / s.total_mg) * 100) : 0;
     let cls = '';
     if (daysToExpire != null) {
@@ -109,7 +109,7 @@ function updateSupplyReadout() {
   if (Number.isFinite(ml) && ml > 0) parts.push(`${+(mg / ml).toFixed(3)} mg/mL`);
   const dose = parseFloat(settings.defaultDose);
   if (Number.isFinite(dose) && dose > 0 && dose <= mg) {
-    const n = Math.floor(mg / dose);
+    const n = Math.floor(mg / dose + 1e-9);
     parts.push(`about ${n} dose${n === 1 ? '' : 's'} at your ${dose} mg dose`);
   }
   el.textContent = parts.length ? `Reads as: ${parts.join(' · ')}` : '';

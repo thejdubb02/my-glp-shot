@@ -3,7 +3,7 @@
 
 // ----- Body measurements (premium) -----
 async function getMeasurements() {
-  await ensureStore('measurements');
+  await openDB();
   return new Promise((res) => {
     openDB().then(db => {
       const t = db.transaction('measurements', 'readonly');
@@ -15,7 +15,7 @@ async function getMeasurements() {
 }
 
 async function saveMeasurement(m) {
-  await ensureStore('measurements');
+  await openDB();
   // Through dbPut, not a raw put: a raw put skipped uid assignment, so these
   // rows could only be matched across devices by content.
   return dbPut('measurements', m);

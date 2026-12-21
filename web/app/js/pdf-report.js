@@ -136,10 +136,12 @@ async function runPdfExport(opts) {
     </tbody></table>` : ''}
 
     <p class="meta">This report is for personal/clinical reference. Not medical advice.</p>
-    <script>window.print()</script>
     </body></html>`;
   w.document.write(html);
   w.document.close();
+  // Not an inline script: the report inherits the app's CSP, which blocks them.
+  w.focus();
+  w.print();
 }
 
 async function createShareLink(label, opts) {

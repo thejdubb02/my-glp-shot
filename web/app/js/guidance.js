@@ -273,10 +273,10 @@ async function evaluateGuidanceTriggers() {
     } else if (lateHours > 48) {
       target = 'missed_gt48h';
       label = `Past 48 hours late — questions to ask before injecting again`;
-    } else if (shots.length >= 2 && shots[0].dose > shots[1].dose) {
+    } else if (shots.length >= 2 && shots[0].dose > shots[1].dose
+        && Date.now() - new Date(shots[0].when).getTime() <= 3 * 86400000) {
       // Most recent shot is a dose increase — show only for ~3 days post-shot.
-      const sinceShotDays = (Date.now() - new Date(shots[0].when).getTime()) / 86400000;
-      if (sinceShotDays <= 3) { target = 'dose_increase'; label = 'Just bumped up — what to expect this cycle'; }
+      target = 'dose_increase'; label = 'Just bumped up — what to expect this cycle';
     } else {
       // Severe side-effects on >=2 separate days across the last 3 shots' span.
       // Counts standalone symptom days too — severe nausea on a rest day is the
@@ -344,6 +344,7 @@ async function renderMedChanges() {
 function setupMedChangeUI() {
   $('#medchange-log-btn')?.addEventListener('click', async () => {
     const dt = prompt('When did the change happen? (YYYY-MM-DD, blank = today)', '');
+    if (dt === null) return;
     const when = (dt || todayISODate()) + 'T00:00:00';
     const entry = {
       when: new Date(when).toISOString(),

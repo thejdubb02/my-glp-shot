@@ -153,9 +153,11 @@
       .map(s => {
         const v = byStatus[s];
         const pct = (v / total) * 100;
-        return `<div class="status-bar ${s}"><span>${s}</span><div><div class="status-bar-fill" style="width:${pct}%"></div></div><span class="muted">${v}</span></div>`;
+        return `<div class="status-bar ${s}"><span>${s}</span><div><div class="status-bar-fill" data-pct="${pct}"></div></div><span class="muted">${v}</span></div>`;
       }).join('');
     $('#status-chart').innerHTML = html || '<p class="muted small">No users yet.</p>';
+    // Set from script: the CSP drops style="" attributes, not CSSOM writes.
+    $('#status-chart').querySelectorAll('.status-bar-fill').forEach((el) => { el.style.width = el.dataset.pct + '%'; });
   }
 
   // ---------- Loaders ----------

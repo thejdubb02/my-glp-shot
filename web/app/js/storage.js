@@ -109,7 +109,8 @@ async function readDailySorted(store) {
 }
 
 async function withStore(store, mode, fn) {
-  if (mode === 'readwrite' && DAILY_CACHED.has(store)) _dailyCache.delete(store);
+  const drop = () => { if (mode === 'readwrite' && DAILY_CACHED.has(store)) _dailyCache.delete(store); };
+  drop();
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const t = db.transaction(store, mode);
@@ -120,7 +121,8 @@ async function withStore(store, mode, fn) {
       req.onsuccess = () => { result = req.result; };
       req.onerror = () => reject(req.error);
     }
-    t.oncomplete = () => resolve(result);
+    // Again on commit: a read made during the write caches the old rows.
+    t.oncomplete = () => { drop(); resolve(result); };
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   });
@@ -278,6 +280,11 @@ function zonedWallToUtc(tz, ymd, hh, mm) {
   const before = off(want - 86400000), after = off(want + 86400000);
   const fits = [before, after].filter(o => off(want - o) === o).map(o => want - o);
   return new Date(fits.length ? Math.min(...fits) : want - before);
+}
+// The shot form is filled by localISOForInput (the chosen zone), so read it back there.
+function zonedInputToDate(str) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(str || '');
+  return m ? zonedWallToUtc(getUserTz(), m[1], Number(m[2]), Number(m[3])) : new Date(NaN);
 }
 // Next UTC instant when wall-clock in user TZ equals HH:MM. Returns Date in future.
 function nextDailyTriggerAt(hhmm) {

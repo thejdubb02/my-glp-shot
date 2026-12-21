@@ -57,10 +57,6 @@ function setupInstallBanner() {
   }
 
   // Wire dialog buttons.
-  $('#install-dismiss').addEventListener('click', () => {
-    localStorage.setItem('installDismissedAt', String(Date.now()));
-    $('#install-dialog').close();
-  });
   $('#install-android-btn').addEventListener('click', async () => {
     if (!deferredInstallPrompt) {
       // Fallback: tell user to use the menu.
@@ -73,14 +69,6 @@ function setupInstallBanner() {
     deferredInstallPrompt = null;
     if (outcome === 'accepted') $('#install-dialog').close();
   });
-  $('#show-install-prompt').addEventListener('click', () => {
-    if (isStandalone()) {
-      alert('Already installed! 🎉');
-      return;
-    }
-    showInstallDialog();
-  });
-
 }
 
 // Auto-show install dialog once per 7 days, after sign-in. Called from onAccountChanged.

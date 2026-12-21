@@ -293,7 +293,6 @@ function setupWeightRangeButtons() {
 }
 
 // Body sex toggle removed 2026-05-03 — only the male silhouette is anatomically right; female version was deferred.
-function setupBodyToggle() { /* no-op */ }
 
 async function renderLevelChart(shots) {
   const ctx = $('#level-chart');

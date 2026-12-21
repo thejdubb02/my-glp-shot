@@ -415,8 +415,11 @@ async function computeUpcomingReminders(shotsOnly) {
     }
   }
 
-  out.sort((a, b) => a.fireAt - b.fireAt);
-  return out.slice(0, PUSH_MAX_QUEUED);
+  // Shot reminders first, then as many daily ones as fit: daily reminders fill
+  // the queue within days and would push every later shot reminder out.
+  const byTime = (a, b) => a.fireAt - b.fireAt;
+  out.sort((a, b) => (b.kind === 'shot') - (a.kind === 'shot') || byTime(a, b));
+  return out.slice(0, PUSH_MAX_QUEUED).sort(byTime);
 }
 
 async function syncPushSchedule() {

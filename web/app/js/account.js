@@ -223,6 +223,9 @@ function trialEndDateText() {
 // or converting a trial that is already counting down.
 function refreshUpgradeCopy() {
   const trial = isOnTrial();
+  // One trial per account, started at signup. The server bills a returning user today.
+  const u = account.user;
+  const used = !trial && !!(u && (u.trialEndsAt || ['premium', 'lifetime', 'free'].includes(u.subscriptionStatus)));
   const cta = document.getElementById('upgrade-cta');
   if (cta) cta.textContent = trial ? '\u2b50 Subscribe to keep Premium' : '\u2b50 Upgrade to Premium';
   const hero = document.getElementById('premium-hero-upgrade');
@@ -240,10 +243,12 @@ function refreshUpgradeCopy() {
       ? (trialEndsWithin48h()
           ? 'Billed today (your trial ends within 48 hours) \u00b7 cancel anytime \u00b7 no Apple/Google fee'
           : `You keep the rest of your trial, first charge ${trialEndDateText()} \u00b7 cancel anytime \u00b7 no Apple/Google fee`)
-      : '14-day free trial \u00b7 cancel anytime \u00b7 no Apple/Google fee';
+      : used
+        ? 'Billed today \u00b7 cancel anytime \u00b7 no Apple/Google fee'
+        : '14-day free trial \u00b7 cancel anytime \u00b7 no Apple/Google fee';
   }
   const confirm = document.getElementById('upgrade-confirm');
-  if (confirm && !confirm.disabled) confirm.textContent = trial ? 'Subscribe \u2192' : 'Start free trial \u2192';
+  if (confirm && !confirm.disabled) confirm.textContent = trial || used ? 'Subscribe \u2192' : 'Start free trial \u2192';
 }
 
 // Persist the derived AES encryption key (NOT the password) for session restore.
@@ -290,6 +295,13 @@ async function claimDevice(user) {
   if (switched) await eraseLocalData();
   try { localStorage.setItem(DEVICE_OWNER_KEY, id); } catch (_) {}
   return switched;
+}
+// The account is gone and this data stays on the device, so nobody owns it now.
+// Keeping the old owner would erase it at the next sign-up.
+function onAccountDeleted() {
+  clearRememberedSignIn();
+  forgetCachedAccountUser();
+  try { localStorage.removeItem(DEVICE_OWNER_KEY); } catch (_) {}
 }
 async function eraseLocalData() {
   resetSyncPush();
