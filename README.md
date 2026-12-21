@@ -31,7 +31,7 @@ offline, with optional end-to-end encrypted cloud sync and an Android build.
 web/       app (web/app), landing site (web/landing) and admin page (web/admin)
 api/       Flask and SQLite backend
 android/   Capacitor shell for the Android app
-docker/    Dockerfile and docker-compose.yml
+docker/    docker-compose.yml (the Dockerfile is in api/)
 deploy/    nginx configuration
 scripts/   tests and admin tools
 docs/      internal notes and specs

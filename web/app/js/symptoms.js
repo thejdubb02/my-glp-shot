@@ -285,7 +285,6 @@ async function renderMoodTrend(moods) {
   if (!moods || moods.length === 0) { card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
   const days = 30;
-  const today = new Date();
   const byDate = new Map(moods.map(m => [m.date, m.value]));
   // A low bar on its own invites the wrong conclusion. Where the user wrote down
   // what was going on that day, mark the bar and put the note in the tooltip, so
@@ -294,9 +293,7 @@ async function renderMoodTrend(moods) {
   const bars = [];
   let sum = 0, count = 0;
   for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const iso = localISOForInput(d).slice(0, 10);
+    const iso = dayKeyAgo(i);
     const v = byDate.get(iso);
     if (v != null) { sum += v; count++; }
     bars.push({ iso, v, note: noteByDate.get(iso) || '' });

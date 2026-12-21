@@ -601,8 +601,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           const j = await r.json().catch(() => ({}));
           throw new Error(j.message || `Failed (${r.status})`);
         }
-        onAccountDeleted();
-        alert('Account deleted. Local data on this device is still here — use "Erase all data on this device" to wipe it too.');
+        await onAccountDeleted(account.user.email);
+        alert('Account deleted. Local data on this device is still here and stays if you sign up again with the same email. A different account signing in erases it. Use "Erase all data on this device" to wipe it now.');
         account = { user: null, encryptionKey: null };
         resetSyncPush();
         await onAccountChanged();

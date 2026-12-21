@@ -267,7 +267,8 @@ async function mergeNotes(incoming) {
 // Merges run one at a time: two at once each miss the other's rows and add them twice.
 let _applyChain = Promise.resolve();
 function applyPulledPayload(payload, opts) {
-  const run = _applyChain.then(() => applyPulledPayloadNow(payload, opts));
+  const merge = () => applyPulledPayloadNow(payload, opts);
+  const run = _applyChain.then(() => navigator.locks ? navigator.locks.request('mgs-apply-payload', merge) : merge());
   _applyChain = run.catch(() => {});
   return run;
 }
