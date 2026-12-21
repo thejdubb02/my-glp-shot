@@ -54,13 +54,20 @@ await t('a read during a write cannot leave a stale daily cache', async () => {
 await t('merges also wait for other tabs', async () => {
   await clear('shots');
   const rows = async () => (await R(`dbAll('shots')`)).length;
-  let lock = null, before, after;
-  sandbox.navigator.locks = { request: async (name, fn) => { lock = name; before = await rows(); await fn(); after = await rows(); } };
+  let lock = null, release;
+  // Another tab holds the lock until release() is called.
+  const held = new Promise((r) => { release = r; });
+  sandbox.navigator.locks = { request: async (name, fn) => { lock = name; await held; return fn(); } };
   sandbox.__p = { shots: [{ uid: 'locked-shot', when: daysAgo(2), dose: 5 }] };
-  await R('applyPulledPayload(__p)');
+  const merge = R('applyPulledPayload(__p)');
+  await new Promise((r) => setTimeout(r, 100));
+  const whileHeld = await rows();
+  release();
+  await merge;
   delete sandbox.navigator.locks;
   A.eq('merge holds a cross-tab lock', lock, 'mgs-apply-payload');
-  A.eq('rows are written while the lock is held', `${before}:${after}`, '0:1');
+  A.eq('nothing is written while another tab holds the lock', whileHeld, 0);
+  A.eq('the merge runs once the lock is free', await rows(), 1);
 });
 
 // ---------- shot time is read in the chosen timezone ----------
@@ -214,8 +221,8 @@ await t('static assets', async () => {
 await t('a restored setting survives a version conflict', async () => {
   await R(`(async () => {
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    var cloud = null, version = 0;
-    var bumpVersion = () => { version = 'pushed-by-another-device'; };
+    var cloud = null, version = 0, others = 0;
+    var bumpVersion = () => { version = 'other-device-' + (++others); };
     globalThis.__bump = bumpVersion;
     globalThis.__calls = 0;
     accountFetch = async (path, opts = {}) => {
