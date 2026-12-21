@@ -39,7 +39,7 @@ A.check('192 vs 92 is a typo', call('weightLooksLikeTypo(192, 92)') === true);
 A.check('jump up is flagged too', call('weightLooksLikeTypo(150, 250)') === true);
 
 // ---------- edit keeps identity ----------
-await call(`ensureStore(STORES.weights)`);
+await call('openDB()');
 await call(`withStore(STORES.weights, 'readwrite', s => s.clear())`);
 const id = await call(`dbAdd(STORES.weights, { value: 150, unit: 'lb', date: '2026-10-06' })`);
 const before = await call(`dbGet(STORES.weights, ${id})`);

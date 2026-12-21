@@ -23,7 +23,7 @@ const { R } = await loadApp({ domMode: 'stub' });
 const call = (expr) => R(expr);
 
 const all = (store) => call(`dbAll(${JSON.stringify(store)})`);
-const clear = async (store) => { await call(`ensureStore(${JSON.stringify(store)})`); await call(`withStore(${JSON.stringify(store)}, 'readwrite', s => s.clear())`); };
+const clear = async (store) => { await call('openDB()'); await call(`withStore(${JSON.stringify(store)}, 'readwrite', s => s.clear())`); };
 const merge = (store, rows) => call(`mergeStore(${JSON.stringify(store)}, ${JSON.stringify(rows)}, CONTENT_KEYS[${JSON.stringify(store)}])`);
 
 // ---------- 1. distinct rows in every store survive a restore ----------

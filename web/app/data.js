@@ -28,7 +28,7 @@ const DB_NAME = 'shotclock';
 //   asked for something the app had nowhere to put.
 const DB_VERSION = 12;  // 12: tombstones store, so deletions sync
 
-const APP_VERSION = '0.67.31';
+const APP_VERSION = '0.67.32';
 
 const STORES = { shots: 'shots', weights: 'weights', settings: 'settings', moods: 'moods', supplies: 'supplies' };
 
@@ -78,7 +78,7 @@ const INFO_TOPICS = {
       const start = settings.startWeight ?? (rows[0] && rows[0].lb);
       const latest = rows.length ? rows[rows.length - 1].lb : null;
       const lost = (start != null && latest != null) ? (start - latest) : null;
-      const firstShot = shots.length ? new Date(shots[0].when) : null;
+      const firstShot = shots.length ? new Date(shots[shots.length - 1].when) : null;
       const weeks = firstShot ? Math.floor((Date.now() - firstShot.getTime()) / (7 * 86400000)) : 0;
       let yourLine = '<p><strong>For you right now:</strong> ';
       if (start != null && latest != null) yourLine += `you've gone from <strong>${fmtWeight(start)}</strong> to <strong>${fmtWeight(latest)}</strong> = <strong>${fmtWeight(Math.abs(lost))} ${lost > 0 ? 'lost' : 'gained'}</strong>`;
@@ -250,7 +250,7 @@ const INFO_TOPICS = {
       const cutoff = Date.now() - 28 * 86400000;
       const inWindow = weights.filter(w => new Date(w.date).getTime() >= cutoff);
       let yourLine = '';
-      if (inWindow.length >= 2) {
+      if (inWindow.length >= 4) {
         const rows = weightsInLb(inWindow);
         const deltaLb = rows.length >= 2 ? rows[rows.length - 1].lb - rows[0].lb : 0;
         yourLine = `<p><strong>For you right now:</strong> ${inWindow.length} weight entries in the last 28 days, total change <strong>${fmtWeightDelta(deltaLb)}</strong>. ${Math.abs(deltaLb) < 1 ? '⚠️ This would currently flag as a plateau.' : 'No plateau — keep going.'}</p>`;

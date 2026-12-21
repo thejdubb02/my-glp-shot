@@ -153,7 +153,9 @@ function sanitizeSettings(raw) {
   for (const [k, def] of Object.entries(DEFAULT_SETTINGS)) {
     if (SYNC_KEYS.has(k) || !(k in raw)) continue;
     const v = raw[k];
-    if (typeof def === 'number') { const n = safeNum(v); if (n != null) out[k] = n; }
+    // These default to null, so the type of the default says nothing about them.
+    if (def === null) { const n = sanitizeNullSetting(k, v); if (n != null) out[k] = n; }
+    else if (typeof def === 'number') { const n = safeNum(v); if (n != null) out[k] = n; }
     else if (typeof def === 'boolean') { if (typeof v === 'boolean') out[k] = v; }
     else if (typeof def === 'string') out[k] = safeText(v, 200);
     else if (Array.isArray(def) && Array.isArray(v)) out[k] = v.slice(0, 50);
@@ -161,6 +163,14 @@ function sanitizeSettings(raw) {
     else if (def && typeof def === 'object' && v && typeof v === 'object') out[k] = v;
   }
   return out;
+}
+
+function sanitizeNullSetting(k, v) {
+  if (k === 'startWeight' || k === 'goalWeight') { const n = safeNum(v); return n > 0 ? n : null; }
+  if (typeof v !== 'string' || v.length > 100) return null;
+  if (k === 'lastBackup') return isNaN(Date.parse(v)) ? null : new Date(v).toISOString();
+  if (k === 'timezone') { try { new Intl.DateTimeFormat('en-US', { timeZone: v }); return v; } catch (_) { return null; } }
+  return null;
 }
 
 // dailyReminders was the one nested object passed through untouched, and its
@@ -176,6 +186,18 @@ function sanitizeDailyReminders(v) {
     out[r.key] = { enabled: e.enabled === true, time };
   }
   return out;
+}
+
+async function rerenderAfterImport() {
+  applySettingsToInputs();
+  await renderShots();
+  await renderWeights();
+  await refreshDailyCards();
+  await renderSupplies(await getShotsSorted());
+  await renderMeasurements();
+  await renderLabs();
+  await renderCost(await getWeightsSorted());
+  await renderMedChanges();
 }
 
 async function importData(e) {
@@ -201,6 +223,8 @@ async function importData(e) {
         const body = parts.length ? parts.join('\n  • ') : 'nothing recognisable';
         if (!confirm(`Restore this backup?\n\n  • ${body}\n\nThis MERGES with what's already here — nothing is deleted.`)) return;
         await applyPulledPayload(parsed);
+        await markSyncDirty();
+        await rerenderAfterImport();
         // Deliberately not a record count: only the auto-increment stores report
         // merge stats, so a total would silently omit the date-keyed ones (moods,
         // appetites, food noise, symptoms) and understate what was restored.
@@ -219,6 +243,7 @@ async function importData(e) {
           await saveSettings();
           applySettingsToInputs();
         }
+        await markSyncDirty();
         await renderShots();
         await renderWeights();
         alert(`Imported ${shotStats.added} shots and ${weightStats.added} weight entries.`);
@@ -226,8 +251,10 @@ async function importData(e) {
     }
   } catch (err) {
     alert('Import failed: ' + err.message);
+  } finally {
+    // Also on a cancelled confirm, so the same file can be picked again.
+    e.target.value = '';
   }
-  e.target.value = '';
 }
 
 // ---------- Shotsy CSV import ----------

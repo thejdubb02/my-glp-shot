@@ -264,8 +264,16 @@ async function mergeNotes(incoming) {
   return stats;
 }
 
+// Merges run one at a time: two at once each miss the other's rows and add them twice.
+let _applyChain = Promise.resolve();
+function applyPulledPayload(payload, opts) {
+  const run = _applyChain.then(() => applyPulledPayloadNow(payload, opts));
+  _applyChain = run.catch(() => {});
+  return run;
+}
+
 // opts.cloud: this is the account's own cloud copy, not a file or legacy restore.
-async function applyPulledPayload(payload, opts) {
+async function applyPulledPayloadNow(payload, opts) {
   // Refuse newer payloads we can't safely interpret — avoids silent data loss
   // if a stale client pulls a blob written by a future schema.
   const SUPPORTED_PAYLOAD_VERSION = 12;

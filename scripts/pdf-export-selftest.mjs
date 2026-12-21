@@ -14,7 +14,8 @@ const dateOnly = (daysAgo) => iso(daysAgo).slice(0, 10);
 // Capture what the app writes to the print window.
 let written = null;
 let alerts = [];
-sandbox.open = () => ({ document: { write(h) { written = h; }, close() {} } });
+let prints = 0;
+sandbox.open = () => ({ document: { write(h) { written = h; }, close() {} }, focus() {}, print() { prints++; } });
 sandbox.alert = (m) => alerts.push(m);
 const run = async (opts) => { written = null; await R(`runPdfExport(${JSON.stringify(opts)})`); return written; };
 
@@ -34,7 +35,8 @@ A.check('shot beyond the range is left out', !/Ancient site/.test(html));
 A.check('shot count reflects the range', /<strong>1<\/strong><span>shots<\/span>/.test(html));
 A.check('weight section present', /<h2>Weight<\/h2>/.test(html) && /190 lb/.test(html));
 A.check('free text is escaped', /&lt;b&gt;recent&lt;\/b&gt;/.test(html) && !/<b>recent<\/b>/.test(html));
-A.check('page asks the browser to print', /window\.print\(\)/.test(html));
+// An inline <script> never runs: the report window inherits the app's CSP.
+A.check('page asks the browser to print', prints === 1 && !/<script/i.test(html));
 
 // ---- range
 html = await run({ range: 'all', sections: ['shots'] });

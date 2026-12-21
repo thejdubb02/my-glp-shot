@@ -44,7 +44,7 @@ await R(`(async () => {
     return res(200, { updatedAt: __s.cloud.updatedAt });
   };
   // Device A: last saw version 3, then logged its own supply offline.
-  await ensureStore('supplies');
+  await openDB();
   await withStore('supplies', 'readwrite', (s) => s.clear());
   await dbPut('supplies', { type: 'vial', total_mg: 30, opened_at: '2026-10-02', expires_at: '2026-11-02', uid: 'aaaaaaaa-1' });
   settings.syncLastUpdatedAt = 3;

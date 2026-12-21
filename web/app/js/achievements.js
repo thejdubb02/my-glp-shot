@@ -88,7 +88,7 @@ async function renderBadges(shots, weights) {
   });
   const collapsed = !_badgesExpanded && ordered.length > 6;
   const visible = collapsed ? ordered.slice(0, 6) : ordered;
-  const cards = visible.map(a => `<button type="button" class="badge-tile" data-badge-id="${a.id}" aria-label="Share ${escapeHTML(badgeLabel(a))}"><img class="badge-tile-art" src="icons/achievements/${a.id}.webp" alt="" loading="lazy" onerror="this.style.display='none'"><span class="badge-tile-label">${escapeHTML(badgeLabel(a))}</span></button>`).join('');
+  const cards = visible.map(a => `<button type="button" class="badge-tile" data-badge-id="${a.id}" aria-label="Share ${escapeHTML(badgeLabel(a))}"><img class="badge-tile-art" src="icons/achievements/${a.id}.webp" alt="" loading="lazy"><span class="badge-tile-label">${escapeHTML(badgeLabel(a))}</span></button>`).join('');
   const toggleBtn = ordered.length > 6
     ? `<button type="button" id="badges-toggle" class="btn-ghost badges-toggle">${_badgesExpanded ? 'Show fewer' : `Show all (${ordered.length})`}</button>`
     : '';

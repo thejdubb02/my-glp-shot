@@ -15,7 +15,7 @@ const LAB_LABELS = {
 };
 
 async function getLabs() {
-  await ensureStore('labs');
+  await openDB();
   return new Promise((res) => {
     openDB().then(db => {
       const t = db.transaction('labs', 'readonly');
@@ -27,7 +27,7 @@ async function getLabs() {
 }
 
 async function saveLab(l) {
-  await ensureStore('labs');
+  await openDB();
   // Through dbPut, not a raw put: a raw put skipped uid assignment, so these
   // rows could only be matched across devices by content.
   return dbPut('labs', l);

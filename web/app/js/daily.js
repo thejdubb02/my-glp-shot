@@ -16,7 +16,6 @@ async function saveMood(date, value) {
 
 // ---------- Appetite store (daily) ----------
 const APPETITE_LABELS = { 1: 'No appetite', 2: 'Low', 3: 'Normal', 4: 'Hungry', 5: 'Ravenous' };
-const APPETITE_EMOJIS = { 1: '🚫', 2: '🤏', 3: '🍽️', 4: '😋', 5: '😅' };
 async function getAppetitesSorted() {
   return readDailySorted('appetites');
 }
@@ -65,7 +64,7 @@ async function renderAppetiteTrend(appetites) {
   card.classList.remove('hidden');
   const days = 30;
   const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - (days - 1));
-  const cutoffKey = cutoff.toISOString().slice(0, 10);
+  const cutoffKey = localISOForInput(cutoff).slice(0, 10);
   const inWindow = appetites.filter(a => a.date >= cutoffKey);
   const wrap = $('#appetite-trend-bars');
   if (!wrap) return;
@@ -75,7 +74,7 @@ async function renderAppetiteTrend(appetites) {
   const bars = [];
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = localISOForInput(d).slice(0, 10);
     const v = byDate[key];
     const note = noteByDate.get(key) || '';
     const noteCls = note ? ' has-note' : '';
@@ -167,7 +166,7 @@ async function renderFoodNoiseTrend(entries) {
   card.classList.remove('hidden');
   const days = 30;
   const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - (days - 1));
-  const cutoffKey = cutoff.toISOString().slice(0, 10);
+  const cutoffKey = localISOForInput(cutoff).slice(0, 10);
   const inWindow = entries.filter(a => a.date >= cutoffKey);
   const wrap = $('#foodnoise-trend-bars');
   if (!wrap) return;
@@ -177,7 +176,7 @@ async function renderFoodNoiseTrend(entries) {
   const bars = [];
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = localISOForInput(d).slice(0, 10);
     const v = byDate[key];
     const note = noteByDate.get(key) || '';
     const noteCls = note ? ' has-note' : '';

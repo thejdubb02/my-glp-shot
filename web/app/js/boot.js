@@ -275,8 +275,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const id = $('#shot-id').value;
       const whenStr = $('#shot-when').value;
-      const whenDate = whenStr ? new Date(whenStr) : null;
-      if (!whenDate || isNaN(whenDate.getTime())) {
+      const whenDate = zonedInputToDate(whenStr);
+      if (isNaN(whenDate.getTime())) {
         alert('Please pick a valid date and time for this shot.');
         return;
       }
@@ -601,8 +601,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           const j = await r.json().catch(() => ({}));
           throw new Error(j.message || `Failed (${r.status})`);
         }
-        clearRememberedSignIn();
-        forgetCachedAccountUser();
+        onAccountDeleted();
         alert('Account deleted. Local data on this device is still here — use "Erase all data on this device" to wipe it too.');
         account = { user: null, encryptionKey: null };
         resetSyncPush();
@@ -670,7 +669,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupExpenseUI();
   setupWeightRangeButtons();
   setupBenchmarkSelector();
-  setupBodyToggle();
   renderThemeGrid();
   renderEmojiStyleGrid();
   renderAppetiteStyleGrid();

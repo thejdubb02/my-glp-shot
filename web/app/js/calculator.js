@@ -22,7 +22,7 @@ function renderReconCalc() {
   }
   const concentration = vial / water;
   const drawMl = dose / concentration;
-  const dosesInVial = Math.floor(vial / dose);
+  const dosesInVial = Math.floor(vial / dose + 1e-9);
   const syringe = ($('#recon-syringe')?.value) || '0.5';
   const SYRINGES = {
     '0.3':     { capMl: 0.3, kind: 'insulin' },
