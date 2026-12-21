@@ -268,6 +268,7 @@ async function mergeNotes(incoming) {
 let _applyChain = Promise.resolve();
 function applyPulledPayload(payload, opts) {
   const merge = () => applyPulledPayloadNow(payload, opts);
+  // shortcut: browsers without Web Locks (Safari before 15.4) merge per tab only.
   const run = _applyChain.then(() => navigator.locks ? navigator.locks.request('mgs-apply-payload', merge) : merge());
   _applyChain = run.catch(() => {});
   return run;

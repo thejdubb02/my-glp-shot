@@ -43,33 +43,24 @@ await t('two merges at once do not duplicate rows', async () => {
 await t('a read during a write cannot leave a stale daily cache', async () => {
   await clear('moods');
   await R(`saveMood('2026-04-01', 3)`);
-  await R(`readDailySorted('moods')`);
-  const write = R(`saveMood('2026-04-02', 4)`);
+  // The read starts first, so its transaction sees the old rows and caches them.
   const during = R(`readDailySorted('moods')`);
+  const write = R(`saveMood('2026-04-02', 4)`);
   await write; await during;
   A.eq('mood saved during a read shows afterwards', (await R(`readDailySorted('moods')`)).length, 2);
 });
 
-// ---------- after account deletion only the same person keeps the data ----------
-await t('after account deletion only the same person keeps the data', async () => {
-  for (const [email, kept] of [[' Me@Example.com ', 1], ['other@example.com', 0]]) {
-    await R(`claimDevice({ id: 1, email: 'me@example.com' })`);
-    await clear('shots');
-    await R(`onAccountDeleted('me@example.com')`);
-    await R(`withStore('shots','readwrite',(o)=>o.add({ uid: 'mine', when: '${daysAgo(1)}', dose: 5 }))`);
-    await R(`claimDevice({ id: 2, email: '${email}' })`);
-    A.eq(`local shots after sign-up by ${email.trim()}`, (await R(`dbAll('shots')`)).length, kept);
-    R(`localStorage.removeItem('mgs_device_owner')`);
-  }
-});
-
 // ---------- merges also wait for other tabs ----------
 await t('merges also wait for other tabs', async () => {
-  let lock = null;
-  sandbox.navigator.locks = { request: async (name, fn) => { lock = name; return fn(); } };
-  await R('applyPulledPayload({ version: 12, shots: [] })');
+  await clear('shots');
+  const rows = async () => (await R(`dbAll('shots')`)).length;
+  let lock = null, before, after;
+  sandbox.navigator.locks = { request: async (name, fn) => { lock = name; before = await rows(); await fn(); after = await rows(); } };
+  sandbox.__p = { shots: [{ uid: 'locked-shot', when: daysAgo(2), dose: 5 }] };
+  await R('applyPulledPayload(__p)');
   delete sandbox.navigator.locks;
   A.eq('merge holds a cross-tab lock', lock, 'mgs-apply-payload');
+  A.eq('rows are written while the lock is held', `${before}:${after}`, '0:1');
 });
 
 // ---------- shot time is read in the chosen timezone ----------
@@ -226,7 +217,9 @@ await t('a restored setting survives a version conflict', async () => {
     var cloud = null, version = 0;
     var bumpVersion = () => { version = 'pushed-by-another-device'; };
     globalThis.__bump = bumpVersion;
+    globalThis.__calls = 0;
     accountFetch = async (path, opts = {}) => {
+      globalThis.__calls++;
       if (opts.method === 'PUT') {
         const body = JSON.parse(opts.body);
         if (cloud && body.baseUpdatedAt !== version) return { ok: false, status: 409 };
@@ -239,12 +232,22 @@ await t('a restored setting survives a version conflict', async () => {
     settings.goalWeight = 180; settings.syncLastUpdatedAt = null;
     await accountSyncPush();
   })()`);
-  R('__bump()');
+  R('__bump(); __calls = 0');
   sandbox.__ev = { target: { files: [{ name: 'b.json', text: async () => JSON.stringify({ version: 12, shots: [], settings: { goalWeight: 150 } }) }], value: 'b.json' } };
+  sandbox.confirm = () => false;
+  await R('importData(__ev)');
+  A.eq('a cancelled restore does not sync', R('__calls'), 0);
+  // Another device pushes while the confirm box is open.
+  sandbox.confirm = () => { R('__bump()'); return true; };
   await R('importData(__ev)');
   await R('accountSyncPush()');
   A.eq('restored goal weight is kept', R('settings.goalWeight'), 150);
   R('account = { user: null, encryptionKey: null }');
+});
+
+// ---------- account deletion says what happens to local data ----------
+await t('account deletion says what happens to local data', async () => {
+  A.check('warns that another account erases it', /Account deleted\.[^']*including a new one with the same email, erases it/.test(readAppSource()));
 });
 
 // ---------- trend bars keep every day across a clock change ----------

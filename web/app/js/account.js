@@ -291,23 +291,10 @@ async function claimDevice(user) {
   try { owner = localStorage.getItem(DEVICE_OWNER_KEY); } catch (_) {}
   // User ids are only unique per server, so a custom server gets its own owner.
   const id = (IS_NATIVE && apiBase() !== APP_ORIGIN + '/api' ? apiBase() + '#' : '') + user.id;
-  // A deleted account left its data here. Only the same email may keep it.
-  if (owner && owner === 'deleted:' + await emailKey(user.email)) owner = null;
   const switched = owner != null && owner !== id;
   if (switched) await eraseLocalData();
   try { localStorage.setItem(DEVICE_OWNER_KEY, id); } catch (_) {}
   return switched;
-}
-async function emailKey(email) {
-  const bytes = new TextEncoder().encode(String(email || '').trim().toLowerCase());
-  return bytesToBase64(await crypto.subtle.digest('SHA-256', bytes));
-}
-// The account is gone and its data stays on the device. Remember a hash of the
-// email, so the same person signing up again keeps it and anyone else does not.
-async function onAccountDeleted(email) {
-  clearRememberedSignIn();
-  forgetCachedAccountUser();
-  try { localStorage.setItem(DEVICE_OWNER_KEY, 'deleted:' + await emailKey(email)); } catch (_) {}
 }
 async function eraseLocalData() {
   resetSyncPush();
