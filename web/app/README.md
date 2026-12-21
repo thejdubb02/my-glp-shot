@@ -40,9 +40,10 @@ become the auth token the server bcrypts. The server holds ciphertext and hashes
 is a legacy row (no uid, or a `ck-` uid derived from the content key), so rows
 written before uids existed still dedupe while two distinct entries that share a
 content key are both kept. A pull never clears a store first. It removes rows
-for a recorded deletion (a tombstone, kept 180 days). On a device that has not
-synced for more than 180 days it also removes rows that device had already
-uploaded and that are no longer in the cloud copy.
+for a recorded deletion (a tombstone, kept 180 days). If the device's last
+successful push is more than 180 days old, and the cloud copy has the same
+payload version as that push, it also removes rows the push had uploaded that
+are no longer in the cloud copy.
 
 **Payloads are gzipped before encryption**, behind an `MGSZ1:` magic header, with
 a fallback for blobs written before that existed. Base64 goes through

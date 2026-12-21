@@ -200,6 +200,12 @@ async function rerenderAfterImport() {
   await renderMedChanges();
 }
 
+// Catch up with the cloud right before writing a confirmed restore. Otherwise the
+// next push hits a version conflict and older cloud settings replace restored ones.
+async function catchUpBeforeRestore() {
+  if (account.user && account.encryptionKey) await accountSyncPush().catch(() => {});
+}
+
 async function importData(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -211,9 +217,6 @@ async function importData(e) {
     } else {
       const parsed = JSON.parse(text);
       if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON file');
-      // Catch up with the cloud first. Otherwise the push after the restore hits a
-      // version conflict and the older cloud settings replace the restored ones.
-      if (account.user && account.encryptionKey) await accountSyncPush().catch(() => {});
       // A full payload (v8+, or anything carrying a store beyond shots/weights)
       // goes through the same merge the cloud pull uses — it dedupes by uid and
       // content key, never deletes, and knows how to handle notes and symptoms.
@@ -225,6 +228,7 @@ async function importData(e) {
         const parts = summarisePayload(parsed);
         const body = parts.length ? parts.join('\n  • ') : 'nothing recognisable';
         if (!confirm(`Restore this backup?\n\n  • ${body}\n\nThis MERGES with what's already here — nothing is deleted.`)) return;
+        await catchUpBeforeRestore();
         await applyPulledPayload(parsed);
         await markSyncDirty();
         await rerenderAfterImport();
@@ -239,6 +243,7 @@ async function importData(e) {
         const dropped = (parsed.shots.length - shots.length) + ((parsed.weights || []).length - weights.length);
         const warn = dropped > 0 ? `\n\n${dropped} row(s) will be skipped — missing or unreadable date/value.` : '';
         if (!confirm(`Import ${shots.length} shots and ${weights.length} weight entries? This will MERGE with existing data.${warn}`)) return;
+        await catchUpBeforeRestore();
         const shotStats = await importRows(STORES.shots, shots);
         const weightStats = await importRows(STORES.weights, weights);
         if (parsed.settings) {
