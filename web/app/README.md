@@ -1,7 +1,8 @@
 # My GLP Shot — PWA
 
 The app itself, served as static files by nginx at **https://app.myglpshot.com**.
-No build step: what is in this directory is what ships.
+No build step: what is in this directory is what ships. The Android app bundles a
+copy made by `scripts/build-native-www.sh`.
 
 ## Files
 
@@ -11,11 +12,14 @@ data.js               static tables and config, no behaviour
 js/                   the app, one file per feature, loaded in the order index.html lists
 styles.css            theme + 20 colour variants
 sw.js                 service worker — offline shell, push handler
-manifest.webmanifest  install metadata, Play Store / TWA reads this
-view.html             doctor share viewer (decrypts from the URL fragment)
-privacy.html          privacy policy · terms.html · reset.html
+theme-boot.js         applies the saved theme before the page paints
+manifest.webmanifest  install metadata
+view.html, view.js    doctor share viewer (decrypts in the browser)
+reset.html, reset.js  password reset
+privacy.html          privacy policy, next to terms.html
 icons/                generated — see scripts/build-icons.py, logo.svg is the master
-screenshots/          referenced by the manifest and the Play listing
+screenshots/          referenced by the manifest
+store/                store listing art
 lib/chart.min.js      bundled Chart.js, no CDN
 ```
 
@@ -35,9 +39,8 @@ become the auth token the server bcrypts. The server holds ciphertext and hashes
 `dbAdd`), and `mergeStore()` matches on uid, or on a content key when one side
 is a legacy row (no uid, or a `ck-` uid derived from the content key), so rows
 written before uids existed still dedupe while two distinct entries that share a
-content key are both kept. A pull only ever adds. This matters: the old
-behaviour cleared every local store first, which destroyed anything logged since
-the last push.
+content key are both kept. A pull never clears a store first. Rows are removed
+only for a recorded deletion (a tombstone, kept 180 days).
 
 **Payloads are gzipped before encryption**, behind an `MGSZ1:` magic header, with
 a fallback for blobs written before that existed. Base64 goes through
@@ -47,26 +50,27 @@ the call stack at ~124 KB and silently killed sync for anyone with real history.
 **Reminders are server-sent.** In-page timers only fire while a tab is open. The
 client computes fire times locally and uploads `{kind, fireAt}` pairs only; the
 notification wording is chosen server-side from a fixed list. The server learns
-when to buzz you and nothing else.
+the kind of reminder and when to send it.
 
 ## Working on it
 
-- Bump `APP_VERSION` in `data.js` **and** `CACHE` in `sw.js` together, or clients
-  keep the old bundle.
+- When shipped files change, bump the version in `data.js`, `sw.js` (`CACHE`),
+  `package.json` and `android/app/build.gradle` together, or clients keep the
+  old bundle. A test checks they match.
+- A new script file also goes in the `CRITICAL` list in `sw.js`, and loads after
+  `data.js`.
 - Regenerate icons with `scripts/build-icons.py` after editing `icons/logo.svg`;
   never hand-edit the PNGs.
 - Social cards come from `scripts/build-social-cards.py`.
-- Untrusted input (import files, LLM parse output, cloud payloads) goes through
-  `sanitizeShot` / `sanitizeWeight` / `sanitizeSettings` at the door. Renderers
-  downstream assume that has happened.
-- `scripts/api-selftest.py` and `scripts/push-selftest.py` gate a deploy.
+- Treat import files and cloud payloads as untrusted input: sanitise on the way
+  in and escape on the way out.
+- Run `bash scripts/run-tests.sh` before committing.
 
 ## Privacy
 
-Data never leaves the device unless the user turns on cloud backup or creates a
-doctor share link. Both are end-to-end encrypted. Smart Import, which sent an
-uploaded file to an AI parser in plaintext, was removed on 2026-12-20; do not
-add any path that sends plaintext health data off the device.
+Health entries leave the device only through cloud backup or a doctor share
+link, and both are end-to-end encrypted. Do not add any path that sends plaintext
+health data off the device.
 
 ## License
 

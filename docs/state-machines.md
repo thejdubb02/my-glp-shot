@@ -8,7 +8,7 @@ labelled `state-machine`.
 
 ## Client (web/app)
 
-### Cloud push (explicit): `syncPush` in app.js
+### Cloud push (explicit): `accountSyncPush` in js/sync-push.js
 - States: idle, pending (debounce timer), pushing, failed (dirty, no timer).
 - Every push goes through `accountSyncPush()`, which runs one push at a time.
   `markSyncDirty()` arms it, `resetSyncPush()` disarms it on sign-out and
@@ -27,7 +27,7 @@ labelled `state-machine`.
   `noteSyncFailure()`, cleared by a successful push.
 - Tests: `scripts/sync-push-selftest.mjs`, `scripts/sync-conflict-selftest.mjs`.
 
-### Synced record deletion: `tombstones` store in app.js
+### Synced record deletion: `tombstones` store, js/sync-merge.js
 - States per record: live, tombstoned (row gone, tombstone kept 180 days).
 - UID stores delete through `dbDelSynced()` (key: uid or content key). A legacy
   row (no uid, or a `ck-` uid) is also buried by the `ck-` uid derived from its
