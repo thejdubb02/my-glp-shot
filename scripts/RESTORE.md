@@ -25,8 +25,12 @@ sqlite3 /tmp/api.db "PRAGMA integrity_check;"
 # 4. Stop API, swap DB, restart.
 cd /opt/my-glp-shot/docker
 docker compose stop api
+# Fold the write-ahead log into api.db so the copy below is complete.
+sqlite3 /var/lib/docker/volumes/docker_mgs-data/_data/api.db "PRAGMA wal_checkpoint(TRUNCATE);"
 cp /var/lib/docker/volumes/docker_mgs-data/_data/api.db \
    /var/lib/docker/volumes/docker_mgs-data/_data/api.db.before-restore-$(date +%s)
+# A leftover log from the old database would be replayed over the restored one.
+rm -f /var/lib/docker/volumes/docker_mgs-data/_data/api.db-wal /var/lib/docker/volumes/docker_mgs-data/_data/api.db-shm
 cp /tmp/api.db /var/lib/docker/volumes/docker_mgs-data/_data/api.db
 chown 999:systemd-journal /var/lib/docker/volumes/docker_mgs-data/_data/api.db
 docker compose start api

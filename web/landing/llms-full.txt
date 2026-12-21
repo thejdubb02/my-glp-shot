@@ -65,7 +65,7 @@ For compounded users - those reconstituting peptide powder with bacteriostatic w
 - Volume of bacteriostatic water added (e.g., 2 mL, 3 mL)
 - Desired dose in mg
 
-…and tells you how many units to draw, with which syringe. It supports:
+and tells you how many units to draw, with which syringe. It supports:
 
 - Insulin syringes U-100 (0.3 mL / 30 u, 0.5 mL / 50 u, 1.0 mL / 100 u) - units shown directly
 - Insulin syringes U-40 (0.5 mL / 20 u, 1.0 mL / 40 u) - adjusted units
