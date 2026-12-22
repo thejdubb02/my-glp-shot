@@ -16,6 +16,7 @@ from helpers import err, require_user
 # fixed list. The server never receives the medication, the dose, the injection
 # site, or any history — a database dump would show that someone gets a nudge on
 # a rhythm, not what they take.
+PUSH_MAX_DEVICES = 10         # browsers one account may have subscribed
 PUSH_MAX_QUEUED = 32          # upcoming reminders one account may have queued
 PUSH_MAX_HORIZON_DAYS = 45    # refuse fire times further out than this
 
@@ -56,6 +57,10 @@ def push_subscribe():
     auth_k = (keys.get('auth') or '').strip()
     if not endpoint.startswith('https://') or len(endpoint) > 1000 or not p256dh or not auth_k:
         return err('invalid_subscription', 'Malformed push subscription.', 400)
+    from push_send import allowed_endpoint
+    if not allowed_endpoint(endpoint):
+        app.logger.warning('Refused push endpoint: %r', endpoint[:80])
+        return err('invalid_subscription', 'This browser uses a push service we do not support.', 400)
     db = get_db()
     db.execute(
         """INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, user_agent, created_at, fail_count)
@@ -65,6 +70,15 @@ def push_subscribe():
                auth=excluded.auth, fail_count=0""",
         (user['id'], endpoint, p256dh[:200], auth_k[:100],
          request.headers.get('User-Agent', '')[:300], now_ts()),
+    )
+    # Keep the device just added, then ones that have delivered before.
+    db.execute(
+        """DELETE FROM push_subscriptions WHERE user_id = ? AND id NOT IN (
+               SELECT id FROM push_subscriptions WHERE user_id = ?
+               ORDER BY (endpoint = ?) DESC, (last_ok_at IS NOT NULL) DESC,
+                        COALESCE(last_ok_at, created_at) DESC, id DESC
+               LIMIT ?)""",
+        (user['id'], user['id'], endpoint, PUSH_MAX_DEVICES),
     )
     db.commit()
     return jsonify(ok=True)

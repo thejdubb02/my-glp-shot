@@ -10,12 +10,18 @@ Run inside the API container against a throwaway DB:
 
     docker exec my-glp-shot-api python push-selftest.py
 """
+import base64
+import http.server
 import os
 import sqlite3
 import sys
 import tempfile
+import threading
 import time
 from unittest import mock
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 PASS, FAIL = [], []
 
@@ -23,6 +29,105 @@ PASS, FAIL = [], []
 def check(name, cond, detail=''):
     (PASS if cond else FAIL).append(name)
     print(f'{"PASS" if cond else "FAIL"}  {name}' + (f'  — {detail}' if detail and not cond else ''))
+
+
+def check_limits(client, con, db_path, sub, hdr, push_send):
+    # --- supported push services ----------------------------
+    keys = sub['keys']
+    bad = [
+        'https://127.0.0.1:5012/api/health',
+        'https://fcm.googleapis.com.evil.example/x',
+        'https://evil.example/fcm.googleapis.com',
+        'https://fcm.googleapis.com@127.0.0.1/x',
+        'https://127.0.0.1\\@fcm.googleapis.com/x',
+        'https://fcm.googleapis.com:8443/x',
+        'https://notify.windows.com.evil.example/x',
+        'https://fcm.googleapi\u017f.com/x',  # non-ASCII hosts
+        'https://a.\u212a.push.apple.com/x',
+    ]
+    codes = [client.post('/api/push/subscribe', json={'endpoint': e, 'keys': keys}, headers=hdr).status_code for e in bad]
+    check('endpoints outside the push services are refused', codes == [400] * len(bad), str(codes))
+    good = [
+        'https://fcm.googleapis.com/wp/x',
+        'https://updates.push.services.mozilla.com/wpush/v2/x',
+        'https://wns2-by3p.notify.windows.com/w/?token=x',
+        'https://web.push.apple.com/x',
+    ]
+    codes = [client.post('/api/push/subscribe', json={'endpoint': e, 'keys': keys}, headers=hdr).status_code for e in good]
+    check('every supported push service is accepted', codes == [200] * len(good), str(codes))
+
+    # --- device limit ---------------------
+    # The first device has delivered before; newer ones that never have must not push it out.
+    client.post('/api/push/subscribe', json=dict(sub, endpoint=f"{sub['endpoint']}-works"), headers=hdr)
+    con.execute("UPDATE push_subscriptions SET last_ok_at = 1 WHERE endpoint LIKE '%-works'")
+    con.commit()
+    for i in range(15):
+        client.post('/api/push/subscribe', json=dict(sub, endpoint=f"{sub['endpoint']}-{i}"), headers=hdr)
+    rows = [r[0] for r in con.execute('SELECT endpoint FROM push_subscriptions')]
+    check('devices per account are capped at 10', len(rows) == 10, f'rows={len(rows)}')
+    check('the newest device is kept', f"{sub['endpoint']}-14" in rows, str(rows))
+    check('a device that has delivered is kept', f"{sub['endpoint']}-works" in rows, str(rows))
+
+    # --- each device is committed as it is sent --------------------
+    uid = con.execute('SELECT user_id FROM push_subscriptions').fetchone()[0]
+    con.execute('UPDATE push_subscriptions SET endpoint = ? WHERE endpoint = ?',
+                ('https://127.0.0.1/old-row', f"{sub['endpoint']}-14"))
+    con.commit()
+    sender = sqlite3.connect(db_path)
+    sender.row_factory = sqlite3.Row
+    blocked, called = [], []
+
+    def probing_webpush(**kw):
+        called.append(kw['subscription_info']['endpoint'])
+        probe = sqlite3.connect(db_path, timeout=0.1)
+        try:
+            probe.execute('BEGIN IMMEDIATE')
+            probe.rollback()
+        except sqlite3.OperationalError:
+            blocked.append(1)
+        finally:
+            probe.close()
+        return True
+
+    with mock.patch.object(push_send, 'webpush', probing_webpush):
+        push_send.send_to_user(sender, uid, 't', 'b')
+    sender.close()
+    check('database stays writable while pushes are sent', len(called) > 1 and not blocked, f'blocked={len(blocked)}')
+    check('a stored address outside the push services is never called',
+          'https://127.0.0.1/old-row' not in called, str(called))
+    left = con.execute("SELECT COUNT(*) FROM push_subscriptions WHERE endpoint = 'https://127.0.0.1/old-row'").fetchone()[0]
+    check('and it is removed', left == 0, f'rows={left}')
+
+
+def check_redirects(push_send):
+    """Redirect responses are not followed."""
+    b64 = lambda raw: base64.urlsafe_b64encode(raw).rstrip(b'=').decode()
+    hits = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            hits.append(self.path)
+            self.send_response(307 if self.path == '/push' else 201)
+            if self.path == '/push':
+                self.send_header('Location', '/elsewhere')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+
+        def log_message(self, *_):
+            pass
+
+    server = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    device = ec.generate_private_key(ec.SECP256R1()).public_key().public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    vapid = ec.generate_private_key(ec.SECP256R1()).private_numbers().private_value.to_bytes(32, 'big')
+    row = {'endpoint': f'http://127.0.0.1:{server.server_port}/push', 'p256dh': b64(device), 'auth': b64(os.urandom(16))}
+    with mock.patch.object(push_send, 'allowed_endpoint', lambda e: True), \
+            mock.patch.object(push_send, 'VAPID_PRIVATE_KEY', b64(vapid)):
+        result = push_send._send_one(row, 't', 'b', '/')
+    server.shutdown()
+    check('a redirect from a push service is not followed', hits == ['/push'], str(hits))
+    check('and counts as a failed send, keeping the device', result == (False, False), str(result))
 
 
 def main():
@@ -51,7 +156,7 @@ def main():
     check('vapid public key served', r.status_code == 200 and r.get_json()['publicKey'] == 'test-public')
 
     # --- subscribe --------------------------------------------------------
-    sub = {'endpoint': 'https://push.example.com/abc123', 'keys': {'p256dh': 'k' * 87, 'auth': 'a' * 22}}
+    sub = {'endpoint': 'https://fcm.googleapis.com/fcm/send/abc123', 'keys': {'p256dh': 'k' * 87, 'auth': 'a' * 22}}
     r = client.post('/api/push/subscribe', json=sub, headers=hdr)
     check('subscribe accepted', r.status_code == 200, str(r.data[:120]))
     r = client.post('/api/push/subscribe', json={'endpoint': 'http://insecure', 'keys': {'p256dh': 'x', 'auth': 'y'}}, headers=hdr)
@@ -189,6 +294,9 @@ def main():
     subs = con.execute('SELECT COUNT(*) FROM push_subscriptions').fetchone()[0]
     queued = con.execute('SELECT COUNT(*) FROM push_reminders WHERE sent_at IS NULL').fetchone()[0]
     check('unsubscribe drops device and queued reminders', subs == 0 and queued == 0, f'subs={subs} queued={queued}')
+
+    check_limits(client, con, db_path, sub, hdr, push_send)
+    check_redirects(push_send)
 
     # --- deleting the account must remove the push data too ---------------
     client.post('/api/push/subscribe', json=sub, headers=hdr)

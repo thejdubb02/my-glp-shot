@@ -74,4 +74,51 @@ check('login racing a reset is refused', r.status_code == 401
       and r.get_json().get('error') == 'invalid_credentials')
 check('login racing a reset leaves no session', sessions() == 0)
 
+# The reset request must carry the email that belongs to the link.
+RESET = 'b' * 64
+with db() as c:
+    c.execute('UPDATE users SET password_hash = ? WHERE id = 1', ('old-hash',))
+    c.execute('INSERT INTO sync_blobs (user_id, iv, ciphertext, updated_at, size) VALUES (1, ?, ?, 0, 1)',
+              ('x', 'y'))
+    c.execute('INSERT INTO password_resets (token, user_id, created_at, expires_at) VALUES (?, 1, 0, 9999999999)',
+              (RESET,))
+
+
+def state():
+    with db() as c:
+        return (c.execute('SELECT password_hash FROM users').fetchone()[0],
+                c.execute('SELECT COUNT(*) FROM sync_blobs').fetchone()[0])
+
+
+for body in ({'email': 'a@exmaple.com'}, {}):
+    r = client.post('/api/reset', json=dict(body, token=RESET, authToken='c' * 64))
+    check(f'reset with email {body.get("email")!r} is refused',
+          r.status_code == 400 and r.get_json().get('error') == 'email_mismatch')
+    check('refused reset keeps the password and the cloud copy', state() == ('old-hash', 1))
+
+real_hashpw = api.bcrypt.hashpw
+
+
+def hashpw_then_email_change(pw, salt):
+    """Let an email change commit while the reset is still hashing."""
+    with db() as c:
+        c.execute("UPDATE users SET email = 'new@example.com' WHERE id = 1")
+    return real_hashpw(pw, salt)
+
+
+api.bcrypt.hashpw = hashpw_then_email_change
+r = client.post('/api/reset', json={'token': RESET, 'authToken': 'c' * 64, 'email': EMAIL})
+api.bcrypt.hashpw = real_hashpw
+check('reset racing an email change is refused',
+      r.status_code == 400 and r.get_json().get('error') == 'email_mismatch')
+check('it keeps the password and the cloud copy', state() == ('old-hash', 1))
+with db() as c:
+    check('it leaves the link unused',
+          c.execute('SELECT used_at FROM password_resets').fetchone()[0] is None)
+    c.execute('UPDATE users SET email = ? WHERE id = 1', (EMAIL,))
+
+r = client.post('/api/reset', json={'token': RESET, 'authToken': 'c' * 64, 'email': ' A@Example.com '})
+check('reset with the right email works on the same link', r.status_code == 200)
+check('a real reset replaces the password and drops the cloud copy', state()[0] != 'old-hash' and state()[1] == 0)
+
 sys.exit(1 if failures else 0)
