@@ -19,7 +19,7 @@
         ...(IS_NATIVE ? { credentials: 'omit' } : {}),
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, authToken: creds.authToken }),
+        body: JSON.stringify({ token, email, authToken: creds.authToken }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.message || 'Reset failed');

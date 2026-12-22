@@ -1,4 +1,6 @@
 """Live Stripe billing: prices, checkout, portal, webhook."""
+import contextlib
+import fcntl
 import os
 import time
 
@@ -8,7 +10,7 @@ from flask import abort, jsonify, make_response, request
 from config import (
     MGS_APP_NAME, MGS_EMOJI, STRIPE_API_KEY, STRIPE_API_KEY_TEST, STRIPE_PRICE_MONTHLY,
     STRIPE_PRICE_MONTHLY_TEST, STRIPE_PRICE_YEARLY, STRIPE_PRICE_YEARLY_TEST, STRIPE_WEBHOOK_SECRET,
-    TRIAL_DAYS, app,
+    DB_PATH, TRIAL_DAYS, app,
 )
 from db import get_db, now_ts
 from helpers import err, notify_herald, require_user
@@ -161,6 +163,20 @@ def _period_end(sub):
     return max(ends) if ends else None
 
 
+def _period_start(sub):
+    """Start of the current billing period, with the same fallback as _period_end."""
+    top = sub.get('current_period_start')
+    if top:
+        return top
+    items = (sub.get('items') or {}).get('data') or []
+    starts = [i.get('current_period_start') for i in items if i.get('current_period_start')]
+    return max(starts) if starts else None
+
+
+# Days of Premium left to a user whose renewal payment failed.
+PAYMENT_GRACE_DAYS = 7
+
+
 def _trial_terms(user):
     """The trial half of subscription_data for this user, as a dict to merge in.
 
@@ -205,6 +221,33 @@ def _has_used_trial(user):
     if user['trial_ends_at']:
         return True
     return (user['subscription_status'] or '').lower() in ('premium', 'lifetime', 'free')
+
+
+def _limit_to_grace(db, user_id, sub):
+    """Set premium_until to the grace window after a failed renewal payment.
+
+    `premium_until >= start` limits this to someone paid up to this period: later
+    unpaid periods get no new grace, and replays change nothing. The stored
+    subscription id keeps an old subscription from touching a newer one's time.
+    """
+    status = sub.get('status')
+    reason = (sub.get('cancellation_details') or {}).get('reason')
+    start = _period_start(sub)
+    invoice = sub.get('latest_invoice')
+    if not hasattr(invoice, 'get'):
+        invoice = {}
+    # A cancel says who cancelled, not whether the period was paid: ask the invoice.
+    failed = status in ('past_due', 'unpaid') or (status == 'canceled' and (
+        reason == 'payment_failed' or invoice.get('status') in ('draft', 'open', 'uncollectible', 'void')))
+    # Only an unpaid renewal says the current period is unpaid. A plan change or
+    # other invoice does not show what is already paid, so it cuts nothing.
+    if not failed or not start or (invoice and invoice.get('billing_reason') != 'subscription_cycle'):
+        return
+    db.execute(
+        """UPDATE users SET subscription_status = 'premium', premium_until = ?
+            WHERE id = ? AND stripe_subscription_id = ? AND premium_until >= ?""",
+        (start + PAYMENT_GRACE_DAYS * 86400, user_id, sub.get('id'), start),
+    )
 
 
 def _apply_subscription(sub):
@@ -268,6 +311,8 @@ def _apply_subscription(sub):
     # cancel_at_period_end, so either one means "will not renew".
     cancelling = 1 if (sub.get('cancel_at_period_end') or sub.get('cancel_at')) else 0
 
+    _limit_to_grace(db, user['id'], sub)
+
     if status in ('active', 'trialing'):
         new_status = 'premium' if status == 'active' else 'trial'
         # premium_until is "paid through" — for trialing, use trial_end; for active, current_period_end.
@@ -317,9 +362,39 @@ def _apply_subscription(sub):
             (now, now, user['id']),
         )
     elif status == 'past_due':
-        # Keep current state; Stripe is dunning.
+        # Stripe is dunning. Access was limited to the grace window above.
         db.execute('UPDATE users SET stripe_subscription_id = ? WHERE id = ?', (sub_id, user['id']))
     db.commit()
+
+
+STRIPE_LOCK_WAIT = 5  # seconds
+
+
+@contextlib.contextmanager
+def _stripe_lock():
+    # ponytail: one lock for every webhook, held across the Stripe call. Lock per
+    # customer if deliveries ever queue.
+    with open(DB_PATH + '.stripe-lock', 'w') as f:
+        deadline = time.monotonic() + STRIPE_LOCK_WAIT
+        # Give up rather than tie up every server thread behind one slow Stripe
+        # call. The webhook then answers 500 and Stripe sends it again.
+        while True:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+        yield
+
+
+def _refresh_subscription(sub_id):
+    """Fetch and apply under one lock, so a delivery that reads Stripe earlier can
+    never be applied after one that reads it later."""
+    with _stripe_lock():
+        _apply_subscription(stripe.Subscription.retrieve(
+            sub_id, api_key=STRIPE_API_KEY, expand=['latest_invoice']))
 
 
 def _apply_checkout(obj):
@@ -335,8 +410,7 @@ def _apply_checkout(obj):
         )
         get_db().commit()
     if sub_id:
-        sub = stripe.Subscription.retrieve(sub_id, api_key=STRIPE_API_KEY)
-        _apply_subscription(sub)
+        _refresh_subscription(sub_id)
 
 
 @app.route('/api/stripe/webhook', methods=['POST'])
@@ -356,9 +430,9 @@ def stripe_webhook():
     obj = event['data']['object']
     # Idempotency: the event is recorded only after its handler succeeds, so a
     # worker killed mid-handler (deploy restart, OOM) leaves no row and Stripe's
-    # retry runs it again. Two concurrent deliveries may both run the handler and
-    # finish in either order, so the older fetch can land last. _apply_subscription
-    # therefore never moves premium_until backwards for the same subscription (#28).
+    # retry runs it again. Two concurrent deliveries may both run the handler;
+    # _refresh_subscription serializes them so the later read is applied last, and
+    # an active subscription never moves premium_until backwards (#28).
     if eid and get_db().execute('SELECT 1 FROM stripe_events WHERE id = ?', (eid,)).fetchone():
         return jsonify(received=True, duplicate=True)
     try:
@@ -369,8 +443,10 @@ def stripe_webhook():
             # the event. Events arrive out of order, so a delayed 'updated: active'
             # landing after 'deleted' used to revive a cancelled subscription.
             # Stripe's docs recommend exactly this re-fetch.
-            sub = stripe.Subscription.retrieve(obj['id'], api_key=STRIPE_API_KEY) if obj.get('id') else obj
-            _apply_subscription(sub)
+            if obj.get('id'):
+                _refresh_subscription(obj['id'])
+            else:
+                _apply_subscription(obj)
         elif et == 'invoice.payment_failed':
             app.logger.warning('Payment failed for customer %s', obj.get('customer'))
         # Any other event type is ignored.

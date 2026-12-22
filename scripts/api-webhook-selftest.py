@@ -12,6 +12,9 @@ import os
 import sqlite3
 import sys
 import tempfile
+import fcntl
+import threading
+import time
 
 tmp = tempfile.mkdtemp(prefix='mgs-webhook-')
 os.environ.update(
@@ -364,7 +367,216 @@ def test_dead_sub_event_does_not_relink():
     assert user('stripe_customer_id') == 'cus_1', user('stripe_customer_id')
 
 
+def retrieved(**sub):
+    api.stripe.Subscription.retrieve = lambda sid, **_: dict(
+        {'id': sid, 'customer': 'cus_1', 'metadata': {}}, **sub)
+    try:
+        r = post('/api/stripe/webhook', {'id': f'evt_{len(event_rows())}', 'type': 'customer.subscription.updated',
+                                         'data': {'object': {'id': 'sub_1', 'customer': 'cus_1'}}})
+        assert r.status_code == 200, r.get_json()
+    finally:
+        api.stripe.Subscription.retrieve = fake_retrieve
+
+
+DAY = 86400
+
+
+def test_failed_renewal_gets_seven_days_only():
+    reset()
+    start = int(time.time()) - 2 * DAY
+    end = start + 365 * DAY
+    # Stripe moves the period on before it charges the card.
+    retrieved(status='active', current_period_start=start, current_period_end=end)
+    assert user('premium_until') == end
+    for _ in range(2):  # safe to replay
+        retrieved(status='past_due', current_period_start=start, current_period_end=end)
+        assert user('premium_until') == start + 7 * DAY, user('premium_until') - start
+        assert user('subscription_status') == 'premium'
+    # The card goes through late: the whole period is theirs again.
+    retrieved(status='active', current_period_start=start, current_period_end=end)
+    assert user('premium_until') == end
+
+
+def test_grace_applies_when_the_renewal_event_was_missed():
+    reset()
+    start = int(time.time()) - 2 * DAY
+    retrieved(status='active', current_period_start=start - 30 * DAY, current_period_end=start)
+    retrieved(status='past_due', current_period_start=start, current_period_end=start + 30 * DAY)
+    assert user('premium_until') == start + 7 * DAY
+
+
+def test_unpaid_after_grace_is_free():
+    reset()
+    start = int(time.time()) - 10 * DAY
+    retrieved(status='active', current_period_start=start, current_period_end=start + 365 * DAY)
+    retrieved(status='unpaid', current_period_start=start, current_period_end=start + 365 * DAY)
+    assert user('subscription_status') == 'free', user('subscription_status')
+    assert user('premium_until') == start + 7 * DAY
+
+
+def test_a_later_unpaid_period_gives_no_new_grace():
+    reset()
+    first = int(time.time()) - 31 * DAY
+    retrieved(status='active', current_period_start=first, current_period_end=first + 30 * DAY)
+    retrieved(status='past_due', current_period_start=first, current_period_end=first + 30 * DAY)
+    retrieved(status='past_due', current_period_start=first + 30 * DAY, current_period_end=first + 60 * DAY)
+    assert user('premium_until') == first + 7 * DAY, user('premium_until') - first
+
+
 failed = 0
+def failed_payment(days_ago):
+    """A yearly sub whose current period started `days_ago` and was extended before the charge."""
+    reset()
+    start = int(time.time()) - days_ago * DAY
+    period = {'current_period_start': start, 'current_period_end': start + 365 * DAY}
+    retrieved(status='active', **period)
+    return start, period
+
+
+def test_cancel_for_non_payment_keeps_only_the_grace():
+    for days_ago, status in ((2, 'premium'), (10, 'free')):
+        start, period = failed_payment(days_ago)
+        for _ in range(2):
+            retrieved(status='canceled', cancellation_details={'reason': 'payment_failed'}, **period)
+            assert user('premium_until') == start + 7 * DAY, user('premium_until') - start
+            assert user('subscription_status') == status, (days_ago, user('subscription_status'))
+
+
+def test_cancel_by_the_user_keeps_the_paid_period():
+    start, period = failed_payment(2)
+    retrieved(status='canceled', cancellation_details={'reason': 'cancellation_requested'}, **period)
+    assert user('premium_until') == start + 365 * DAY
+
+
+def test_failed_plan_change_keeps_time_already_paid():
+    # Monthly with 20 days left, switched to yearly, and the charge failed.
+    reset()
+    now = int(time.time())
+    retrieved(status='active', current_period_start=now - 10 * DAY, current_period_end=now + 20 * DAY)
+    retrieved(status='past_due', current_period_start=now, current_period_end=now + 365 * DAY,
+              latest_invoice={'billing_reason': 'subscription_update'})
+    assert user('premium_until') == now + 20 * DAY, user('premium_until') - now
+
+
+def test_a_failed_plan_change_that_left_the_dates_alone_cuts_nothing():
+    reset()
+    now = int(time.time())
+    period = {'current_period_start': now - 165 * DAY, 'current_period_end': now + 200 * DAY}
+    retrieved(status='active', **period)
+    retrieved(status='past_due', latest_invoice={'status': 'open', 'billing_reason': 'subscription_update'}, **period)
+    assert user('premium_until') == now + 200 * DAY, user('premium_until') - now
+
+
+def test_cancel_with_an_unpaid_plan_change_keeps_the_paid_year():
+    for invoice in ('open', 'void'):
+        reset()
+        now = int(time.time())
+        period = {'current_period_start': now - 165 * DAY, 'current_period_end': now + 200 * DAY}
+        retrieved(status='active', **period)
+        retrieved(status='canceled', cancellation_details={'reason': 'cancellation_requested'},
+                  latest_invoice={'status': invoice, 'billing_reason': 'subscription_update'}, **period)
+        assert user('premium_until') == now + 200 * DAY, (invoice, user('premium_until') - now)
+        assert user('subscription_status') == 'premium'
+
+
+def test_another_subs_failure_leaves_prepaid_time_alone():
+    # The current sub was cancelled by the user (paid through next year); an old one then goes unpaid.
+    start, period = failed_payment(2)
+    retrieved(status='canceled', cancellation_details={'reason': 'cancellation_requested'}, **period)
+    old = {'current_period_start': start - 100 * DAY, 'current_period_end': start - 70 * DAY}
+    retrieved(id='sub_old', status='unpaid', **old)
+    retrieved(id='sub_old', status='canceled', cancellation_details={'reason': 'payment_failed'}, **old)
+    assert user('premium_until') == start + 365 * DAY, user('premium_until') - start
+
+
+def test_failed_plan_change_after_prepaid_time_is_left_alone():
+    # The stored date was not written from the unpaid period, so it is money already paid.
+    reset()
+    now = int(time.time())
+    retrieved(status='active', current_period_start=now - 165 * DAY, current_period_end=now + 200 * DAY)
+    retrieved(status='past_due', current_period_start=now, current_period_end=now + 365 * DAY,
+              latest_invoice={'billing_reason': 'subscription_update'})
+    assert user('premium_until') == now + 200 * DAY, user('premium_until') - now
+
+
+def test_cancel_before_the_renewal_is_paid_keeps_only_the_grace():
+    for invoice in ('draft', 'open', 'uncollectible', 'void'):
+        start, period = failed_payment(2)
+        retrieved(status='canceled', cancellation_details={'reason': 'cancellation_requested'},
+                  latest_invoice={'status': invoice, 'billing_reason': 'subscription_cycle'}, **period)
+        assert user('premium_until') == start + 7 * DAY, (invoice, user('premium_until') - start)
+
+
+def test_cancel_after_the_renewal_is_paid_keeps_the_period():
+    start, period = failed_payment(2)
+    retrieved(status='canceled', cancellation_details={'reason': 'cancellation_requested'},
+              latest_invoice={'status': 'paid', 'billing_reason': 'subscription_cycle'}, **period)
+    assert user('premium_until') == start + 365 * DAY, user('premium_until') - start
+
+
+def test_a_busy_lock_fails_fast_so_stripe_retries():
+    start, period = failed_payment(2)
+    api.stripe.Subscription.retrieve = lambda sid, **_: dict(
+        period, id=sid, customer='cus_1', metadata={}, status='past_due')
+    replies = []
+
+    def deliver():
+        replies.append(post('/api/stripe/webhook', {
+            'id': 'evt_busy', 'type': 'customer.subscription.updated',
+            'data': {'object': {'id': 'sub_1', 'customer': 'cus_1'}}}))
+
+    rows = len(event_rows())
+    try:
+        with open(api.DB_PATH + '.stripe-lock', 'w') as holder:
+            fcntl.flock(holder, fcntl.LOCK_EX)
+            waiting = threading.Thread(target=deliver)
+            waiting.start()
+            waiting.join(8)
+            stuck = waiting.is_alive()
+        waiting.join()
+        assert not stuck, 'webhook waited for the lock with no limit'
+        assert replies[0].status_code == 500, replies[0].get_json()
+        assert len(event_rows()) == rows
+        deliver()
+        assert replies[1].status_code == 200, replies[1].get_json()
+        assert user('premium_until') == start + 7 * DAY
+    finally:
+        api.stripe.Subscription.retrieve = fake_retrieve
+
+
+def test_a_slow_delivery_cannot_apply_after_a_newer_one():
+    # One delivery reads past_due and stalls; the retry succeeds and a second delivery arrives.
+    start, period = failed_payment(2)
+    stripe_state = {'status': 'past_due'}
+    fetched, errors = threading.Event(), []
+
+    def slow_then_fast(sid, **_):
+        seen = dict(period, id=sid, customer='cus_1', metadata={}, status=stripe_state['status'])
+        if not fetched.is_set():
+            fetched.set()
+            time.sleep(0.5)
+        return seen
+
+    def deliver(eid):
+        r = post('/api/stripe/webhook', {'id': eid, 'type': 'customer.subscription.updated',
+                                         'data': {'object': {'id': 'sub_1', 'customer': 'cus_1'}}})
+        if r.status_code != 200:
+            errors.append(r.get_json())
+
+    api.stripe.Subscription.retrieve = slow_then_fast
+    try:
+        first = threading.Thread(target=deliver, args=('evt_slow',))
+        first.start()
+        assert fetched.wait(5)
+        stripe_state['status'] = 'active'
+        deliver('evt_fast')
+        first.join()
+    finally:
+        api.stripe.Subscription.retrieve = fake_retrieve
+    assert not errors, errors
+    assert user('premium_until') == start + 365 * DAY, user('premium_until') - start
+
+
 def test_sub_of_deleted_account_is_cancelled():
     reset()
     deleted = []

@@ -515,8 +515,19 @@ def reset_password():
     ).fetchone()
     if not row:
         return err('invalid_or_expired', 'Reset link is invalid or expired.', 400)
+    # The new password's keys are derived from the typed email, so it must match.
+    owner = db.execute('SELECT email FROM users WHERE id = ?', (row['user_id'],)).fetchone()
+    mismatch = err('email_mismatch', 'That email does not match this reset link. '
+                                     'Check the spelling, or reload the page and try again.', 400)
+    if not owner or normalize_email(data.get('email') or '') != owner['email']:
+        return mismatch
     pw_hash = bcrypt.hashpw(new_auth_token.encode('utf-8'), bcrypt.gensalt(rounds=12)).decode()
-    db.execute('UPDATE users SET password_hash = ? WHERE id = ?', (pw_hash, row['user_id']))
+    # Match on the email read above.
+    cur = db.execute('UPDATE users SET password_hash = ? WHERE id = ? AND email = ?',
+                     (pw_hash, row['user_id'], owner['email']))
+    if cur.rowcount != 1:
+        db.rollback()
+        return mismatch
     # Burn every outstanding reset for this account, not just the one used —
     # otherwise an older emailed link stays live and can reset the new password.
     db.execute(
