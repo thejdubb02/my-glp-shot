@@ -27,7 +27,7 @@ Most options for this fall short:
 - **Closed-source proprietary trackers** (Shotsy is the most-cited example) require an account, store your data on their servers, and you're trusting their security posture without being able to verify it.
 - **Free GLP-1 trackers without medication-side depth** (Glapp, Glippy) cover the basics well - Glapp is iOS-only with a strong Apple Watch story; Glippy adds a moderated peer community - but neither offers a mixing calculator for compounded peptides, custom dosing schedules for microdosing, lab tracking, or a doctor-share PDF.
 - **Nutrition-first trackers** (Pep, MyFitnessPal) center on food logging. Useful as a companion to a medication tracker, but they don't replace one.
-- **Telehealth + tracker bundles** (MeAgain) wrap medication tracking around prescription fulfillment, which creates a structural conflict for anyone wanting an independent tracker.
+- **Closed-source cloud apps with unpublished in-app pricing** (MeAgain) offer native food logging, but require an account, store data in their cloud, and do not publish paid-tier pricing before install.
 - **Spreadsheets and notebooks** work but don't show you the active-medication level curve, won't suggest a fresh injection site, and don't sync.
 - **Built-in iPhone Notes / paper journal** works for a week and breaks down by week three.
 
@@ -99,7 +99,7 @@ Tap any unlocked badge → a 1080×1080 PNG share card is generated entirely on-
 
 ## Premium feature detail
 
-**Body measurements** ($PREMIUM): waist, chest, hips, neck, arms, thighs. Logged with date, optional photo. Trend chart with date-range selector.
+**Body measurements** ($PREMIUM): waist, hips and high hip, bust and high bust, chest, neck, arms, thighs. Logged with date, optional photo. Trend chart with date-range selector.
 
 **Labs** ($PREMIUM): HbA1c, fasting glucose, total cholesterol, LDL, HDL, triglycerides, ALT, AST, eGFR, vitamin D - or a custom test name with custom units. Trend chart per test with reference ranges shown.
 
@@ -153,7 +153,7 @@ Sync push debounce is 1.5 seconds; pending pushes flush on `visibilitychange:hid
 - **Premium $19.99 / year** - billed annually via Stripe (~17% discount vs monthly).
 - **Lifetime** - occasionally available for partners / contributors / early users via direct contact.
 
-Cancel any time from the in-app Customer Portal (Stripe-hosted). No questions, no retention pressure.
+Cancel any time from the in-app Customer Portal (Stripe-hosted). Full refund within 30 days of upgrading by emailing hello@myglpshot.com, no questions asked.
 
 ## Operator and trust
 
@@ -168,6 +168,7 @@ More about the product and its safeguards:
 - [About My GLP Shot](https://myglpshot.com/about.html) - what it is, how it works, what it costs, and who built it.
 - [GLP-1 glossary](https://myglpshot.com/glossary.html) - plain-English definitions: tirzepatide, semaglutide, titration, half-life, peak and trough, reconstitution, microdosing, injection sites, plateau.
 - [Security](https://myglpshot.com/security.html) - local-first by default, cloud sync encrypted with AES-256-GCM, and how to report a vulnerability.
+- [Delete your account](https://myglpshot.com/delete-account.html) - immediate self-serve deletion in Settings or email deletion within 30 days, plus what is removed and kept.
 
 ## How to use it (step by step)
 
@@ -188,4 +189,4 @@ Marketing site content (this file included) is licensed CC BY 4.0 - reuse with a
 
 ## Last updated
 
-This document was last updated 2026-05-03 for app version 0.41.x.
+This document was last updated 2026-12-25 for app version 0.67.x.
