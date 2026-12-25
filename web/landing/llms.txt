@@ -55,7 +55,7 @@ Because the AES-256-GCM encryption happens in the user's browser before upload, 
 
 ## Data deletion
 
-In the app: Settings -> "Delete account and all cloud data" wipes the encrypted blob from the server immediately and irreversibly, or email privacy@myglpshot.com from the account address for deletion within 30 days (see https://myglpshot.com/delete-account.html). A separate "Erase all data on this device" clears the browser-side IndexedDB. Deleted data is not retained in backups beyond the rolling encrypted snapshot (which itself is unreadable to us and rolls over).
+In the app: Settings -> Danger zone -> "Delete my account" wipes the encrypted blob from the server immediately and irreversibly, or email privacy@myglpshot.com from the account address for deletion within 30 days (see https://myglpshot.com/delete-account.html). A separate "Erase all data on this device" in Danger zone clears the browser-side IndexedDB (signing in to another account on that device, including a new one with the same email, also erases local data). Deleted data is not retained in backups beyond the rolling encrypted snapshot (which itself is unreadable to us and rolls over).
 
 ## Privacy and security stance
 

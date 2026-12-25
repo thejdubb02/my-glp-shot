@@ -51,4 +51,10 @@ for (const file of ['llms.txt', 'llms-full.txt']) {
   assert.ok(!/marketing site only \(not in-app behavior\)/i.test(txt), file + ' has stale Umami scope claim');
 }
 
+for (const file of ['delete-account.html', 'security.html', 'llms.txt']) {
+  const txt = readFileSync(new URL(file, root), 'utf8');
+  assert.ok(txt.includes('Delete my account') && txt.includes('Danger zone'), file + ' must use live Delete my account control label');
+  assert.ok(!txt.includes('Delete account and all cloud data'), file + ' must not use stale deletion button label');
+}
+
 console.log(pages.length + ' passed');
