@@ -54,6 +54,15 @@ function wireCriticalUI() {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     const authViewEl = document.getElementById('view-auth');
     if (authViewEl) authViewEl.classList.add('active');
+    // Saved account: logo only while restore runs, not the sign-in form
+    // ('mgs_last_user' is LAST_USER_KEY in account.js, which loads later).
+    // The form comes back after 8s if the server has still not answered.
+    let saved = false;
+    try { saved = !!localStorage.getItem('mgs_last_user'); } catch (e) {}
+    if (saved && authViewEl) {
+      authViewEl.classList.add('restoring');
+      setTimeout(() => authViewEl.classList.remove('restoring'), 8000);
+    }
   } else {
     document.body.classList.remove('auth-active');
     const authViewEl = document.getElementById('view-auth');
@@ -205,7 +214,8 @@ function bootstrapSession() {
   }
   tryRestoreAccount()
     .then(() => onAccountChanged())
-    .catch((e) => { console.error('[mgs] session restore failed:', e); onAccountChanged(); });
+    .catch((e) => { console.error('[mgs] session restore failed:', e); onAccountChanged(); })
+    .finally(() => document.getElementById('view-auth')?.classList.remove('restoring'));
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', bootstrapSession, { once: true });
