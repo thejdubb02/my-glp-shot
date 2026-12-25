@@ -50,6 +50,55 @@
   "dateModified": "2026-12-20"
 }
 </script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does My GLP Shot protect my data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "By default, My GLP Shot is local-only and your data never leaves your device. If you enable cloud sync, your browser derives an AES-256-GCM key from your password using PBKDF2-SHA-256 (600,000 iterations) and encrypts your data with a random 12-byte IV before upload, so the server stores opaque ciphertext only. Doctor-share links place a fresh per-share AES key in the URL fragment after #, which is never sent to the server."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Has My GLP Shot had an independent security audit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As of May 2026, My GLP Shot has not undergone a formal third-party penetration test or cryptographic audit. The source code is public on GitHub and community audit is welcome, and results of any future formal audit will be published on the security page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I report a security vulnerability in My GLP Shot?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Email security@myglpshot.com with a clear description of the issue and its impact, steps to reproduce, and an optional suggested fix. For high-severity issues, do not open a public GitHub issue first so we can fix it before broad disclosure."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does My GLP Shot promise on vulnerability disclosure?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We promise to acknowledge reports within 48 hours with a human reply, prioritize patching critical privacy and crypto issues, offer optional public credit in SECURITY.md, and make no legal threats for good-faith security research that tests only your own data without exfiltrating other users' data or running denial-of-service attacks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I delete my account and encrypted cloud data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Open the app, go to Settings > Danger zone, and tap \"Delete my account.\" Deletion is immediate and irreversible, and deleted account data is not retained beyond rolling encrypted snapshots that are unreadable to us and roll over."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -124,7 +173,7 @@
   </ul>
 
   <h2>Account deletion</h2>
-  <p>To delete your account and the encrypted cloud blob, open the app → Settings → "Delete account and all cloud data." The deletion is immediate and irreversible; we do not retain backups of deleted account data beyond the rolling encrypted snapshot, which is itself unreadable to us and rolls over.</p>
+  <p>To delete your account and the encrypted cloud blob, open the app → Settings → Danger zone → "Delete my account." The deletion is immediate and irreversible; we do not retain backups of deleted account data beyond the rolling encrypted snapshot, which is itself unreadable to us and rolls over.</p>
 
   <p>Questions? <a href="mailto:security@myglpshot.com">security@myglpshot.com</a></p>
 </main>

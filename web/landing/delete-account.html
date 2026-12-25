@@ -50,6 +50,55 @@
   "dateModified": "2026-08-22"
 }
 </script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I delete my My GLP Shot account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sign in at app.myglpshot.com (or the installed app), go to Settings > Danger zone, tap \"Delete my account\", and confirm for immediate deletion. You can also email privacy@myglpshot.com from the address on the account; email requests are actioned within 30 days."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does account deletion remove?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Deleting your account removes your account and email address, encrypted cloud backup, doctor share links (which stop working), sign-in sessions on every device, push notification registrations and reminder times, and password reset links, and cancels any active subscription so billing stops."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does deleting my account erase the data stored on my device?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Deletion itself leaves local data on your device, though signing in to another account on that device (including a new account with the same email) erases it. Export a backup first with Settings > Export full backup to keep it, or wipe it now with Settings > Danger zone > Erase all data on this device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a deleted My GLP Shot account be recovered?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Deletion is irreversible because your cloud backup is encrypted with a key derived from your password, which we never hold. To keep your history before deleting, use Settings > Export full backup first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What data does My GLP Shot keep after account deletion?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If you ever paid, Stripe retains the transaction record and we retain the fact that a payment happened as required by tax and accounting law; those records contain billing details, not your health data. Rolling encrypted server backups roll over on their own schedule and are unreadable to us."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -70,16 +119,16 @@
   <h1>Delete your account</h1>
   <p class="muted">Last updated: <time datetime="2026-08-22">August 22, 2026</time></p>
 
-  <p>You can delete your My GLP Shot account yourself, without asking us and without waiting. Nothing here needs our approval.</p>
+  <p>To delete your My GLP Shot account, open Settings > Danger zone in the app and tap "Delete my account" for immediate self-serve removal, or email privacy@myglpshot.com from your account address for deletion within 30 days. Nothing here needs our approval.</p>
 
   <h2>Delete it yourself, in the app</h2>
   <ol>
     <li>Open <a href="https://app.myglpshot.com/">app.myglpshot.com</a> (or the installed app) and sign in.</li>
-    <li>Go to <strong>Settings</strong>.</li>
-    <li>Choose <strong>Delete account and all cloud data</strong>.</li>
+    <li>Go to <strong>Settings</strong> and open <strong>Danger zone</strong>.</li>
+    <li>Tap <strong>Delete my account</strong>.</li>
     <li>Confirm. It happens immediately.</li>
   </ol>
-  <p>If you also want the copy held on your device gone, use <strong>Settings → Erase all data on this device</strong>. That one is separate on purpose: most people deleting an account still want their own local history, and we would rather ask than assume.</p>
+  <p>If you also want the copy held on your device gone, use <strong>Settings → Danger zone → Erase all data on this device</strong>. Deleting your account leaves local data on your device, though signing in to another account on that device (including a new account with the same email) erases it. Use <strong>Settings → Export full backup</strong> first if you want a copy you can re-import later.</p>
 
   <h2>Or ask us to do it</h2>
   <p>Email <a href="mailto:privacy@myglpshot.com">privacy@myglpshot.com</a> from the address on the account and say you want it deleted. We action these within 30 days, and in practice much sooner. We may reply once to confirm the request came from the account holder - we will not ask you for your password, and you should never send it.</p>
@@ -95,7 +144,7 @@
       <tr><td>Push notification registrations and reminder times</td><td>Deleted</td></tr>
       <tr><td>Password reset links</td><td>Deleted</td></tr>
       <tr><td>Any active subscription</td><td>Cancelled, so billing stops</td></tr>
-      <tr><td>Data stored on your own device</td><td>Kept until you erase it (see above)</td></tr>
+      <tr><td>Data stored on your own device</td><td>Left on device by deletion itself; erased if you sign in to another account (including a new one with the same email) or tap Erase all data on this device</td></tr>
     </tbody>
   </table>
 
