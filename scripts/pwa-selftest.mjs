@@ -83,6 +83,23 @@ for (const f of fs.readdirSync(APP).filter(n => n.endsWith('.html'))) {
   ok('the CSP this guards against still forbids inline script', /script-src[^;"]*/.test(csp) && !/script-src[^;"]*'unsafe-inline'/.test(csp));
 }
 
+// ---------- landing security headers ----------
+// nginx drops inherited add_header in any location that adds its own, so the
+// apex vhost must include the snippet at server level and in each such location.
+{
+  const dep = f => fs.readFileSync(path.join(APP, '..', '..', 'deploy', f), 'utf8');
+  const apex = dep('nginx-myglpshot.com.conf').split(/^server \{/m)[1];
+  const inc = 'include snippets/mgs-landing-headers.conf;';
+  ok('apex vhost includes the headers at server level', apex.includes(`\n    ${inc}`));
+  const locations = apex.split(/^\s*location /m).slice(1).filter(b => b.includes('add_header'));
+  ok('apex vhost has locations that add headers', locations.length >= 6);
+  for (const b of locations) ok(`apex location ${b.split('{')[0].trim()} includes the headers`, b.includes(inc));
+  const headers = dep('mgs-landing-headers.conf');
+  for (const h of ['Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Content-Security-Policy-Report-Only']) {
+    ok(`landing snippet sends ${h}`, new RegExp(`add_header ${h} "[^"]+" always;`).test(headers));
+  }
+}
+
 // ---------- icons ----------
 {
   const icons = manifest.icons || [];
