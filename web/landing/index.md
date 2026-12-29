@@ -33,7 +33,7 @@
 
 ## Free and premium
 
-Free ($0, no account):
+Free ($0, no account needed):
 
 - All GLP-1 shot tracking and the body diagram
 - Calendar, weight, and dose timeline

@@ -297,7 +297,7 @@ async function onAccountChanged() {
         phSub.textContent = 'Try every premium feature free. Subscribe before the trial ends to keep access.';
       } else {
         phTitle.textContent = 'Premium';
-        phSub.textContent = 'Unlock supplies, measurements, labs, spend tracking, AI import, PDF reports, and doctor share links.';
+        phSub.textContent = 'Unlock supplies, measurements, labs, spend tracking, PDF reports, and doctor share links.';
       }
     }
   } else {
