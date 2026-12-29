@@ -68,7 +68,7 @@ No ads, no data sales, no ad networks, and no social pixels. The app loads the o
 
 The code is public on GitHub so the encryption, local storage, and sync server can be audited.
 
-Premium subscribers cancel and delete the account inside the app. Free users clear app data. The page says a free user has no account to delete.
+With an account, cancel any subscription and delete the account inside the app. Without an account, clear the app data.
 
 ## How this page compares it
 
