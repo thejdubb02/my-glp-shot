@@ -103,7 +103,7 @@ Tap any unlocked badge → a 1080×1080 PNG share card is generated entirely on-
 
 **Labs** ($PREMIUM): HbA1c, fasting glucose, total cholesterol, LDL, HDL, triglycerides, ALT, AST, eGFR, vitamin D - or a custom test name with custom units.
 
-**Supplies / pens / vials** ($PREMIUM): track inventory of vials and pens. Total mg, cost, pharmacy, batch/lot, expiration. Deducts each logged dose and shows mg used and roughly how many doses are left.
+**Supplies / pens / vials** ($PREMIUM): track inventory of vials and pens. Total mg, cost, pharmacy, batch/lot, expiration. For supplies with an opened date, counts logged doses from that date and shows mg used and roughly how many doses are left.
 
 **Spending** ($PREMIUM): expense ledger with categories (medication, pharmacy fees, copays, labs, supplies, other). Shows total spent, average per month and cost per pound or kilogram lost.
 

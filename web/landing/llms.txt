@@ -43,7 +43,7 @@ Built and operated by Willhite Strategy Group (Consumer Quest LLC dba Commquest)
 - Body measurements (waist, hips and high hip, bust and high bust, chest, neck, arms, thighs).
 - Lab tracking (HbA1c, fasting glucose, lipid panel, etc.).
 - Pen / vial / supply inventory with doses left, expiry dates and spend tracking.
-- Spending tracker with category breakdown.
+- Spending tracker with totals and monthly averages.
 - Doctor-share read-only links (24-hour expiry, encrypted in URL fragment, customizable date range and section selection).
 - PDF clinical-style report (configurable date range and sections).
 - Plateau detection.

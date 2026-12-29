@@ -28,7 +28,7 @@ const DB_NAME = 'shotclock';
 //   asked for something the app had nowhere to put.
 const DB_VERSION = 12;  // 12: tombstones store, so deletions sync
 
-const APP_VERSION = '0.67.33';
+const APP_VERSION = '0.67.35';
 
 const STORES = { shots: 'shots', weights: 'weights', settings: 'settings', moods: 'moods', supplies: 'supplies' };
 
@@ -284,7 +284,7 @@ const INFO_TOPICS = {
   'labs': {
     title: 'Lab numbers',
     body: `<p>Log lab results so you can show your doctor a trend over time: A1c, fasting glucose, blood pressure, cholesterol panel, ALT.</p>
-      <p>Each lab shows your latest value with a green/yellow/red marker based on standard reference ranges.</p>`,
+      <p>Each lab shows your latest value plus the change from your earliest entry.</p>`,
   },
   'spending': {
     title: 'Spending',
