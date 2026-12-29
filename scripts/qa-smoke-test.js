@@ -5,7 +5,7 @@
 // Run:  node /opt/my-glp-shot/scripts/qa-smoke-test.js
 // Creds come from /root/.openclaw/workspace/daily/wsg-api-keys.json (mgs_qa_email/password).
 
-const puppeteer = require('/tmp/node_modules/puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const path = require('path');
 

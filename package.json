@@ -28,5 +28,8 @@
       "@capacitor/android",
       "@capacitor/core"
     ]
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }

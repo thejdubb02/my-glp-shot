@@ -7,7 +7,7 @@
 //
 // Run: node /opt/my-glp-shot/scripts/stripe-handoff-test.js
 
-const puppeteer = require('/tmp/node_modules/puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const crypto = require('crypto');
 
