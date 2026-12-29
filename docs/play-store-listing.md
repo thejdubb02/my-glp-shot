@@ -130,7 +130,7 @@ iterations, salted with the account email. The server stores ciphertext it
 cannot read.
 
 ### Can users request data deletion?
-**Yes** — in-app (Settings → Delete account and all cloud data) and via a public
+**Yes** — in-app (Settings → Delete my account) and via a public
 web page: **https://myglpshot.com/delete-account.html**
 
 ### Third parties that receive data, and when

@@ -7,7 +7,7 @@
 - Apps in the grid: My GLP Shot, Shotsy, CareClinic, Glapp, Glippy, Pep, MeAgain. MyFitnessPal is not in this grid.
 - Last updated on the HTML page: May 5, 2026. Sources: each app's public store listing and marketing site. Corrections: hello@myglpshot.com.
 - "Not documented" means the publisher could not find an authoritative public source as of May 2026. It does not mean the feature was proven absent.
-- My GLP Shot, on this page: free tier for daily tracking, premium $19.99 per year flat, no account required, local-first, optional end-to-end encrypted sync, open source on GitHub, iOS / Android / web. Mixing calculator (vial, bacteriostatic water, dose, syringe-aware), configurable half-life level chart, and custom dosing (microdose, split-dose, bi-weekly) are described as on the product. Lab tracking, body measurements, doctor-share (encrypted 24-hour link plus PDF), and supply / vial inventory with cost-per-shot are premium.
+- My GLP Shot, on this page: free tier for daily tracking, premium $19.99 per year flat, no account required, local-first, optional end-to-end encrypted sync, open source on GitHub, iOS / Android / web. Mixing calculator (vial, bacteriostatic water, dose, syringe-aware), configurable half-life level chart, and custom dosing (microdose, split-dose, bi-weekly) are described as on the product. Lab tracking, body measurements, doctor-share (encrypted 24-hour link plus PDF), and supply / vial inventory are premium.
 - My GLP Shot does not, on this page: Apple Watch app, built-in community, food or nutrition tracking (deliberate), telehealth or prescription bundle.
 - Prices stated for other apps on this page, not verified again on 2026-09-21: Pep, free download with in-app purchase at $39.99 per year or $9.99 to $39.99 per month. MeAgain, about $10 per month for the app (about $120 per year) or about $30 per month for Care (about $360 or more per year with Care). Shotsy and CareClinic are listed only as "Subscription", with no dollar amount. Glapp and Glippy have no paid tier.
 - Encryption claim on this page: My GLP Shot derives an AES-256-GCM key in the browser with PBKDF2-SHA-256, 600,000 iterations. The server stores opaque ciphertext. The page says none of the other six apps document end-to-end encryption.
@@ -63,7 +63,7 @@ As of May 5, 2026. "Not documented" is not the same as "no".
 | Lab tracking | Premium (A1C, lipids, kidney, custom) | No | Yes | No | No | No | No |
 | Body measurements | Premium | No | Yes | No | No | No | No |
 | Doctor-share / PDF export | Premium (encrypted 24-hour link + PDF) | Limited | PDF | Not documented | PDF / CSV | Not documented | Not documented |
-| Supply / vial inventory + cost-per-shot | Premium | No | No | Yes | No | No | No |
+| Supply / vial inventory | Premium | No | No | Yes | No | No | No |
 | Apple Watch app | No | Possible | No | Yes | No | No | No |
 | Built-in community | No | No | No | No | Yes (moderated) | No | No |
 | Food / nutrition tracking | No (deliberate) | No | General | No | Daily check-in fields | Yes (core feature) | Some |

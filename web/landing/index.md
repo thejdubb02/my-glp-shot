@@ -11,12 +11,12 @@
 - Refund: full refund within 30 days of upgrading. Email hello@myglpshot.com. The page says no questions asked.
 - Account: not required to start. An account is only for cloud sync or premium.
 - Storage: shot logs, weight entries, and notes are stored in the browser's IndexedDB on the device.
-- Sync: optional. Encrypted on the device with AES-256-GCM before upload. The key is derived from the password with PBKDF2, 600,000 iterations. The server stores opaque ciphertext. The page says the server sees an anonymous lookup ID, ciphertext, and a timestamp, and does not see the username, password, encryption key, or health data. Losing the passphrase means the cloud copy cannot be recovered.
+- Sync: optional. Encrypted on the device with AES-256-GCM before upload. The key is derived from the password with PBKDF2, 600,000 iterations. The server stores opaque ciphertext. The page says the server sees an email address, ciphertext, and a timestamp, and does not see the password, encryption key, or health data. Resetting a forgotten password erases the cloud copy.
 - When data can leave the device, as this page states it: optional cloud sync, which is end-to-end encrypted. Self-hosted analytics load for page views. No ad networks or social pixels. No ads and no data sales.
 - Open source: https://github.com/thejdubb02/my-glp-shot
 - Support: hello@myglpshot.com, within 1 business day, Monday to Friday, Pacific time. No phone support.
 - Built in 2026 by a solo developer in California. Not affiliated with any pharmaceutical manufacturer or compounding pharmacy.
-- Export: Settings > Backup exports shot history, weights, and notes as JSON. The same page also says the full log can be exported as JSON or CSV. No Apple Health, Google Fit, or Fitbit sync.
+- Export: Settings > Backup exports shot history, weights, and notes as JSON. The export format is JSON. No Apple Health, Google Fit, or Fitbit sync.
 - After premium ends, logged data stays on the free plan.
 - The estimated medication-level chart uses a simplified exponential-decay model and is illustrative only.
 
@@ -52,7 +52,7 @@ Premium ($19.99 per year, or $1.99 per month, 14-day free trial). Includes every
 - Lab numbers (A1c, blood pressure, lipids)
 - Deeper insights (this page does not define that phrase further)
 - Plateau alerts
-- A 90-day PDF for a doctor (charts, doses, side effects)
+- A 90-day PDF for a doctor (doses, weight, side effects)
 - A 24-hour doctor share link (read-only view of the last 90 days)
 - Spending tracker
 

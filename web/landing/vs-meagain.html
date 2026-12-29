@@ -157,7 +157,7 @@
   <p>My GLP Shot is a tracker and nothing else. We do not prescribe, sell or fulfil medication, we take no cut from any pharmacy, and we have no referral arrangement with a telehealth provider. When the same company sells you the tracker, the visit and the drug, the product acquires a financial reason to keep you on the drug. We would rather not have that incentive at all. Your prescriber is your prescriber, your pharmacy is your pharmacy, and the data is yours.</p>
 
   <h2>The privacy story</h2>
-  <p>My GLP Shot defaults to local-only storage. Shots, doses, weights, mood, body measurements, lab values, photos, and notes never leave your device unless you explicitly opt into cloud sync. If you do turn on cloud sync, the encryption happens in your browser before any byte hits the server:</p>
+  <p>My GLP Shot defaults to local-only storage. Shots, doses, weights, mood, body measurements, lab values, and notes never leave your device unless you explicitly opt into cloud sync. If you do turn on cloud sync, the encryption happens in your browser before any byte hits the server:</p>
   <ul>
     <li>Your password is run through PBKDF2-SHA-256 with 600,000 iterations in the browser to derive both an authentication token (sent to the server) and an AES-256-GCM key (kept on your device).</li>
     <li>All synced data is encrypted with that AES-256-GCM key using a fresh random 12-byte IV before upload.</li>
@@ -189,7 +189,7 @@
   </ul>
 
   <h2>Migrating from MeAgain</h2>
-  <p>If you have shot history in MeAgain and want to move, the cleanest path right now is manual entry into My GLP Shot. The app supports backdating shots, so you can rebuild months of history quickly. A CSV import for users with longer histories is on the roadmap.</p>
+  <p>If you have shot history in MeAgain and want to move, the cleanest path right now is manual entry into My GLP Shot. The app supports backdating shots, so you can rebuild months of history quickly. The CSV import is built for Shotsy exports.</p>
 
   <div class="vs-cta-box">
     <p>Try My GLP Shot in your browser</p>

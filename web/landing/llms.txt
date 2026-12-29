@@ -41,17 +41,16 @@ Built and operated by Willhite Strategy Group (Consumer Quest LLC dba Commquest)
 
 - Encrypted cross-device sync (E2EE, server cannot read).
 - Body measurements (waist, hips and high hip, bust and high bust, chest, neck, arms, thighs).
-- Lab tracking (HbA1c, fasting glucose, lipid panel, etc.) with trend chart.
-- Pen / vial / supply inventory with cost-per-shot accounting and re-order alerts.
+- Lab tracking (HbA1c, fasting glucose, lipid panel, etc.).
+- Pen / vial / supply inventory with doses left, expiry dates and spend tracking.
 - Spending tracker with category breakdown.
 - Doctor-share read-only links (24-hour expiry, encrypted in URL fragment, customizable date range and section selection).
 - PDF clinical-style report (configurable date range and sections).
-- Photos attached to weights / measurements (optional).
 - Plateau detection.
 
 ## What we never see (even with cloud sync on)
 
-Because the AES-256-GCM encryption happens in the user's browser before upload, the server only stores opaque ciphertext. We cannot read shot data, doses, weights, mood, appetite, body measurements, lab values, photos, or notes. We do not collect device fingerprints, contacts, location, advertising IDs, social-graph data, or browsing history. The only third parties the app touches are Stripe (billing, hosted pages, not embedded scripts), Resend (password-reset emails), and the browser's standard Web Push service. No feature sends health data to an AI model.
+Because the AES-256-GCM encryption happens in the user's browser before upload, the server only stores opaque ciphertext. We cannot read shot data, doses, weights, mood, appetite, body measurements, lab values, or notes. We do not collect device fingerprints, contacts, location, advertising IDs, social-graph data, or browsing history. The only third parties the app touches are Stripe (billing, hosted pages, not embedded scripts), Resend (password-reset emails), and the browser's standard Web Push service. No feature sends health data to an AI model.
 
 ## Data deletion
 

@@ -158,7 +158,7 @@
 
   <h2>The privacy story</h2>
   <p>Glapp's marketing site says they don't monetize user data and that cloud storage is encrypted. Their App Store privacy card lists health, contact, and usage data linked to identity. They are not, as of this writing, documenting end-to-end encryption.</p>
-  <p>My GLP Shot defaults to local-only storage. Your shots, doses, weights, mood, body measurements, lab values, photos, and notes never leave your device unless you explicitly opt into cloud sync. If you do turn on sync, the encryption happens in your browser before any byte hits the server:</p>
+  <p>My GLP Shot defaults to local-only storage. Your shots, doses, weights, mood, body measurements, lab values, and notes never leave your device unless you explicitly opt into cloud sync. If you do turn on sync, the encryption happens in your browser before any byte hits the server:</p>
   <ul>
     <li>Your password is run through PBKDF2-SHA-256 with 600,000 iterations to derive an AES-256-GCM key that stays on your device.</li>
     <li>The server stores opaque ciphertext only and has no key material.</li>
@@ -185,7 +185,7 @@
   </ul>
 
   <h2>Migrating from Glapp</h2>
-  <p>Glapp's data export is limited; the cleanest path right now is manual entry of your dose history into My GLP Shot, which supports backdating. A CSV import is on the roadmap.</p>
+  <p>Glapp's data export is limited; the cleanest path right now is manual entry of your dose history into My GLP Shot, which supports backdating. The CSV import is built for Shotsy exports.</p>
 
   <div class="vs-cta-box">
     <p>Try My GLP Shot in your browser</p>

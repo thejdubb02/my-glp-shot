@@ -12,8 +12,8 @@
 - Premium: $19.99 per year, or $1.99 per month. Adds cloud sync across devices, pen and vial expiry tracking, lab numbers, plateau alerts, and the doctor PDF. The how-it-works list on this page also names a 24-hour read-only link.
 - The page says that premium price is roughly 60% less than other GLP-1 trackers charge.
 - Trial and refund: 14-day premium trial, no credit card. Full refund within 30 days of upgrading. Email hello@myglpshot.com. The page says no questions asked.
-- Sync encryption, as this page states it: end-to-end encrypted in the browser with AES-256-GCM before transit. The server stores ciphertext it cannot read. Opaque to the operator: doses, weights, mood, measurements, lab values, photos, and notes.
-- No ads, no data sales, and no third-party analytics inside the app. Full log can be exported as JSON or CSV. No Apple Health, Google Fit, or Fitbit integration, on purpose.
+- Sync encryption, as this page states it: end-to-end encrypted in the browser with AES-256-GCM before transit. The server stores ciphertext it cannot read. Opaque to the operator: doses, weights, mood, measurements, lab values, and notes.
+- No ads, no data sales, and no third-party analytics inside the app. Full log can be exported as JSON. No Apple Health, Google Fit, or Fitbit integration, on purpose.
 - Source code is public so the privacy claims can be checked: https://github.com/thejdubb02/my-glp-shot
 - Support: email only, hello@myglpshot.com, within one business day, Monday to Friday, Pacific time. No phone line.
 

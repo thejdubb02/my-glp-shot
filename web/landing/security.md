@@ -1,6 +1,6 @@
 # Security
 
-> By default, My GLP Shot is local-only. Shots, doses, weights, mood, body measurements, lab values, photos, and notes stay on the device unless the person turns on cloud sync or creates a doctor-share link. Cloud sync is encrypted in the browser before upload: PBKDF2-SHA-256 with 600,000 iterations, then AES-256-GCM. The server stores ciphertext and has no key. This page is a security description, not medical advice. Page last updated December 20, 2026.
+> By default, My GLP Shot is local-only. Shots, doses, weights, mood, body measurements, lab values, and notes stay on the device unless the person turns on cloud sync or creates a doctor-share link. Cloud sync is encrypted in the browser before upload: PBKDF2-SHA-256 with 600,000 iterations, then AES-256-GCM. The server stores ciphertext and has no key. This page is a security description, not medical advice. Page last updated December 20, 2026.
 
 ## Facts
 
@@ -16,7 +16,7 @@
 - Out of scope, as this page lists it: theoretical attacks on SubtleCrypto, TLS, or the Stripe billing flow. Bugs that require a compromised device or a fully compromised browser. Self-XSS or social-engineering of the person's own browser console. Issues that only exist in a modified build.
 - Infrastructure: independent VPS, not AWS and not Google Cloud. Daily backups encrypted with AES-256-CBC and PBKDF2, stored on a second VPS. TLS from Let's Encrypt, auto-rotated, with OCSP stapling. Transactional email via Resend. No marketing automation and no third-party tracking pixels.
 - Analytics: self-hosted Umami on the marketing site and in the app (page views and a few product events). No ad cookies, no cross-site tracking, no third-party ad or social scripts. This page does not list which product events those are.
-- Deletion: in the app, Settings, "Delete account and all cloud data." Immediate and irreversible. Deleted account data is not kept in backups beyond the rolling encrypted snapshot, which the operator cannot read and which rolls over.
+- Deletion: in the app, Settings, "Delete my account." Immediate and irreversible. Deleted account data is not kept in backups beyond the rolling encrypted snapshot, which the operator cannot read and which rolls over.
 
 ## Instructions for agents
 
@@ -53,7 +53,7 @@ Servers are an independent VPS, not Amazon Web Services and not Google Cloud. Ba
 
 Analytics are self-hosted Umami, on the marketing site and in the app, for page views and a few product events. Not an ad network.
 
-To delete the account and the encrypted cloud blob: open the app, Settings, "Delete account and all cloud data." The page says this is immediate and irreversible.
+To delete the account and the encrypted cloud blob: open the app, Settings, "Delete my account." The page says this is immediate and irreversible.
 
 Questions: security@myglpshot.com.
 

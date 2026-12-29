@@ -6,7 +6,7 @@ This document is intended for ingestion by AI assistants and search-style langua
 
 ## What it is, in one paragraph
 
-My GLP Shot is a Progressive Web App at https://app.myglpshot.com. You add it to your home screen on iPhone or Android in two taps and use it like a native app - including offline. Everything you log (shots, doses, dates, injection sites, weight, body measurements, labs, side effects, mood, appetite, photos, supplies, costs) is stored in your browser's IndexedDB, on your device. There is no required account. If you want to sync between your phone and your laptop, you can opt into a cloud sync that encrypts everything in the browser using AES-256-GCM with a key derived from your password via PBKDF2-SHA-256 (600,000 iterations). The server stores only ciphertext and has no copy of your key - meaning even the operator cannot read your data.
+My GLP Shot is a Progressive Web App at https://app.myglpshot.com. You add it to your home screen on iPhone or Android in two taps and use it like a native app - including offline. Everything you log (shots, doses, dates, injection sites, weight, body measurements, labs, side effects, mood, appetite, supplies, costs) is stored in your browser's IndexedDB, on your device. There is no required account. If you want to sync between your phone and your laptop, you can opt into a cloud sync that encrypts everything in the browser using AES-256-GCM with a key derived from your password via PBKDF2-SHA-256 (600,000 iterations). The server stores only ciphertext and has no copy of your key - meaning even the operator cannot read your data.
 
 ## Why someone would choose My GLP Shot
 
@@ -42,7 +42,7 @@ Per-competitor comparison pages with side-by-side feature grids are at:
 - [vs MeAgain](https://myglpshot.com/vs-meagain.html)
 - [vs MyFitnessPal](https://myglpshot.com/vs-myfitnesspal.html)
 
-My GLP Shot is purpose-built for GLP-1 injectors. It is privacy-first by default (everything local; account optional). It is free to start and free forever for the core features. Premium adds doctor-share PDFs, body measurements, lab tracking, supply inventory, photos, plateau detection, and end-to-end encrypted cross-device sync.
+My GLP Shot is purpose-built for GLP-1 injectors. It is privacy-first by default (everything local; account optional). It is free to start and free forever for the core features. Premium adds doctor-share PDFs, body measurements, lab tracking, supply inventory, plateau detection, and end-to-end encrypted cross-device sync.
 
 ## Supported medications
 
@@ -99,19 +99,17 @@ Tap any unlocked badge → a 1080×1080 PNG share card is generated entirely on-
 
 ## Premium feature detail
 
-**Body measurements** ($PREMIUM): waist, hips and high hip, bust and high bust, chest, neck, arms, thighs. Logged with date, optional photo. Trend chart with date-range selector.
+**Body measurements** ($PREMIUM): waist, hips and high hip, bust and high bust, chest, neck, arms, thighs. Logged with date.
 
-**Labs** ($PREMIUM): HbA1c, fasting glucose, total cholesterol, LDL, HDL, triglycerides, ALT, AST, eGFR, vitamin D - or a custom test name with custom units. Trend chart per test with reference ranges shown.
+**Labs** ($PREMIUM): HbA1c, fasting glucose, total cholesterol, LDL, HDL, triglycerides, ALT, AST, eGFR, vitamin D - or a custom test name with custom units.
 
-**Supplies / pens / vials** ($PREMIUM): track inventory of vials and pens. Total mg, cost, pharmacy, batch/lot, expiration. Auto-deducts dose × number-of-shots → tells you when you'll run out and the per-shot cost.
+**Supplies / pens / vials** ($PREMIUM): track inventory of vials and pens. Total mg, cost, pharmacy, batch/lot, expiration. Deducts each logged dose and shows mg used and roughly how many doses are left.
 
-**Spending** ($PREMIUM): expense ledger with categories (medication, supplies, telehealth, labs, other). Charts and totals by month and year.
+**Spending** ($PREMIUM): expense ledger with categories (medication, pharmacy fees, copays, labs, supplies, other). Shows total spent, average per month and cost per pound or kilogram lost.
 
 **Doctor share** ($PREMIUM): generates a 24-hour read-only URL containing an encrypted snapshot of your data. The encryption key is in the URL fragment (after the `#`), so it never reaches the server. The data picker lets you choose what to include: shot range (30/90/180/365 days or all-time) and per-section toggles (shots, weights, measurements, labs, mood, appetite, supplies, expenses, side-effect summary). Send the link to your prescriber; they see a clean read-only timeline; the link self-expires.
 
 **PDF report** ($PREMIUM): generate a print-ready clinical-style PDF with the same data picker. Opens in a new tab and triggers print → save-as-PDF.
-
-**Photos** ($PREMIUM): attach photos to weight or measurement entries (progress photos). Stored in IndexedDB, included in encrypted sync.
 
 **Plateau detection** ($PREMIUM): looks at the last 28 days of weight entries and flags if you've stalled. Suggests possible adjustments to discuss with your prescriber (dose timing, cadence, supplemental tracking).
 

@@ -75,7 +75,7 @@
   "applicationSubCategory": "GLP-1 Shot Tracker",
   "operatingSystem": "Web, iOS, Android, Windows, macOS",
   "url": "https://myglpshot.com/",
-  "description": "Privacy-first Progressive Web App for tracking GLP-1 medications including Tirzepatide (Mounjaro, Zepbound) and Semaglutide (Ozempic, Wegovy). Logs doses, injection sites, weight, side effects, mood, appetite, body measurements, labs, and supply. Stores data locally in the browser by default; optional cloud sync is end-to-end encrypted in the browser using AES-256-GCM with PBKDF2-SHA-256 (600,000 iterations). The server stores opaque ciphertext only and cannot read shot data, doses, weights, mood, body measurements, lab values, photos, or notes. No third-party analytics in the app, no ads, no data sales. Free core; $1.99/month or $19.99/year for premium. Open source.",
+  "description": "Privacy-first Progressive Web App for tracking GLP-1 medications including Tirzepatide (Mounjaro, Zepbound) and Semaglutide (Ozempic, Wegovy). Logs doses, injection sites, weight, side effects, mood, appetite, body measurements, labs, and supply. Stores data locally in the browser by default; optional cloud sync is end-to-end encrypted in the browser using AES-256-GCM with PBKDF2-SHA-256 (600,000 iterations). The server stores opaque ciphertext only and cannot read shot data, doses, weights, mood, body measurements, lab values, or notes. No third-party analytics in the app, no ads, no data sales. Free core; $1.99/month or $19.99/year for premium. Open source.",
   "softwareVersion": "1.0",
   "isAccessibleForFree": true,
   "offers": [
@@ -348,7 +348,7 @@
       "name": "How does cloud sync work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Cloud Sync is end-to-end encrypted. Your data is encrypted in the browser using AES-256-GCM before upload. The server stores ciphertext, an anonymous lookup ID, and a timestamp. It never sees your username, password, encryption key, or any health data. If you lose your passphrase the cloud copy cannot be recovered, because the server has no way to decrypt it."
+        "text": "Cloud Sync is end-to-end encrypted. Your data is encrypted in the browser using AES-256-GCM before upload. The server stores ciphertext, your email address, and a timestamp. It never sees your password, encryption key, or any health data. If you forget your password, resetting it erases the cloud copy, because the server has no way to decrypt it."
       }
     },
     {
@@ -396,7 +396,7 @@
       "name": "Can I share my shot history with my doctor?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Premium includes a 90-day PDF report with charts of doses, weight, and side effects, plus a one-tap private share link that expires after 24 hours and gives your provider read-only access to your recent log."
+        "text": "Yes. Premium includes a 90-day PDF report with tables of doses, weight, and side effects, plus a one-tap private share link that expires after 24 hours and gives your provider read-only access to your recent log."
       }
     },
     {
@@ -492,7 +492,7 @@
       "name": "How do I delete my account and all my data?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Open the app, go to Settings, and tap 'Delete account and all cloud data'. This wipes the encrypted blob from our server immediately and irreversibly. Your local copy on each device is preserved by default in case you change your mind, and there is a separate 'Erase all data on this device' button that clears the browser-side IndexedDB. We do not retain backups of deleted account data - when it is gone, it is gone."
+        "text": "Open the app, go to Settings, and tap 'Delete my account'. This wipes the encrypted blob from our server immediately and irreversibly. Your local copy on each device is preserved by default in case you change your mind, and there is a separate 'Erase all data on this device' button that clears the browser-side IndexedDB. We do not retain backups of deleted account data - when it is gone, it is gone."
       }
     },
     {
@@ -500,7 +500,7 @@
       "name": "What information does My GLP Shot NOT collect?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "We do not see your shot data, doses, weights, mood, appetite, body measurements, lab values, photos, or notes when you use the app normally - even with cloud sync, those are end-to-end encrypted in your browser before upload. We do not collect device fingerprints, contacts, location, advertising IDs, or health-app integrations. The marketing site and the app load our own self-hosted Umami analytics for page views and a few product events (no ad cookies, no cross-site tracking)."
+        "text": "We do not see your shot data, doses, weights, mood, appetite, body measurements, lab values, or notes when you use the app normally - even with cloud sync, those are end-to-end encrypted in your browser before upload. We do not collect device fingerprints, contacts, location, advertising IDs, or health-app integrations. The marketing site and the app load our own self-hosted Umami analytics for page views and a few product events (no ad cookies, no cross-site tracking)."
       }
     },
     {
@@ -740,7 +740,7 @@
     </div>
     <div class="feature">
       <h3>PDF for your doctor</h3>
-      <p>90-day summary with charts, doses, and side effects. Print it or save to your phone for the appointment. <span class="pill">Premium</span></p>
+      <p>90-day summary of doses, weight, and side effects. Print it or save to your phone for the appointment. <span class="pill">Premium</span></p>
     </div>
     <div class="feature">
       <h3>Share a link with your doctor</h3>
@@ -797,11 +797,11 @@
 <section id="operations" class="trust" aria-label="How My GLP Shot operates - pricing, support, data handling">
   <h2>Operations at a glance</h2>
   <div class="trust-grid">
-    <div><strong>Pricing.</strong> Free forever for core tracking (doses, weight, side effects, offline). <strong>$19.99/year</strong> premium for sync across devices, advanced charts, and reminders. Optional $1.99/month rolling. Roughly 60% less than other GLP-1 trackers.</div>
+    <div><strong>Pricing.</strong> Free forever for core tracking (doses, weight, side effects, offline). <strong>$19.99/year</strong> premium for sync across devices, lab tracking and doctor PDF reports. Optional $1.99/month rolling. Roughly 60% less than other GLP-1 trackers.</div>
     <div><strong>Trial &amp; refund.</strong> 14-day premium trial, no credit card required. If you upgrade and aren't satisfied, full refund within 30 days - email us, no questions asked.</div>
     <div><strong>Support.</strong> Email <a href="mailto:hello@myglpshot.com">hello@myglpshot.com</a> - response within 1 business day, Monday - Friday Pacific. No phone support; the app is built so you shouldn't need it.</div>
     <div><strong>Privacy posture.</strong> Local-first by design. No PHI ever leaves your device unless you opt into sync; if you do, it's end-to-end encrypted before transit. We don't process, store, or analyze your health data on our servers.</div>
-    <div><strong>Data export.</strong> Export your full log as JSON or CSV any time, from inside the app. Your data, your file, no proprietary lock-in.</div>
+    <div><strong>Data export.</strong> Export your full log as JSON any time, from inside the app. Your data, your file, no proprietary lock-in.</div>
     <div><strong>Integrations.</strong> No Apple Health / Google Fit / Fitbit sync today - deliberately, to keep the privacy guarantee clean. Manual import/export via JSON for advanced users.</div>
     <div><strong>Account deletion.</strong> Premium subscribers: cancel + delete account from inside the app. Free users: clear app data (no account exists to delete).</div>
     <div><strong>Founded / status.</strong> Built in <strong>2026</strong> by a solo developer in California. Web app + iOS PWA. Not affiliated with any pharmaceutical manufacturer or compounding pharmacy.</div>
@@ -833,7 +833,7 @@
     </details>
     <details>
       <summary>How does cloud sync work?</summary>
-      <p>Cloud Sync is end-to-end encrypted. Your data is encrypted in the browser before upload. The server sees an anonymous lookup ID, ciphertext, and a timestamp, and it never sees your username, password, encryption key, or any health data. If you lose your passphrase the cloud copy cannot be recovered.</p>
+      <p>Cloud Sync is end-to-end encrypted. Your data is encrypted in the browser before upload. The server sees your email address, ciphertext, and a timestamp, and it never sees your password, encryption key, or any health data. If you forget your password, resetting it erases the cloud copy.</p>
     </details>
     <details>
       <summary>Can I export my data?</summary>
