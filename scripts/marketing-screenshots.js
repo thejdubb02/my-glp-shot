@@ -5,7 +5,7 @@
 // Output: /opt/my-glp-shot/web/landing/screenshots/   (publicly servable under /screenshots/)
 // Run:    node /opt/my-glp-shot/scripts/marketing-screenshots.js
 
-const puppeteer = require('/tmp/node_modules/puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const path = require('path');
 
