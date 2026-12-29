@@ -5,7 +5,7 @@
 // Usage: node /opt/my-glp-shot/scripts/theme-contrast-test.js
 // Output: console table + screenshots at /tmp/mgs-theme-test-<ts>/
 
-const puppeteer = require('/tmp/node_modules/puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const path = require('path');
 
