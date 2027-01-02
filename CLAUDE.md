@@ -56,7 +56,8 @@ No lint config exists. When you fix a client bug, add or extend a
 
 ## Hard rules
 
-- Commit straight to `main`. No branches, no PRs.
+- Never commit straight to `main`. Work on a feature branch; it lands through a PR that
+  Justin approves (merge and deploy).
 - Never commit a secret. Credentials come from Vaultwarden or OpenBao at runtime.
   Never commit `docker/api.env*` or any `.env` file (a backup with live keys was
   committed once in 2026-08).
