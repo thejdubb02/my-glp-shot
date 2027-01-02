@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02
+
+- The repo instructions now match the shared agent policy: work lands through a PR that Justin
+  approves. Why: the old wording told agents to commit to main (instruction audit, thejdubb02/devbox#269).
+
 ## 2026-12-29
 
 - Repo copy of the myglpshot.com nginx vhost now includes the live agentview line. Why: copying the repo file to the server would have switched off the AI-crawler copy of the site.
